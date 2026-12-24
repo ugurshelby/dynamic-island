@@ -1367,7 +1367,7 @@ final class CalculatorViewModel: ObservableObject {
 
     func insertLastAnswer() {
         guard let ans = lastAnswer else { return }
-        insert(CalculatorFormatter.format(ans))
+        insert("(\(String(ans)))")
     }
 
     func submitCurrentMode() {

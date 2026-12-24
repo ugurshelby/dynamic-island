@@ -11,7 +11,8 @@ for arch in arm64 x86_64; do
 done
 bin="$app/Contents/MacOS/Kenar"
 lipo -create "$work/arm64" "$work/x86_64" -output "$bin"
-lipo -verify_arch arm64 x86_64 "$bin"
+lipo -archs "$bin"
+lipo "$bin" -verify_arch arm64 x86_64
 cp Info.plist "$app/Contents/"
 cp ../LICENSE "$app/Contents/Resources/"
 cp Icon.swift "$work/"
@@ -23,7 +24,11 @@ plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ln -s /Applications image/Applications
-hdiutil create -volname Kenar -srcfolder image -format UDZO -ov "$out/Kenar-macOS.dmg"
+for attempt in 1 2 3; do
+    if hdiutil create -volname Kenar -srcfolder image -format UDZO -ov "$out/Kenar-macOS.dmg"; then break; fi
+    if [ "$attempt" -eq 3 ]; then exit 1; fi
+    sleep 3
+done
 hdiutil verify "$out/Kenar-macOS.dmg"
 mkdir -p "$out/previews"
 cd "$out/previews"

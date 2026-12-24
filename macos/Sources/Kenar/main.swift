@@ -138,11 +138,18 @@ final class Desktop: NSObject, NSApplicationDelegate {
                                    ("calc", edge, .calc), ("media", island, .home)] {
             view.show(page)
             let host = NSHostingView(rootView: Panel(state: state, surface: view))
-            host.setFrameSize(view.size(state))
+            let window = NSWindow(contentRect: CGRect(origin: .zero, size: view.size(state)),
+                                  styleMask: .borderless, backing: .buffered, defer: false)
+            window.backgroundColor = .clear
+            window.isOpaque = false
+            window.contentView = host
+            window.orderFrontRegardless()
+            window.displayIfNeeded()
             host.appearance = NSAppearance(named: .darkAqua)
             host.layoutSubtreeIfNeeded()
             guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { exit(1) }
             host.cacheDisplay(in: host.bounds, to: bitmap)
+            window.orderOut(nil)
             let data = bitmap.representation(using: .png, properties: [:])!
             try! data.write(to: URL(fileURLWithPath: "\(name).png"))
         }
