@@ -7,7 +7,7 @@ using Windows.Media.Control;
 using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
 using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal enum Link { None, Off, On, Connected }
 

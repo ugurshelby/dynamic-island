@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal static partial class Networks
 {

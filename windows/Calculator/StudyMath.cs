@@ -1,4 +1,4 @@
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed record StudyStep(string Title,string Formula,string Why);
 internal sealed record PlotData(Func<double,double> At,double? Lower,double? Upper,double? Slope);

@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed class FunctionPlot : FrameworkElement
 {

@@ -1,5 +1,5 @@
 // Microsoft Fluent UI System Icons 1.1.348 (MIT). See NOTICE.txt.
-namespace Marelo;
+namespace Isoletta;
 internal static class FluentIcons
 {
     public static string PathData(string code) => code switch

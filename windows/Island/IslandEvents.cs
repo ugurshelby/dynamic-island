@@ -5,9 +5,9 @@ using Windows.Foundation;
 using Windows.UI.Notifications;
 using Windows.UI.Notifications.Management;
 using Microsoft.Win32;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 internal sealed partial class Sidebar
 {
     sealed partial class IslandWindow

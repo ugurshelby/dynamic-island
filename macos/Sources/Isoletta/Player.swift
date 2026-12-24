@@ -60,7 +60,7 @@ struct PlayerSnapshot: Equatable, Sendable {
 
 // All NSAppleScript creation and execution stays on this single serial queue.
 final class PlayerController: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "marelo.player", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "isoletta.player", qos: .userInitiated)
     private let lock = NSLock()
     private var pollActive = false
     private var pendingSeek: (Player, Double, UInt64)?

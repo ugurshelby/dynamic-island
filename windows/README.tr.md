@@ -1,10 +1,10 @@
-# Windows için Marelo
+# Windows için Isoletta
 
 [English](README.md) · [Ana sayfa](../README.tr.md)
 
 Windows masaüstünde sol veya sağ kenara yaslanan kontrol paneli ve üst ortada duran dinamik ada (**Ada**). Windows 10 sürüm 2004 veya üzeri (x64) gerektirir.
 
-ZIP'in tamamını bir klasöre çıkar ve `Marelo\Marelo.exe` dosyasını aç. DLL ve JSON dosyaları ile `runtimes` klasörünü yanında tut. .NET pakete dahildir; .NET 9 SDK yalnızca kaynak koddan derlemek için gerekir.
+ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. DLL ve JSON dosyaları ile `runtimes` klasörünü yanında tut. .NET pakete dahildir; .NET 9 SDK yalnızca kaynak koddan derlemek için gerekir.
 
 ## Açma ve kapama
 
@@ -13,7 +13,7 @@ ZIP'in tamamını bir klasöre çıkar ve `Marelo\Marelo.exe` dosyasını aç. D
 - **Tepsi simgesi:** Sol tık paneli açar. Sağ tık menüsünden paneli açabilir, Ada'yı gösterip gizleyebilir, odağı başlatıp duraklatabilir, ayarlara geçebilir veya çıkabilirsin.
 - **Geri ve kapatma:** Farenin geri tuşu, `Alt+Sol Ok` veya `Esc` bir adım geri gider. Grafikte önce açık liste kapanır, sonra tuş takımına dönersin. Ada'da `Esc` görünümü küçültür.
 - **Ekran alıntısı:** Windows'un alıntı aracını açar. Windows Ayarları'na yönlendirme yoktur.
-- **Kaldırma:** Ayarlardan *Windows ile başlat* seçeneğini kapat, Marelo'dan çık ve klasörü sil.
+- **Kaldırma:** Ayarlardan *Windows ile başlat* seçeneğini kapat, Isoletta'dan çık ve klasörü sil.
 
 ## Ayarlar
 
@@ -21,16 +21,16 @@ Dişli simgesinden açılır. Kaydırılabilir listede şunlar bulunur:
 
 - **Ekran kenarı:** Sol veya Sağ.
 - **Dil:** Otomatik, Türkçe veya English. Panel, Ada ve tepsi menüsü anında güncellenir.
-- **Windows ile başlat:** Varsayılan olarak kapalıdır. Windows başlangıç kaydına `Marelo` girdisini ekler veya kaldırır.
+- **Windows ile başlat:** Varsayılan olarak kapalıdır. Windows başlangıç kaydına `Isoletta` girdisini ekler veya kaldırır.
 - **Odak kaybında daralt**, **Üzerine gelince aç** (panel ve Ada için birlikte çalışır) ve **Hareketi azalt** (iki pencerede de geçiş hareketlerini kapatır; Windows animasyon ayarı da dikkate alınır, klavyeden sayfa geçişinde bekleme olmaz).
 - **Klavye kısayolları:** `Ctrl+Alt+K` ve `Ctrl+Alt+A` kısayollarını açıp kapatır. Bir kısayol başka uygulamada kullanımdaysa uyarı gösterir.
 - **AI limit uyarısı:** Yalnızca desteklenen bir AI aracı kuruluysa görünür.
 - **Dinamik Ada:** Ada'yı açıp kapatabilir, tam ekranda gizleyebilir, bildirim önizlemesini açabilir veya bildirimleri kapatabilirsin.
-- **Kenara gizle** ve **Marelo'yu kapat**.
+- **Kenara gizle** ve **Isoletta'yı kapat**.
 
 ## Ada
 
-Ada, ana ekranın üst ortasında Marelo ile aynı işlemde çalışır. Boşta saati, bağlantıyı ve pili gösterir. Tıklayınca hızlı denetimler açılır; müzik çalarken veya odak çalışırken genişler. Alt sıradaki simgelerle veya sağ tık menüsüyle görünümler arasında geçebilirsin.
+Ada, ana ekranın üst ortasında Isoletta ile aynı işlemde çalışır. Boşta saati, bağlantıyı ve pili gösterir. Tıklayınca hızlı denetimler açılır; müzik çalarken veya odak çalışırken genişler. Alt sıradaki simgelerle veya sağ tık menüsüyle görünümler arasında geçebilirsin.
 
 - **Tekerlek ve klavye:** Ada üzerinde tekerlek sesi, `Shift` + tekerlek parlaklığı, `Ctrl` küçük adımları ayarlar. Ses ve parlaklık değişimleri geçici gösterge açar. Ses, parlaklık ve zaman çizgileri sürüklenebilir, tekerlekle veya odaktayken ok tuşlarıyla ayarlanabilir.
 - **Medya ve odak birlikte:** İkisi aynı anda etkinse kapak ile geri sayım aynı alanda görünür. Odağı başlatma, duraklatma, sürdürme ve bitirme iki yüzeyde aynı sayacı yönetir.
@@ -82,7 +82,7 @@ Her sekmeden `Ctrl+G` ile `5x^2` gibi ifadeleri çizebilirsin. Tekerlekle veya `
 
 ## Medya
 
-Marelo, etkin Windows medya oturumlarını karşılaştırır. Otomatik modda çalan kaynak önceliklidir; oynatıcılar duraklatıldığında en son çalan kaynak oturumu açık kaldığı sürece seçili kalır. Parça alanına tıklayarak veya oynatıcı düğmelerine sağ tıklayarak kaynak seçebilir, otomatik seçime dönebilir veya yerel medya açabilirsin.
+Isoletta, etkin Windows medya oturumlarını karşılaştırır. Otomatik modda çalan kaynak önceliklidir; oynatıcılar duraklatıldığında en son çalan kaynak oturumu açık kaldığı sürece seçili kalır. Parça alanına tıklayarak veya oynatıcı düğmelerine sağ tıklayarak kaynak seçebilir, otomatik seçime dönebilir veya yerel medya açabilirsin.
 
 - **Sarma ve düğmeler:** Oynatıcı destekliyorsa zaman çizgisinde imleçle hedef süreyi gör, sürükle veya tıklayarak sar. İleri ve geri düğmeleri oynatıcının izin verdiği işlemlere göre etkinleşir.
 - **Geç gelen bilgi:** Ada son seçtiğin konumu korur, yeni parçanın süresi henüz gelmediyse eski süreyi göstermez ve kapak sonradan gelince görseli günceller. Kapak yoksa renkli bir nota simgesi görünür.
@@ -94,7 +94,7 @@ Sol tık bağdaştırıcıyı açar veya kapatır. Sağ tık (veya odaktayken `S
 
 - **Wi-Fi:** Açık ağ için onay ver, korumalı ağda parola gir veya kayıtlı Windows profilini kullan. Bağlı ağa tıklayarak Wi-Fi'yi kapatmadan bağlantıyı kesebilirsin. Yeni kişisel bağlantılar elle bağlanma modunu kullanır; kurumsal ağlar için kayıtlı profil gerekir. Tarama için Windows konum izni isteyebilir.
 - **Bluetooth:** Eşleşmiş ve yakındaki cihazları listeler. Yeni cihazı eşleştirme moduna alıp seç; gelen isteğe göre PIN gir, ekrandaki kodu diğer cihaza yaz veya eşleşen kodları onayla (Windows ayrıca onay isteyebilir). Bağlantıyı kesmek eşleştirmeyi silmez. Yeniden bağlantı, uyumlu Bluetooth ses sürücülerinde ve GATT destekli Bluetooth LE cihazlarında çalışır. Bazı klavye ve fareler kendi tuşlarıyla uyanıp bağlanır; başka uygulamanın tuttuğu bağlantı etkin kalabilir.
-- **Gizlilik:** Marelo, ağ parolasını veya cihaz PIN'ini kendi dosyalarına ya da günlüklerine kaydetmez; bu kayıtları Windows yönetir.
+- **Gizlilik:** Isoletta, ağ parolasını veya cihaz PIN'ini kendi dosyalarına ya da günlüklerine kaydetmez; bu kayıtları Windows yönetir.
 
 ## Ses ve parlaklık
 
@@ -106,24 +106,24 @@ Sol tık bağdaştırıcıyı açar veya kapatır. Sağ tık (veya odaktayken `S
 
 ## Odak sayacı
 
-Hazır süre seç veya dakika ve saniye gir (`00:01` ile `23:59:59` arası). Başlattığın süre kaydedilir. Çalışırken veya duraklatıldığında 5 dakika ekleyip çıkarabilirsin. Odak düğmesine sağ tıklayarak doğrudan başlat veya bitir. Marelo kapanınca sayaç durur. Windows bildirim ayarları değişmez.
+Hazır süre seç veya dakika ve saniye gir (`00:01` ile `23:59:59` arası). Başlattığın süre kaydedilir. Çalışırken veya duraklatıldığında 5 dakika ekleyip çıkarabilirsin. Odak düğmesine sağ tıklayarak doğrudan başlat veya bitir. Isoletta kapanınca sayaç durur. Windows bildirim ayarları değişmez.
 
 ## Notlar
 
-Hızlı notlar düz metin olarak otomatik biçimde `%LOCALAPPDATA%\Marelo\not.txt` dosyasına kaydedilir. Kopyala düğmesi tüm notu panoya alır.
+Hızlı notlar düz metin olarak otomatik biçimde `%LOCALAPPDATA%\Isoletta\not.txt` dosyasına kaydedilir. Kopyala düğmesi tüm notu panoya alır.
 
 ## AI limitleri
 
 Yalnızca **Claude Code**, **Codex** veya **Antigravity** kuruluysa alt araç satırında görünür. Kalan 5 saatlik ve haftalık limitleri yenilenme saatleriyle gösterir; ayrıntı kartında model grupları veya yaklaşık yerel kullanım yer alır. Sayfa açılınca güncellenir (5 dakika önbellekli) veya yenile düğmesiyle okunur.
 
-Marelo, kurulu komut satırı araçlarını boş bir geçici klasörden doğrudan sorgular. Kimlik dosyalarını açmaz ve modellere istem göndermez. Kota harcayacak desteklenmeyen Claude Code sürümleri algılandıktan sonra engellenir. Ayarlardan **AI limit uyarısı** açıldığında 15 dakikada bir kontrol eder ve ana limit %15 veya altına inince uyarır.
+Isoletta, kurulu komut satırı araçlarını boş bir geçici klasörden doğrudan sorgular. Kimlik dosyalarını açmaz ve modellere istem göndermez. Kota harcayacak desteklenmeyen Claude Code sürümleri algılandıktan sonra engellenir. Ayarlardan **AI limit uyarısı** açıldığında 15 dakikada bir kontrol eder ve ana limit %15 veya altına inince uyarır.
 
-## Marelo'nun yazdığı dosyalar
+## Isoletta'nın yazdığı dosyalar
 
-- `%LOCALAPPDATA%\Marelo\not.txt` — Hızlı not (düz metin).
-- `%LOCALAPPDATA%\Marelo\preferences.txt` — Panel ve Ada ayarları.
-- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Marelo`) — Yalnızca *Windows ile başlat* açıkken yazılır; kapatılınca silinir.
-- `%TEMP%\Marelo` — AI araçlarını proje yönergeleri veya kancaları olmadan çalıştırmak için kullanılan boş klasör.
+- `%LOCALAPPDATA%\Isoletta\not.txt` — Hızlı not (düz metin).
+- `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel ve Ada ayarları.
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Yalnızca *Windows ile başlat* açıkken yazılır; kapatılınca silinir.
+- `%TEMP%\Isoletta` — AI araçlarını proje yönergeleri veya kancaları olmadan çalıştırmak için kullanılan boş klasör.
 
 Fluent UI System Icons ve NAudio bildirimleri [NOTICE.txt](NOTICE.txt) dosyasındadır.
 
@@ -132,10 +132,10 @@ Fluent UI System Icons ve NAudio bildirimleri [NOTICE.txt](NOTICE.txt) dosyasın
 Derleme adımları ve katkı kuralları [CONTRIBUTING.md](../CONTRIBUTING.md) dosyasındadır. Windows'ta .NET 9 SDK gerekir.
 
 ```powershell
-./windows/package.ps1                      # dist/Marelo derle, --check çalıştır, ZIP oluştur
-.\dist\Marelo\Marelo.exe --check             # düzen, giriş, hesap makinesi ve durum kontrolleri -> checks.log
-.\dist\Marelo\Marelo.exe --preview --lang en # İngilizce önizleme PNG'leri (Türkçe için --lang en kaldır)
-.\dist\Marelo\Marelo.exe --check --usage     # kurulu AI araçlarından canlı limit okumasını ekle
+./windows/package.ps1                      # dist/Isoletta derle, --check çalıştır, ZIP oluştur
+.\dist\Isoletta\Isoletta.exe --check             # düzen, giriş, hesap makinesi ve durum kontrolleri -> checks.log
+.\dist\Isoletta\Isoletta.exe --preview --lang en # İngilizce önizleme PNG'leri (Türkçe için --lang en kaldır)
+.\dist\Isoletta\Isoletta.exe --check --usage     # kurulu AI araçlarından canlı limit okumasını ekle
 ```
 
 İsteğe bağlı sınamalar (`--check` ile birlikte kullanılır; [package.ps1](package.ps1) ve `Checks/` içinde):

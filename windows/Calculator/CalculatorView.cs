@@ -5,9 +5,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {

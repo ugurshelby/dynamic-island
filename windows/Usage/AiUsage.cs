@@ -4,7 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal enum UsageState { Ready, Missing, Failed }
 internal sealed record UsageWindow(bool Weekly,int Left,DateTimeOffset? Reset);
@@ -18,7 +18,7 @@ internal sealed record UsageReport(string Tool,UsageState State,UsageGroup[] Gro
 }
 
 // Reads the limits that the installed command line tools report about themselves.
-// Marelo never opens their credential files and never sends a prompt to a model.
+// Isoletta never opens their credential files and never sends a prompt to a model.
 internal static class AiUsage
 {
     public const string Claude="Claude",Codex="Codex",Antigravity="Antigravity";
@@ -45,7 +45,7 @@ internal static class AiUsage
 
     static string? OnPath(string file,Func<string,string>? map=null)
     {
-        // Relative entries could resolve inside whatever folder Marelo was started from.
+        // Relative entries could resolve inside whatever folder Isoletta was started from.
         foreach(var entry in (Environment.GetEnvironmentVariable("PATH")??"").Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var folder=entry.Trim('"');
@@ -106,7 +106,7 @@ internal static class AiUsage
     static Process Start(string path,string[] args)
     {
         // A neutral folder keeps the tools from loading project instructions or hooks.
-        var folder=Path.Combine(Path.GetTempPath(),"Marelo");
+        var folder=Path.Combine(Path.GetTempPath(),"Isoletta");
         Directory.CreateDirectory(folder);
         var info=new ProcessStartInfo(path){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=folder,
             RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
@@ -161,7 +161,7 @@ internal static class AiUsage
                 }
                 throw new IOException("Server closed");
             }
-            await Send("""{"id":1,"method":"initialize","params":{"clientInfo":{"name":"marelo","version":"1"}}}""");
+            await Send("""{"id":1,"method":"initialize","params":{"clientInfo":{"name":"isoletta","version":"1"}}}""");
             await Answer(1);
             await Send("""{"method":"initialized"}""");
             await Send("""{"id":2,"method":"account/rateLimits/read","params":{}}""");

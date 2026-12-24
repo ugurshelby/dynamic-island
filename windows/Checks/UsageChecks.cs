@@ -1,4 +1,4 @@
-namespace Marelo;
+namespace Isoletta;
 
 internal static class UsageChecks
 {

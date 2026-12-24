@@ -1,7 +1,7 @@
-global using static Marelo.Locale;
+global using static Isoletta.Locale;
 using System.Globalization;
 
-namespace Marelo;
+namespace Isoletta;
 
 // Turkish and English live side by side at the call site, so a string cannot
 // be added in one language only.

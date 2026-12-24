@@ -7,7 +7,7 @@ Bug reports, translations and pull requests are welcome in English or Turkish.
 | Folder | Contents |
 | --- | --- |
 | `windows/` | C# and WPF app. `Shell` is the edge panel, `Island` is Ada, then `Calculator`, `Devices`, `Usage`, `Interface` and `Checks` |
-| `macos/` | Swift package with SwiftUI and AppKit. Tests are in `Tests/MareloTests` |
+| `macos/` | Swift package with SwiftUI and AppKit. Tests are in `Tests/IsolettaTests` |
 | `docs/` | The website, plain HTML and CSS |
 | `scripts/` | Checks used by the build and release workflows |
 

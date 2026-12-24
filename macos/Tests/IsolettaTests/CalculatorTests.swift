@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 #endif
 import XCTest
-@testable import Marelo
+@testable import Isoletta
 
 final class CalculatorTests: XCTestCase {
     private var engine: CalculatorEngine!

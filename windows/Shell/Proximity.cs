@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace Marelo;
+namespace Isoletta;
 
 // A continuous dwell is required. An explicit close blocks a new opening until the cursor leaves.
 internal sealed class Dwell

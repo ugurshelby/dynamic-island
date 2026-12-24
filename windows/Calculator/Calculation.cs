@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal enum CalcMode { Basic, Science, Derivative, Integral }
 internal enum CalcError { Other, Incomplete, MissingBound }

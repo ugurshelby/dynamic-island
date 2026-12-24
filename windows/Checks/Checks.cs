@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Marelo;
+namespace Isoletta;
 
 public partial class App
 {
@@ -12,13 +12,13 @@ public partial class App
     static async Task CheckPlayer(List<string> log)
     {
         var state = new DeviceState();
-        const string original = "Marelo Media Test 7F21";
+        const string original = "Isoletta Media Test 7F21";
         async Task Expect(string title,bool playing)
         {
             for (int i=0;i<16;i++)
             {
                 await state.RefreshMedia();
-                if (state.Artist == "Marelo Fixture" && state.Title == title && state.Playing == playing)
+                if (state.Artist == "Isoletta Fixture" && state.Title == title && state.Playing == playing)
                 {
                     log.Add($"Fixture · {title} · playing={playing}");
                     return;
@@ -28,7 +28,7 @@ public partial class App
             throw new Exception($"Fixture unavailable · sessions={state.Sources.Count}, audio={state.BrowserAudio.HasValue}, error={state.MediaError}");
         }
         await Expect(original,true);
-        foreach (var (direction,title,playing) in new[]{ (0,original,false),(0,original,true),(1,"Marelo Next 7F21",true),(-1,original,true) })
+        foreach (var (direction,title,playing) in new[]{ (0,original,false),(0,original,true),(1,"Isoletta Next 7F21",true),(-1,original,true) })
         {
             if (!await state.Transport(direction)) throw new Exception("Transport failed "+direction);
             await Expect(title,playing);
@@ -59,8 +59,8 @@ public partial class App
         {
             controls.DisplayUpdater.Type=global::Windows.Media.MediaPlaybackType.Music;
             var meta=controls.DisplayUpdater.MusicProperties;
-            meta.Title=next?"Marelo Next 7F21":"Marelo Media Test 7F21";
-            meta.Artist="Marelo Fixture";
+            meta.Title=next?"Isoletta Next 7F21":"Isoletta Media Test 7F21";
+            meta.Artist="Isoletta Fixture";
             controls.DisplayUpdater.Update();
         }
         void Play(bool play)
@@ -277,7 +277,7 @@ internal sealed partial class Sidebar
         Require(page == Page.Volume, "Rail to sound");
         Hit("Geri");
         Hit("Kenara gizle");
-        Hit("Marelo'yu göster");
+        Hit("Isoletta'yı göster");
         Hit("Paneli aç");
         Require(page == Page.Home, "Handle to home");
         Hit("Odak");
@@ -333,12 +333,12 @@ internal sealed partial class Sidebar
             Require(Locale.Choice == "en" && !Locale.Turkish, "Switch to English");
             Require(panel.Children.OfType<TextBlock>().Any(t => t.Text == "Panel settings") &&
                 AllButtons(panel).Any(b => Equals(b.ToolTip, "Hide to edge")) &&
-                langIsland.Title == "Marelo · Dynamic Island", "English rebuild");
+                langIsland.Title == "Isoletta · Dynamic Island", "English rebuild");
             Hit("Türkçe");
             Require(Locale.Choice == "tr" && Locale.Turkish, "Switch to Turkish");
             Require(panel.Children.OfType<TextBlock>().Any(t => t.Text == "Panel ayarları") &&
                 AllButtons(panel).Any(b => Equals(b.ToolTip, "Kenara gizle")) &&
-                langIsland.Title == "Marelo · Dinamik Ada", "Turkish rebuild");
+                langIsland.Title == "Isoletta · Dinamik Ada", "Turkish rebuild");
         }
         finally
         {

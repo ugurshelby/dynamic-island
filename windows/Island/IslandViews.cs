@@ -5,9 +5,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 internal sealed partial class Sidebar
 {
     sealed partial class IslandWindow

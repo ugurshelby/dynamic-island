@@ -6,7 +6,7 @@ enum Page {
 
     var title: String {
         switch self {
-        case .home: return "Marelo"
+        case .home: return "Isoletta"
         case .focus: return Tr("Odak", "Focus")
         case .note: return Tr("Hızlı not", "Quick note")
         case .calc: return Tr("Hesap makinesi", "Calculator")
@@ -87,7 +87,7 @@ final class Surface: ObservableObject {
         }
     }
 
-    func size(_ state: MareloState) -> CGSize {
+    func size(_ state: IsolettaState) -> CGSize {
         if open {
             let height: CGFloat = island && page == .home ? (state.track.length > 0 ? 248 : 220) : 484
             return CGSize(width: 348, height: height)
@@ -114,7 +114,7 @@ struct KeyStyle: ButtonStyle {
 
 @MainActor
 struct Panel: View {
-    @ObservedObject var state: MareloState
+    @ObservedObject var state: IsolettaState
     @ObservedObject var surface: Surface
     @AppStorage("right") var right = false
     @AppStorage("note") var note = ""
@@ -168,7 +168,7 @@ struct Panel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Tr("Marelo panelini aç", "Open Marelo panel"))
+                .accessibilityLabel(Tr("Isoletta panelini aç", "Open Isoletta panel"))
             }
         }
         .frame(width: size.width, height: size.height)

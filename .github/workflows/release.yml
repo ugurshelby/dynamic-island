@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v6
         with:
-          pattern: Marelo-*
+          pattern: Isoletta-*
           path: packages
           merge-multiple: true
       - name: Publish packages and checksums
@@ -37,7 +37,7 @@ jobs:
         run: |
           python3 scripts/release_notes.py "$GITHUB_REF_NAME" > notes.md
           cd packages
-          sha256sum Marelo-Windows-x64.zip Marelo-macOS.dmg > SHA256SUMS.txt
+          sha256sum Isoletta-Windows-x64.zip Isoletta-macOS.dmg > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Marelo ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
-            Marelo-Windows-x64.zip Marelo-macOS.dmg SHA256SUMS.txt
+            --title "Isoletta ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
+            Isoletta-Windows-x64.zip Isoletta-macOS.dmg SHA256SUMS.txt

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed class TrayIcon : IDisposable
 {
@@ -97,7 +97,7 @@ internal sealed class TrayIcon : IDisposable
         Flags = flags,
         CallbackMessage = WmTray,
         Icon = icon,
-        Tip = "Marelo",
+        Tip = "Isoletta",
         Info = "",
         InfoTitle = ""
     };
@@ -156,7 +156,7 @@ internal sealed class TrayIcon : IDisposable
                     : Tr("Odağı duraklat", "Pause focus"));
             AppendMenu(menu, MfString, 4, Tr("Panel ayarları", "Panel settings"));
             AppendMenu(menu, MfSeparator, 0, null);
-            AppendMenu(menu, MfString, 5, Tr("Marelo'yu kapat", "Quit Marelo"));
+            AppendMenu(menu, MfString, 5, Tr("Isoletta'yı kapat", "Quit Isoletta"));
             GetCursorPos(out var pt);
             SetForegroundWindow(hwnd);
             command = TrackPopupMenuEx(menu, TpmReturnCmd | TpmRightButton, pt.X, pt.Y, hwnd, IntPtr.Zero);

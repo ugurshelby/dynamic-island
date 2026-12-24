@@ -1,10 +1,10 @@
 using Windows.Devices.Enumeration;
 using Windows.Foundation;
-using Entry = Marelo.NearbyDevices.Entry;
+using Entry = Isoletta.NearbyDevices.Entry;
 using Kind = Windows.Devices.Enumeration.DevicePairingKinds;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {

@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
-namespace Marelo;
+namespace Isoletta;
 internal sealed partial class Sidebar
 {
     void CheckMotion(List<string> log)

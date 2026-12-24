@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 struct SettingsView: View {
-    @ObservedObject var state: MareloState
+    @ObservedObject var state: IsolettaState
     @AppStorage("right") private var right = false
     @AppStorage("hoverOpen") private var hoverOpen = true
     @AppStorage("showIsland") private var showIsland = true
@@ -98,7 +98,7 @@ struct SettingsView: View {
                 Button {
                     NSApp.terminate(nil)
                 } label: {
-                    Text(Tr("Marelo’dan çık", "Quit Marelo"))
+                    Text(Tr("Isoletta’dan çık", "Quit Isoletta"))
                         .frame(maxWidth: .infinity)
                         .frame(height: 38)
                 }

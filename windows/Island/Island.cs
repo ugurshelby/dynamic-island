@@ -6,9 +6,9 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {
@@ -191,7 +191,7 @@ internal sealed partial class Sidebar
         internal IslandWindow(Sidebar host)
         {
             this.host=host;
-            Title=Tr("Marelo · Dinamik Ada","Marelo · Dynamic Island");
+            Title=Tr("Isoletta · Dinamik Ada","Isoletta · Dynamic Island");
             WindowStyle=WindowStyle.None;
             AllowsTransparency=true;
             Background=Brushes.Transparent;
@@ -267,7 +267,7 @@ internal sealed partial class Sidebar
         public void RefreshLocale()
         {
             if (disposed) return;
-            Title = Tr("Marelo · Dinamik Ada","Marelo · Dynamic Island");
+            Title = Tr("Isoletta · Dinamik Ada","Isoletta · Dynamic Island");
             BuildMenu();
             if (tabBar != null) { root.Children.Remove(tabBar); tabBar = null; tabIndex = -1; }
             signature = "";

@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Marelo;
+namespace Isoletta;
 internal sealed partial class Sidebar
 {
     sealed partial class IslandWindow
@@ -137,7 +137,7 @@ internal sealed partial class Sidebar
             }
             var photo=new RenderTargetBitmap(1736,1180,192,192,PixelFormats.Pbgra32);
             photo.Render(visual);
-            using var output=File.Create("Marelo-Ada.png");
+            using var output=File.Create("Isoletta-Ada.png");
             var png=new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(photo));
             png.Save(output);

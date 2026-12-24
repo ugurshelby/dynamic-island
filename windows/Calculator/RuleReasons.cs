@@ -1,4 +1,4 @@
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Calculation
 {

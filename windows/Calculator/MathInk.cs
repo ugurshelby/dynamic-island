@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 // Typeset directly from the source, even while the last token is incomplete.
 // Cursor stops retain source offsets so keyboard selection, undo and paste stay native.

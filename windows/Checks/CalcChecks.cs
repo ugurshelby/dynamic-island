@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 
-namespace Marelo;
+namespace Isoletta;
 internal sealed partial class Sidebar
 {
     void CheckCalculator(List<string> log)
@@ -196,7 +196,7 @@ internal sealed partial class Sidebar
     internal async Task CheckCalcInput(List<string> log)
     {
         ShowPage(Page.Calculator);
-        using var source=new HwndSource(new HwndSourceParameters("Marelo input check",1,1){WindowStyle=0});
+        using var source=new HwndSource(new HwndSourceParameters("Isoletta input check",1,1){WindowStyle=0});
         var field=editor!;
         const string original="sqrt(144)+2sin(pi/2)";
         field.Text=original;

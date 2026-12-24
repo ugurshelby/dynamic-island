@@ -4,9 +4,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {
@@ -148,7 +148,7 @@ internal sealed partial class Sidebar
 
     void Handle()
     {
-        var b = ActionButton(Tr("Marelo'yu göster","Show Marelo"),Pill(3,36,"#A8A8AC",2),18,90,()=>ShowPage(Page.Rail));
+        var b = ActionButton(Tr("Isoletta'yı göster","Show Isoletta"),Pill(3,36,"#A8A8AC",2),18,90,()=>ShowPage(Page.Rail));
         panel.At(b,0,28);
     }
 
@@ -413,7 +413,7 @@ internal sealed partial class Sidebar
         actions.HorizontalAlignment = HorizontalAlignment.Left;
         actions.Margin = new Thickness(0, 0, 0, 4);
         actions.At(ActionButton(Tr("Kenara gizle","Hide to edge"), Label(Tr("Kenara gizle","Hide to edge"), 14), 145, 44, () => ShowPage(Page.Handle), Tile), 0, 0);
-        actions.At(ActionButton(Tr("Marelo'yu kapat","Quit Marelo"), Label(Tr("Marelo'yu kapat","Quit Marelo"), 14, "#FF8284", true), 145, 44, Close, Tile), 155, 0);
+        actions.At(ActionButton(Tr("Isoletta'yı kapat","Quit Isoletta"), Label(Tr("Isoletta'yı kapat","Quit Isoletta"), 14, "#FF8284", true), 145, 44, Close, Tile), 155, 0);
         list.Children.Add(actions);
 
         if (settingsScroll > 0 && list.Parent is ScrollViewer sv) sv.ScrollToVerticalOffset(settingsScroll);

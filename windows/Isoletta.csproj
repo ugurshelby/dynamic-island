@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.0.0</Version>
-    <Product>Marelo</Product>
-    <Company>Marelo</Company>
+    <Product>Isoletta</Product>
+    <Company>Isoletta</Company>
     <Copyright>Copyright © 2026 ugurshelby. MIT License.</Copyright>
-    <AssemblyTitle>Marelo</AssemblyTitle>
-    <ApplicationIcon>Marelo.ico</ApplicationIcon>
+    <AssemblyTitle>Isoletta</AssemblyTitle>
+    <ApplicationIcon>Isoletta.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

@@ -9,10 +9,10 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 using Path = System.IO.Path;
 
-namespace Marelo;
+namespace Isoletta;
 
 public partial class App : Application
 {
@@ -34,8 +34,8 @@ public partial class App : Application
         if (preview) Locale.Choice = lang >= 0 && lang+1 < e.Args.Length ? e.Args[lang+1] : "tr";
         if (!preview)
         {
-            instance = new Mutex(true, @"Local\Marelo.Sidebar", out bool first);
-            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Marelo.Sidebar.Show");
+            instance = new Mutex(true, @"Local\Isoletta.Sidebar", out bool first);
+            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Isoletta.Sidebar.Show");
             if (!first)
             {
                 try { showSignal.Set(); } catch (Exception) { }
@@ -83,7 +83,7 @@ enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Po
 internal sealed partial class Sidebar : Window
 {
     const double W = 364, H = 566;
-    static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Marelo");
+    static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Isoletta");
     // The app was called Kenar before its first release. Copy the note and settings once; the originals stay.
     static void KeepEarlierFiles()
     {
@@ -144,7 +144,7 @@ internal sealed partial class Sidebar : Window
     public Sidebar(bool preview)
     {
         this.preview = preview;
-        Title = "Marelo";
+        Title = "Isoletta";
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
@@ -581,7 +581,7 @@ internal sealed partial class Sidebar : Window
     {
         if (island != null && !island.IsHidden && page is Page.Handle or Page.Rail)
         {
-            island.Notify(new("info","Marelo",caption,"dot",Azure,page==Page.Rail?Page.Home:Page.Handle,Priority:3),2800);
+            island.Notify(new("info","Isoletta",caption,"dot",Azure,page==Page.Rail?Page.Home:Page.Handle,Priority:3),2800);
             return;
         }
         int id=++messageId;

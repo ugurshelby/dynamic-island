@@ -1,10 +1,10 @@
-# Marelo for Windows
+# Isoletta for Windows
 
 [Türkçe](README.tr.md) · [Main README](../README.md)
 
 A control panel on the left or right edge of your desktop and a dynamic island (**Ada**) at the top center. Requires Windows 10 version 2004 or later (x64).
 
-Extract the full ZIP and open `Marelo\Marelo.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 9 SDK is only needed to build from source.
+Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 9 SDK is only needed to build from source.
 
 ## Open and close
 
@@ -12,8 +12,8 @@ Extract the full ZIP and open `Marelo\Marelo.exe`. Keep the DLLs, JSON files, an
 - **Keyboard shortcuts:** `Ctrl+Alt+K` toggles the panel; `Ctrl+Alt+A` toggles and focuses expanded Ada. Both are on by default.
 - **Tray icon:** Left-click opens the panel. Right-click opens a menu to open the panel, show or hide Ada, start/pause/resume focus, open settings, or quit.
 - **Back and close:** Mouse Back, `Alt+Left`, or `Esc` steps back one level. In the graph, it closes any open sheet first, then returns to the keypad. In Ada, `Esc` collapses it.
-- **Screenshot:** Opens the Windows Snipping Tool. Marelo never redirects to Windows Settings.
-- **Uninstall:** Turn off *Start with Windows* in Settings, quit Marelo, and delete the folder.
+- **Screenshot:** Opens the Windows Snipping Tool. Isoletta never redirects to Windows Settings.
+- **Uninstall:** Turn off *Start with Windows* in Settings, quit Isoletta, and delete the folder.
 
 ## Settings
 
@@ -21,16 +21,16 @@ Open from the gear icon. The list scrolls and includes:
 
 - **Screen edge:** Left or Right.
 - **Language:** Automatic, Türkçe, or English. Updates the panel, Ada, and tray menu immediately.
-- **Start with Windows:** Off by default. Adds or removes the `Marelo` entry in Windows startup.
+- **Start with Windows:** Off by default. Adds or removes the `Isoletta` entry in Windows startup.
 - **Collapse on focus loss**, **Open on hover** (applies to both the panel and Ada), and **Reduce motion** (turns off transitions on both windows; Windows' animation setting is also respected, and keyboard page switches have no delay).
 - **Keyboard shortcuts:** Turns `Ctrl+Alt+K` and `Ctrl+Alt+A` on or off. Shows a message if another app already uses a shortcut.
 - **AI limit alerts:** Shown only when a supported AI CLI is installed.
 - **Dynamic Island:** Turn Ada on or off, hide it in fullscreen apps, enable notification previews, or turn notifications off.
-- **Hide to edge** and **Quit Marelo**.
+- **Hide to edge** and **Quit Isoletta**.
 
 ## Ada
 
-Ada runs at the top center of the primary screen in the same process as Marelo. When idle it shows time, connection, and battery. Click to open quick controls; it expands for active media or a running focus timer. Switch views with the bottom icons or right-click menu.
+Ada runs at the top center of the primary screen in the same process as Isoletta. When idle it shows time, connection, and battery. Click to open quick controls; it expands for active media or a running focus timer. Switch views with the bottom icons or right-click menu.
 
 - **Scroll and keyboard:** Wheel adjusts volume, `Shift` + wheel adjusts brightness, and `Ctrl` uses fine steps. Volume and brightness changes show a temporary indicator. Volume, brightness, and seek bars can be dragged, scrolled, or adjusted with arrow keys when focused.
 - **Media and focus:** When both are active, cover art and the countdown share the same area. Starting, pausing, resuming, or ending focus controls the same timer on both surfaces.
@@ -82,11 +82,11 @@ Press `Ctrl+G` from any tab to plot expressions such as `5x^2`. Zoom with the wh
 
 ## Media
 
-Marelo compares active Windows media sessions. In automatic mode, a playing source wins; if all players are paused, the last playing source stays selected while its session remains open. Click the track area or right-click the player controls to pick a source, return to automatic selection, or open local media.
+Isoletta compares active Windows media sessions. In automatic mode, a playing source wins; if all players are paused, the last playing source stays selected while its session remains open. Click the track area or right-click the player controls to pick a source, return to automatic selection, or open local media.
 
 - **Seek and controls:** Hover the timeline to preview the target time, then drag or click when the player supports seeking. Previous and next enable only when the player allows them.
 - **Late metadata:** Ada keeps your last seek position, does not show the previous track's duration for a new track, and updates artwork once it arrives. Missing artwork shows a colored note icon.
-- **Browser audio only:** If a browser exposes only an audio session, Marelo mutes and unmutes the browser; track title and skip commands are not available.
+- **Browser audio only:** If a browser exposes only an audio session, Isoletta mutes and unmutes the browser; track title and skip commands are not available.
 
 ## Wi-Fi and Bluetooth
 
@@ -94,7 +94,7 @@ Left-click toggles the adapter. Right-click (or `Shift+F10` when focused) opens 
 
 - **Wi-Fi:** Select a network to confirm open networks, enter a password, or use a saved Windows profile. Click the connected network to disconnect without turning Wi-Fi off. New personal connections use manual connect mode; enterprise networks need an existing profile. Windows may require location permission to scan.
 - **Bluetooth:** Lists paired and nearby devices. Put a new device in pairing mode and select it; depending on the request, enter a PIN, type the displayed code on the device, or confirm matching codes (Windows may also ask to confirm). Disconnecting keeps the pairing. Reconnect works for compatible Bluetooth audio drivers and GATT-capable Bluetooth LE devices. Some keyboards and mice wake and connect on their own; connections held by another app may remain active.
-- **Privacy:** Marelo does not save network passwords or device PINs in its files or logs; Windows manages those records.
+- **Privacy:** Isoletta does not save network passwords or device PINs in its files or logs; Windows manages those records.
 
 ## Sound and brightness
 
@@ -106,24 +106,24 @@ Left-click toggles the adapter. Right-click (or `Shift+F10` when focused) opens 
 
 ## Focus timer
 
-Pick a preset or enter minutes and seconds (`00:01` to `23:59:59`). The duration you start with is saved. While running or paused, add or subtract 5 minutes. Right-click Focus to start or end directly. Closing Marelo stops the timer. Windows notification settings are not changed.
+Pick a preset or enter minutes and seconds (`00:01` to `23:59:59`). The duration you start with is saved. While running or paused, add or subtract 5 minutes. Right-click Focus to start or end directly. Closing Isoletta stops the timer. Windows notification settings are not changed.
 
 ## Notes
 
-Quick notes save automatically as plain text to `%LOCALAPPDATA%\Marelo\not.txt`. Use the copy button to copy the whole note.
+Quick notes save automatically as plain text to `%LOCALAPPDATA%\Isoletta\not.txt`. Use the copy button to copy the whole note.
 
 ## AI limits
 
 Shown in the bottom tool row only if **Claude Code**, **Codex**, or **Antigravity** is installed. Displays remaining 5-hour and weekly quotas with reset times; click a card for model groups or approximate local usage details. Data refreshes on open (cached for 5 minutes) or via the refresh button.
 
-Marelo queries the installed CLI tools directly from a neutral temp folder. It never opens credential files and never sends a prompt to a model. Unsupported Claude Code versions that would spend quota are blocked after detection. Enable **AI limit alerts** in Settings to check every 15 minutes and warn when a primary quota reaches 15% or lower.
+Isoletta queries the installed CLI tools directly from a neutral temp folder. It never opens credential files and never sends a prompt to a model. Unsupported Claude Code versions that would spend quota are blocked after detection. Enable **AI limit alerts** in Settings to check every 15 minutes and warn when a primary quota reaches 15% or lower.
 
-## Files Marelo writes
+## Files Isoletta writes
 
-- `%LOCALAPPDATA%\Marelo\not.txt` — Quick note (plain text).
-- `%LOCALAPPDATA%\Marelo\preferences.txt` — Panel and Ada settings.
-- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Marelo`) — Written only when *Start with Windows* is on; deleted when turned off.
-- `%TEMP%\Marelo` — Empty working folder used when running AI CLI checks so they do not load project instructions or hooks.
+- `%LOCALAPPDATA%\Isoletta\not.txt` — Quick note (plain text).
+- `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel and Ada settings.
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Written only when *Start with Windows* is on; deleted when turned off.
+- `%TEMP%\Isoletta` — Empty working folder used when running AI CLI checks so they do not load project instructions or hooks.
 
 Third-party notices for Fluent UI System Icons and NAudio are in [NOTICE.txt](NOTICE.txt).
 
@@ -132,10 +132,10 @@ Third-party notices for Fluent UI System Icons and NAudio are in [NOTICE.txt](NO
 Build instructions and contribution rules live in [CONTRIBUTING.md](../CONTRIBUTING.md). Requires the .NET 9 SDK on Windows.
 
 ```powershell
-./windows/package.ps1                      # publish dist/Marelo, run --check, build ZIP
-.\dist\Marelo\Marelo.exe --check             # layout, input, calculator and status checks -> checks.log
-.\dist\Marelo\Marelo.exe --preview --lang en # render English preview PNGs (omit --lang en for Turkish)
-.\dist\Marelo\Marelo.exe --check --usage     # include live AI CLI limit reads
+./windows/package.ps1                      # publish dist/Isoletta, run --check, build ZIP
+.\dist\Isoletta\Isoletta.exe --check             # layout, input, calculator and status checks -> checks.log
+.\dist\Isoletta\Isoletta.exe --preview --lang en # render English preview PNGs (omit --lang en for Turkish)
+.\dist\Isoletta\Isoletta.exe --check --usage     # include live AI CLI limit reads
 ```
 
 Optional probes (run with `--check`, defined in [package.ps1](package.ps1) and `Checks/`):

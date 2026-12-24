@@ -2,10 +2,10 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using static Marelo.Kit;
+using static Isoletta.Kit;
 using Path = System.IO.Path;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {
@@ -28,13 +28,13 @@ internal sealed partial class Sidebar
     public void ExportPreview()
     {
         SampleState();
-        RenderSheet("Marelo.png",[(Page.Rail,250,0),(Page.Volume,243,1),(Page.Home,475,2)]);
-        RenderSheet("Marelo-Baglantilar.png",[(Page.WifiList,411,0),(Page.WifiList,411,1),(Page.BluetoothList,411,2)]);
-        RenderSheet("Marelo-Hesap.png",[(Page.Calculator,405,0),(Page.Calculator,405,1),(Page.Calculator,405,2)]);
-        RenderSheet("Marelo-Ders.png",[(Page.Calculator,405,3),(Page.Calculator,405,4),(Page.Calculator,405,5)]);
-        RenderSheet("Marelo-Grafik.png",[(Page.Calculator,405,6),(Page.Calculator,405,7),(Page.Calculator,405,8)]);
-        RenderSheet("Marelo-Araclar.png",[(Page.Focus,405,0),(Page.Mixer,405,1),(Page.BluetoothList,405,2)]);
-        RenderSheet("Marelo-Limitler.png",[(Page.Usage,405,0),(Page.Usage,405,1)]);
+        RenderSheet("Isoletta.png",[(Page.Rail,250,0),(Page.Volume,243,1),(Page.Home,475,2)]);
+        RenderSheet("Isoletta-Baglantilar.png",[(Page.WifiList,411,0),(Page.WifiList,411,1),(Page.BluetoothList,411,2)]);
+        RenderSheet("Isoletta-Hesap.png",[(Page.Calculator,405,0),(Page.Calculator,405,1),(Page.Calculator,405,2)]);
+        RenderSheet("Isoletta-Ders.png",[(Page.Calculator,405,3),(Page.Calculator,405,4),(Page.Calculator,405,5)]);
+        RenderSheet("Isoletta-Grafik.png",[(Page.Calculator,405,6),(Page.Calculator,405,7),(Page.Calculator,405,8)]);
+        RenderSheet("Isoletta-Araclar.png",[(Page.Focus,405,0),(Page.Mixer,405,1),(Page.BluetoothList,405,2)]);
+        RenderSheet("Isoletta-Limitler.png",[(Page.Usage,405,0),(Page.Usage,405,1)]);
         var demo=new IslandWindow(this);
         demo.Export();
         demo.Close();

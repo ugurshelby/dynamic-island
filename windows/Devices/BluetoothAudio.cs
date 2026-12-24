@@ -3,7 +3,7 @@ using NAudio.CoreAudioApi;
 using Microsoft.Win32.SafeHandles;
 using Windows.Devices.Enumeration;
 
-namespace Marelo;
+namespace Isoletta;
 
 // Send a single reconnect/disconnect request to a paired audio endpoint.
 // Do not disable services, unpair, or guess by display name.

@@ -11,7 +11,7 @@ final class FloatingPanel: NSPanel {
 
 @MainActor
 final class Desktop: NSObject, NSApplicationDelegate {
-    let state = MareloState()
+    let state = IsolettaState()
     let edge = Surface(false)
     let island = Surface(true)
     var panels: [FloatingPanel] = []
@@ -166,7 +166,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
                 precondition(self.panels.count == 2 && self.panels.allSatisfy { $0.isVisible && $0.frame.width == 348 })
                 self.edge.close()
                 self.island.close()
-                print("Marelo panels OK")
+                print("Isoletta panels OK")
                 NSApp.terminate(nil)
             }
         }
@@ -187,7 +187,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(
-            withTitle: Tr("Marelo’dan çık", "Quit Marelo"),
+            withTitle: Tr("Isoletta’dan çık", "Quit Isoletta"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -211,13 +211,13 @@ final class Desktop: NSObject, NSApplicationDelegate {
     }
 
     private func buildStatusMenu() {
-        item?.button?.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: "Marelo")
+        item?.button?.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: "Isoletta")
         let menu = NSMenu()
         for (title, action) in [
             (Tr("Paneli aç", "Open panel"), #selector(reveal)),
             (Tr("Göster / Gizle", "Show / Hide"), #selector(toggle)),
             (Tr("Karartmayı sıfırla", "Reset dim"), #selector(resetShade)),
-            (Tr("Marelo’dan çık", "Quit Marelo"), #selector(quit))
+            (Tr("Isoletta’dan çık", "Quit Isoletta"), #selector(quit))
         ] {
             menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
         }

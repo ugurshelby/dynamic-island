@@ -1,19 +1,19 @@
 <p align="center"><img src="docs/images/icon.svg" width="88" height="88" alt=""></p>
-<h1 align="center">Marelo</h1>
+<h1 align="center">Isoletta</h1>
 <p align="center">
   Ekranının kenarında bir kontrol paneli, üstünde bir dinamik ada.<br>
   Windows ve macOS için. Ücretsiz, açık kaynak, hesap gerektirmez.
 </p>
 <p align="center">
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip"><b>Windows için indir</b></a> ·
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg"><b>macOS için indir</b></a> ·
+  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-Windows-x64.zip"><b>Windows için indir</b></a> ·
+  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-macOS.dmg"><b>macOS için indir</b></a> ·
   <a href="https://ugurshelby.github.io/dynamic-island/tr/">Web sitesi</a> ·
   <a href="README.md">English</a>
 </p>
 
-![Masaüstünün sol kenarında açık Marelo paneli: ses, parlaklık, odak ve medya denetimleri](docs/images/readme/tr/hero.webp)
+![Masaüstünün sol kenarında açık Isoletta paneli: ses, parlaklık, odak ve medya denetimleri](docs/images/readme/tr/hero.webp)
 
-Panel, ekranın kenarında ince bir tutamak olarak bekler. İmleci yaklaştırınca açılır, uzaklaştırınca kapanır. Üst ortadaki **Ada** o an süren şeyi gösterir: çalan şarkıyı, geri sayan süreyi, değişen sesi.
+Panel, ekranın kenarında ince bir tutamak olarak bekler. İmleci yaklaştırınca açılır, uzaklaştırınca kapanır. *Isoletta*, İtalyancada *küçük ada* demektir. Üst ortadaki **Ada** o an süren şeyi gösterir: çalan şarkıyı, geri sayan süreyi, değişen sesi.
 
 ## Neler yapar?
 
@@ -25,7 +25,7 @@ Panel, ekranın kenarında ince bir tutamak olarak bekler. İmleci yaklaştırı
 
 ![Hesap makinesinde türev, çözüm adımları ve aynı grafikte iki fonksiyon](docs/images/readme/tr/calculator.webp)
 
-**AI limitlerin göz önünde.** Windows'ta Claude Code, Codex veya Antigravity kullanıyorsan 5 saatlik ve haftalık limitinden ne kadar kaldığını, ne zaman yenileneceğini görürsün. Marelo bunu kurulu araçların kendisine sorar, kimlik dosyalarını açmaz.
+**AI limitlerin göz önünde.** Windows'ta Claude Code, Codex veya Antigravity kullanıyorsan 5 saatlik ve haftalık limitinden ne kadar kaldığını, ne zaman yenileneceğini görürsün. Isoletta bunu kurulu araçların kendisine sorar, kimlik dosyalarını açmaz.
 
 ![Claude, Codex ve Antigravity için kalan 5 saatlik ve haftalık limitler](docs/images/readme/tr/limits.webp)
 
@@ -35,7 +35,7 @@ Hızlı notlar, odak sayacı, uygulama başına ses, Wi-Fi ve Bluetooth listeler
 
 | | Windows | macOS |
 | --- | --- | --- |
-| Marelo paneli, Ada, odak sayacı, notlar, ses | Var | Var |
+| Isoletta paneli, Ada, odak sayacı, notlar, ses | Var | Var |
 | Diller | Türkçe, İngilizce | Türkçe, İngilizce |
 | Medya | Tarayıcılar dahil, Windows'a bilgi veren oynatıcılar | Müzik ve Spotify, isteğe bağlı |
 | Ekran | Dahili ekranlarda parlaklık | Karartma filtresi |
@@ -48,23 +48,23 @@ Kullanabileceğin özellikler donanıma ve izinlere göre değişebilir. Bütün
 
 ## Kurulum
 
-**Windows 10 2004 ve üzeri, x64.** ZIP'in tamamını çıkar ve `Marelo\Marelo.exe` dosyasını aç. .NET pakete dahildir. Kaldırmak için ayarlardan *Windows ile başlat* seçeneğini kapat, uygulamadan çık ve klasörü sil.
+**Windows 10 2004 ve üzeri, x64.** ZIP'in tamamını çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. .NET pakete dahildir. Kaldırmak için ayarlardan *Windows ile başlat* seçeneğini kapat, uygulamadan çık ve klasörü sil.
 
-**macOS 13 ve üzeri, Apple Silicon ve Intel.** DMG'yi aç, Marelo'yu Uygulamalar klasörüne sürükle ve oradan başlat.
+**macOS 13 ve üzeri, Apple Silicon ve Intel.** DMG'yi aç, Isoletta'yı Uygulamalar klasörüne sürükle ve oradan başlat.
 
 Paketlerin ücretli yayıncı sertifikası yok. Bu yüzden ilk açılışta uyarı çıkabilir:
 
 - **SmartScreen:** *Ek bilgi*, ardından *Yine de çalıştır*.
-- **Gatekeeper:** Marelo'yu bir kez açmayı dene. Sonra *Sistem Ayarları → Gizlilik ve Güvenlik* bölümünde *Yine de Aç* düğmesine bas. [Apple'ın kılavuzu](https://support.apple.com/tr-tr/102445)
+- **Gatekeeper:** Isoletta'yı bir kez açmayı dene. Sonra *Sistem Ayarları → Gizlilik ve Güvenlik* bölümünde *Yine de Aç* düğmesine bas. [Apple'ın kılavuzu](https://support.apple.com/tr-tr/102445)
 
 İndirdiğin dosyayı her [sürümdeki](https://github.com/ugurshelby/dynamic-island/releases/latest) `SHA256SUMS.txt` ile karşılaştırabilir veya uygulamayı [kendin derleyebilirsin](CONTRIBUTING.md#build-and-check).
 
 ## Gizlilik
 
-Marelo'nun sunucusu yok, kullanım verisi toplamaz. Notların ve tercihlerin bilgisayarında kalır: Windows'ta `%LOCALAPPDATA%\Marelo`, macOS'ta uygulama tercihleri. Ayrıntılar [SECURITY.md](SECURITY.md) dosyasında.
+Isoletta'nın sunucusu yok, kullanım verisi toplamaz. Notların ve tercihlerin bilgisayarında kalır: Windows'ta `%LOCALAPPDATA%\Isoletta`, macOS'ta uygulama tercihleri. Ayrıntılar [SECURITY.md](SECURITY.md) dosyasında.
 
 ## Katkı ve lisans
 
 Hata bildirimlerini ve katkıları Türkçe veya İngilizce gönderebilirsin: [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
 
-Marelo [MIT](LICENSE) lisanslıdır. Fluent UI System Icons ve NAudio bildirimleri [windows/NOTICE.txt](windows/NOTICE.txt) dosyasındadır. Marelo bağımsız bir projedir; Apple, Microsoft, Anthropic, OpenAI veya Google ile bağlantısı yoktur.
+Isoletta [MIT](LICENSE) lisanslıdır. Fluent UI System Icons ve NAudio bildirimleri [windows/NOTICE.txt](windows/NOTICE.txt) dosyasındadır. Isoletta bağımsız bir projedir; Apple, Microsoft, Anthropic, OpenAI veya Google ile bağlantısı yoktur.

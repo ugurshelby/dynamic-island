@@ -1,5 +1,5 @@
 import XCTest
-@testable import Marelo
+@testable import Isoletta
 
 final class FocusTests: XCTestCase {
     func testPauseResumeAndSleep() {

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal enum Feature { Root, Crossing, Minimum, Maximum }
 

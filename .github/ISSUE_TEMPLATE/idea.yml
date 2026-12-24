@@ -11,6 +11,6 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: How could Marelo help? / Marelo nasıl yardımcı olabilir?
+      label: How could Isoletta help? / Isoletta nasıl yardımcı olabilir?
     validations:
       required: true

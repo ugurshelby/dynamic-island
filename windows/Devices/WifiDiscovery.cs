@@ -2,7 +2,7 @@ using Windows.Devices.WiFi;
 using Windows.Security.Credentials;
 using Windows.Networking.Connectivity;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal static partial class Networks
 {

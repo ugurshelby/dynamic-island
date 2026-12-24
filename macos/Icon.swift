@@ -19,6 +19,6 @@ for size in [16, 32, 128, 256, 512] {
         NSGraphicsContext.restoreGraphicsState()
         let suffix = factor == 2 ? "@2x" : ""
         try rep.representation(using: .png, properties: [:])!.write(to:
-            URL(fileURLWithPath: "Marelo.iconset/icon_\(size)x\(size)\(suffix).png"))
+            URL(fileURLWithPath: "Isoletta.iconset/icon_\(size)x\(size)\(suffix).png"))
     }
 }

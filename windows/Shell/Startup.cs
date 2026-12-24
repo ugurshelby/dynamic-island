@@ -3,12 +3,12 @@ using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Win32;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal static class Startup
 {
     const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string ValueName = "Marelo";
+    const string ValueName = "Isoletta";
     public const int WmHotkey = 0x0312;
     public const int PanelHotKey = 1, IslandHotKey = 2;
     const uint ModAlt = 0x0001, ModControl = 0x0002, ModNoRepeat = 0x4000;

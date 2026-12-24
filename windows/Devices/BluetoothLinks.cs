@@ -4,7 +4,7 @@ using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Foundation;
 using System.Windows.Threading;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed class NearbyDevices : IDisposable
 {

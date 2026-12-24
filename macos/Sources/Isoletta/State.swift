@@ -108,7 +108,7 @@ private func wifiReading() -> WifiStatus {
 }
 
 @MainActor
-final class MareloState: ObservableObject {
+final class IsolettaState: ObservableObject {
     let calculator = CalculatorViewModel()
 
     @Published var focus = Focus()
@@ -162,7 +162,7 @@ final class MareloState: ObservableObject {
     private var playerGeneration: UInt64 = 0
     private var pollCount = 0
     private var askedNotificationPermission = false
-    private let focusNotificationID = "marelo.focus.done"
+    private let focusNotificationID = "isoletta.focus.done"
 
     private var notificationsAvailable: Bool {
         Bundle.main.bundleIdentifier != nil && Bundle.main.bundleURL.pathExtension == "app"

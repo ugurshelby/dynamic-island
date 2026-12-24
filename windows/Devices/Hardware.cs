@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Management;
 using NAudio.CoreAudioApi;
 using System.Diagnostics;
-namespace Marelo;
+namespace Isoletta;
 
 internal static class Hardware
 {

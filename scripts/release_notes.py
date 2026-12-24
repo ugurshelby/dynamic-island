@@ -8,10 +8,10 @@ root = Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
 version = sys.argv[1].removeprefix("v")
 
-project = re.search(r"<Version>(.+?)</Version>", (root / "windows/Marelo.csproj").read_text(encoding="utf-8"))[1]
+project = re.search(r"<Version>(.+?)</Version>", (root / "windows/Isoletta.csproj").read_text(encoding="utf-8"))[1]
 with open(root / "macos/Info.plist", "rb") as file:
     bundle = plistlib.load(file)["CFBundleShortVersionString"]
-for name, found in {"windows/Marelo.csproj": project, "macos/Info.plist": bundle}.items():
+for name, found in {"windows/Isoletta.csproj": project, "macos/Info.plist": bundle}.items():
     if found != version:
         sys.exit(f"{name} has version {found}, the tag says {version}")
 

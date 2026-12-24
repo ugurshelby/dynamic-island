@@ -4,11 +4,11 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Automation;
 using Windows.Devices.Enumeration;
-using static Marelo.Kit;
-using AccessPoint = Marelo.Networks.AccessPoint;
-using Entry = Marelo.NearbyDevices.Entry;
+using static Isoletta.Kit;
+using AccessPoint = Isoletta.Networks.AccessPoint;
+using Entry = Isoletta.NearbyDevices.Entry;
 
-namespace Marelo;
+namespace Isoletta;
 
 internal sealed partial class Sidebar
 {
@@ -376,7 +376,7 @@ internal sealed partial class Sidebar
             secret=null;
             return await job ?? Tr("Bağlantı kuruldu.","Connected.");
         });
-        void Ask()=>Secret(ap.Name,Tr("Ağ parolasını gir. Marelo parolayı saklamaz.","Enter the network password. Marelo does not store passwords."),Tr("Bağlan","Connect"),Join);
+        void Ask()=>Secret(ap.Name,Tr("Ağ parolasını gir. Isoletta parolayı saklamaz.","Enter the network password. Isoletta does not store passwords."),Tr("Bağlan","Connect"),Join);
         if (!ap.Open && ap.Saved==null) { Ask(); return; }
         Confirm(ap.Name,ap.Open ? Tr("Bu ağ şifresiz. Bağlanmak istiyor musun?","This network has no password. Connect anyway?") :
             Tr("Windows’ta kayıtlı ağ profili kullanılacak.","The network profile saved in Windows will be used."),Tr("Bağlan","Connect"),()=>Join(null));

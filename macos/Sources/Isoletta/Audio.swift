@@ -9,7 +9,7 @@ struct AudioReading: Equatable, Sendable {
 }
 
 final class AudioController: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "marelo.audio", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "isoletta.audio", qos: .userInitiated)
     private let lock = NSLock()
     private var pendingWrite: (Double, Bool)?
     private var writeScheduled = false
