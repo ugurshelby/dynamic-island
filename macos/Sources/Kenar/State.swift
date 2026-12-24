@@ -132,7 +132,7 @@ final class KenarState: ObservableObject {
             wifi = status
         }
         poll += 1
-        let result = script("set v to get volume settings\nreturn {output volume of v, output muted of v}")
+        let result = script("set v to get volume settings\nreturn {(output volume of v) as text, output muted of v}")
         volumeEnabled = result != nil
         if volumeEnabled, let raw = result?.atIndex(1)?.stringValue, let level = Double(raw) {
             let silent = result?.atIndex(2)?.booleanValue == true
@@ -151,6 +151,7 @@ final class KenarState: ObservableObject {
 
     func setVolume(_ level: Double, muted: Bool = false) {
         let amount = Int(min(100, max(0, level.rounded())))
+        if amount == Int(volume), mute == muted { return }
         let command = "set volume output volume \(amount) \(muted ? "with" : "without") output muted"
         guard script(command) != nil else { flash("Ses değiştirilemedi", "speaker.slash"); return }
         volume = Double(amount)

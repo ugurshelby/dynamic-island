@@ -10,7 +10,7 @@ public enum AngleMode: String, CaseIterable, Equatable, Sendable {
     public var shortTitle: String {
         switch self {
         case .rad: return "RAD"
-        case .deg: return "DER"
+        case .deg: return "DEG"
         }
     }
 }
@@ -1691,7 +1691,7 @@ public struct Calculator: View {
                 TextField(
                     "",
                     text: $viewModel.expression,
-                    prompt: Text("İfade girin (ör. sin(x)+x^2)")
+                    prompt: Text("Ör. sin(x)+x²")
                         .foregroundColor(Color.white.opacity(0.34))
                 )
                 .textFieldStyle(.plain)

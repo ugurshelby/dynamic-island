@@ -111,6 +111,7 @@ struct Panel: View {
         .animation(reduce ? nil : .easeOut(duration: 0.16), value: surface.page)
         .buttonStyle(KeyStyle())
         .foregroundColor(.white)
+        .environment(\.locale, Locale(identifier: "tr_TR"))
         .preferredColorScheme(.dark)
         .tint(sky)
     }
@@ -151,7 +152,7 @@ struct Panel: View {
             icon(state.mute ? "speaker.slash.fill" : "speaker.wave.2.fill", "Sessiz") {
                 state.setVolume(state.volume, muted: !state.mute)
             }
-            Slider(value: Binding(get: { state.volume }, set: { state.setVolume($0) }), in: 0...100, step: 2)
+            Slider(value: Binding(get: { state.volume }, set: { state.setVolume($0) }), in: 0...100)
                 .accessibilityLabel("Ses")
             Text(state.volumeEnabled ? "%\(Int(state.volume))" : "—").monospacedDigit().frame(width: 42)
         }.disabled(!state.volumeEnabled)
@@ -227,7 +228,7 @@ struct Panel: View {
             Label("Wi-Fi", systemImage: "wifi").foregroundStyle(sky)
             Text(state.wifi).foregroundStyle(.secondary)
             Spacer()
-            Text(Date(), format: .dateTime.day().month(.wide)).foregroundStyle(.secondary)
+            Text(Date(), format: .dateTime.day().month(.wide).locale(Locale(identifier: "tr_TR"))).foregroundStyle(.secondary)
         }
         quickFocus
         VStack(spacing: 12) {
@@ -293,6 +294,8 @@ struct Panel: View {
                 HStack {
                     field("Dakika", $minutes, 4)
                     field("Saniye", $seconds, 2)
+                }.onChange(of: total) { value in
+                    if valid && !state.focus.active { state.focus.reset(value) }
                 }
                 HStack {
                     ForEach([15,25,50], id: \.self) { m in
