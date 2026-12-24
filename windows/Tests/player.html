@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Kenar Media Test 7F21</title>
+<style>body{background:#19191e;color:white;font:16px system-ui;padding:32px}</style>
+<p>Kenar · Sessiz oynatıcı testi</p><audio controls loop></audio>
+<script>
+window.onerror=msg=>document.title="Kenar error "+msg;
+const a = document.querySelector("audio");
+const pcm = new Uint8Array(44 + 60 * 8000);
+const view = new DataView(pcm.buffer);
+const text = (at,s)=>pcm.set(new TextEncoder().encode(s),at);
+text(0,"RIFF");text(8,"WAVEfmt ");text(36,"data");
+for (const [at,n] of [[4,pcm.length-8],[16,16],[24,8000],[28,8000],[40,pcm.length-44]]) view.setUint32(at,n,true);
+for (const [at,n] of [[20,1],[22,1],[32,1],[34,8]]) view.setUint16(at,n,true);
+pcm.fill(128,44);
+a.src=URL.createObjectURL(new Blob([pcm],{type:"audio/wav"}));
+const session=navigator.mediaSession;
+function setTitle(title) { session.metadata = new MediaMetadata({title,artist:"Kenar Fixture"}); }
+setTitle("Kenar Media Test 7F21");
+session.setActionHandler("pause",()=>a.pause());
+session.setActionHandler("play",()=>a.play());
+session.setActionHandler("nexttrack",()=>setTitle("Kenar Next 7F21"));
+session.setActionHandler("previoustrack",()=>setTitle("Kenar Media Test 7F21"));
+a.onplaying=()=>session.playbackState="playing";
+a.onpause=()=>session.playbackState="paused";
+a.play().then(()=>document.title="Kenar playing").catch(e=>document.title="Kenar blocked "+e.name);
+setTimeout(()=>{ a.pause();window.close() },75000);
+</script>

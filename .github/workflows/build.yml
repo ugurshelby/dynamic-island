@@ -1,0 +1,40 @@
+name: Build Kenar
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: swift test --package-path macos
+      - run: bash macos/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kenar-Mac
+          path: dist/
+          if-no-files-found: error
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: ./windows/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kenar-Windows
+          path: dist/Kenar-Windows-x64.zip
+          if-no-files-found: error

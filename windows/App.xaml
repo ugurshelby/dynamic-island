@@ -1,0 +1,182 @@
+<Application x:Class="Kenar.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Application.Resources>
+  <Style TargetType="TextBlock">
+   <Setter Property="Foreground" Value="#FAFAFC"/>
+   <Setter Property="FontFamily" Value="Segoe UI"/>
+  </Style>
+  <Style TargetType="ToolTip">
+   <Setter Property="OverridesDefaultStyle" Value="True"/>
+   <Setter Property="HasDropShadow" Value="False"/>
+   <Setter Property="Placement" Value="Bottom"/>
+   <Setter Property="VerticalOffset" Value="6"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToolTip">
+      <Border Background="#FA22232A" CornerRadius="11" Padding="12,7" BorderThickness="1" BorderBrush="#49505B" Margin="4">
+       <TextBlock Text="{TemplateBinding Content}" Foreground="#FAFAFC" FontSize="12.5" FontWeight="SemiBold"
+           MaxWidth="268" TextWrapping="Wrap"/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ContextMenu">
+   <Setter Property="HasDropShadow" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ContextMenu">
+      <Border Background="#FB1C1D22" CornerRadius="18" Padding="6" BorderBrush="#42444B" BorderThickness="1">
+       <ScrollViewer MaxHeight="390" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsPresenter/>
+       </ScrollViewer>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <Border x:Name="item" Background="Transparent" CornerRadius="11" Padding="13,9" MinWidth="172" MaxWidth="320">
+       <TextBlock Text="{TemplateBinding Header}" Foreground="#F9FAFE" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#373940"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".58"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="ToolTipService.InitialShowDelay" Value="380"/>
+   <Setter Property="ToolTipService.BetweenShowDelay" Value="750"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Grid>
+       <Border CornerRadius="26" Background="{TemplateBinding Background}"/>
+       <Border x:Name="hover" CornerRadius="26" BorderBrush="#27FFFFFF" BorderThickness="1" Background="#1CFFFFFF" Opacity="0"/>
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       <Border x:Name="focus" CornerRadius="26" BorderThickness="2"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="BorderBrush" Value="#8BC6FF"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="hover" Property="Background" Value="#38FFFFFF"/>
+        <Setter TargetName="focus" Property="BorderBrush" Value="#56FFFFFF"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="CalcKey" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Grid>
+       <Border CornerRadius="9" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="#09FFFFFF"/>
+       <Border x:Name="hover" CornerRadius="9" Background="#20FFFFFF" Opacity="0"/>
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       <Border x:Name="focus" CornerRadius="9" BorderThickness="1.5"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="BorderBrush" Value="#8BC6FF"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="hover" Property="Background" Value="#40FFFFFF"/>
+        <Setter TargetName="focus" Property="BorderBrush" Value="#75FFFFFF"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="NearbyScroll" TargetType="ScrollBar">
+   <Setter Property="Width" Value="10"/>
+   <Setter Property="MinWidth" Value="10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ScrollBar">
+      <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True" Margin="0,5">
+       <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+       <Track.Thumb>
+        <Thumb MinHeight="28">
+         <Thumb.Template><ControlTemplate TargetType="Thumb">
+          <Border Background="Transparent" Padding="3,0">
+           <Border x:Name="thumb" CornerRadius="2" Background="#505158"/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="thumb" Property="Background" Value="#B4B5BD"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate></Thumb.Template>
+        </Thumb>
+       </Track.Thumb>
+       <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+      </Track>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="MixLevel" TargetType="Slider">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Slider">
+      <Grid Background="Transparent">
+       <Border Height="5" Background="#303139" CornerRadius="2.5"/>
+       <Track x:Name="PART_Track" Orientation="Horizontal">
+        <Track.DecreaseRepeatButton>
+         <RepeatButton Background="{TemplateBinding Foreground}" Command="Slider.DecreaseLarge">
+          <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+           <Border Height="5" Background="{TemplateBinding Background}" Margin="0,0,-8,0" CornerRadius="2"/>
+          </ControlTemplate></RepeatButton.Template>
+         </RepeatButton>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb><Thumb Width="16" Height="16" Cursor="Hand">
+          <Thumb.Template><ControlTemplate TargetType="Thumb">
+           <Border Background="#FAFAFC" CornerRadius="8"/>
+          </ControlTemplate></Thumb.Template>
+        </Thumb></Track.Thumb>
+        <Track.IncreaseRepeatButton>
+         <RepeatButton Command="Slider.IncreaseLarge">
+          <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+         </RepeatButton>
+        </Track.IncreaseRepeatButton>
+       </Track>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Level" TargetType="Slider">
+   <Setter Property="Orientation" Value="Vertical"/>
+   <Setter Property="Maximum" Value="100"/>
+   <Setter Property="SmallChange" Value="2"/>
+   <Setter Property="LargeChange" Value="10"/>
+   <Setter Property="IsSnapToTickEnabled" Value="True"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Slider">
+      <Border x:Name="ring" CornerRadius="28" Background="Transparent" BorderThickness="2"/>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="BorderBrush" Value="#3899FF"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ring" Property="Background" Value="#12FFFFFF"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Application.Resources>
+</Application>

@@ -1,0 +1,133 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Kenar;
+internal sealed partial class Sidebar
+{
+    sealed partial class IslandWindow
+    {
+        public void Verify(List<string> log)
+        {
+            void Expect(string expected)
+            {
+                if (layout!=expected)throw new InvalidOperationException($"Island expected {expected}, found {layout}");
+                var picture=Snapshot();
+                byte[] sample=new byte[4];
+                picture.CopyPixels(new Int32Rect(MaxW,12,1,1),sample,4,0);
+                if (sample[3]==0)throw new InvalidOperationException("Empty capsule");
+                picture.CopyPixels(new Int32Rect(1,1,1,1),sample,4,0);
+                if (sample[3]!=0)throw new InvalidOperationException("Opaque corner");
+                foreach(FrameworkElement item in body!.Children)
+                    if(Canvas.GetLeft(item)<0 || Canvas.GetLeft(item)+item.ActualWidth>body.Width+1 ||
+                       Canvas.GetTop(item)<0 || Canvas.GetTop(item)+item.ActualHeight>body.Height+1)
+                        throw new InvalidOperationException("Island overflow "+expected);
+            }
+            D.Sound=30;D.Brightness=75;
+            Observe();Expect("rest");
+            D.Sound=40;Observe();Expect("level");
+            var liveLevel=body;
+            D.Sound=52;Observe();
+            if(liveLevel!=body || !body!.Children.OfType<TextBlock>().Any(v=>v.Text=="%52"))throw new Exception("Level persistence");
+            Notify(new("wifi","Wi-Fi","Ağ",Wifi,Azure,Page.WifiList));
+            Expect("level");
+            D.Brightness=48;Observe();
+            if(notice?.Kind!="light")throw new InvalidOperationException("Level coalescing");
+            due=0;Expire();Expect("rest");
+            D.HasMedia=D.Playing=true;D.Title="Deneme";
+            Observe();Expect("message");due=0;Expire();Expect("song");
+            host.ToggleFocus();Observe();Expect("countdown+song");
+            Expand("focus");Expect("focus");
+            var focusLive=body;
+            var navigation=tabBar??throw new Exception("Missing navigation");
+            host.deadline=host.deadline?.AddSeconds(-3);Draw();
+            if(focusLive!=body)throw new Exception("Timer rebuilt");
+            host.PauseFocus();
+            if (host.paused==null || !host.Focusing) throw new InvalidOperationException("Focus pause");
+            host.PauseFocus();
+            if (host.paused!=null || !host.Focusing) throw new InvalidOperationException("Focus resume");
+            Expand("media");Expect("media");
+            D.Duration=48;D.Seekable=true;Draw();
+            var mediaLive=body;D.Position+=1;Draw();
+            if(mediaLive!=body)throw new Exception("Player rebuilt");
+            var priorHeader=header;
+            D.Title="Sonraki";D.Duration=60;D.Position=0;Draw();Expect("media");
+            if(header==priorHeader || tabBar!=navigation ||
+               !header!.Children.OfType<TextBlock>().Any(x=>x.Text==D.Title))throw new Exception("Track header");
+            var stamp=DateTimeOffset.Now;
+            if(!DeviceState.KeepSeek(true,true,4,false,stamp,stamp) ||
+               !DeviceState.KeepSeek(true,true,3,true,stamp,stamp) ||
+               DeviceState.KeepSeek(false,true,.2,false,stamp,stamp) ||
+               DeviceState.KeepSeek(true,true,1,true,stamp.AddSeconds(1),stamp))
+                throw new Exception("Deferred player position");
+            int requested=0;
+            var gap=new DeviceState{HasMedia=true,Title="Deneme",MediaChanged=()=>requested++};
+            if(!gap.WaitingForPlayer() || requested!=1 || !gap.HasMedia || gap.Title!="Deneme")
+                throw new Exception("Transient player disconnect");
+            log.Add("Media · track swap, session gap, navigation, stale timestamp and seek acknowledgement OK");
+            D.Duration=0;D.Seekable=false;D.Title="Deneme";Draw();
+            Expand("quick");Expect("quick");
+            if(tabBar!=navigation || tabMarker.X!=16 || lightHit?.IsHitTestVisible!=true)
+                throw new Exception("Quick navigation or level input");
+            var quick=body;D.Sound=62;Observe();
+            if(body!=quick || pending!=null)throw new Exception("Quick controls rebuilt or stale level queued");
+            log.Add("Motion · retained timer, player, quick controls and level widgets OK");
+            Notify(new("battery","Pil","%10","low",Coral,Page.Power,Priority:4));
+            Minimize();Expect("message");due=0;Expire();Expect("countdown+song");
+            host.ToggleFocus();Observe();Expect("song");
+            D.Playing=D.HasMedia=false;Observe();Expect("message");
+            due=0;Expire();Expect("rest");
+            host.ToggleFocus();Observe();
+            for(int i=0;i<10;i++)ReceiveAlert(new("notice","Test",i.ToString(),"bell",Kit.White,Page.Home));
+            if (silentCount!=10 || history.Count!=8 || history[0].Text!="9")throw new Exception("Focus notice buffer");
+            Expect("countdown");host.ToggleFocus();Observe();Expect("message");
+            Expand("alerts");Expect("alerts");ResetNotices();
+            if (history.Count!=0)throw new Exception("History clear");
+            log.Add("Island · quiet focus, bounded notification history and clearing OK");
+            log.Add("Island · compact, media, focus, pause, controls, event priority, deferred alerts and return OK");
+        }
+
+        RenderTargetBitmap Snapshot()
+        {
+            root.Measure(new Size(MaxW,MaxH));
+            root.Arrange(new Rect(0,0,MaxW,MaxH));
+            root.UpdateLayout();
+            var picture=new RenderTargetBitmap(MaxW*2,MaxH*2,192,192,PixelFormats.Pbgra32);
+            picture.Render(root);
+            return picture;
+        }
+
+        public void Export()
+        {
+            D.Duration=245;D.Position=93;D.WifiOn=true;
+            var visual=new DrawingVisual();
+            using (var g=visual.RenderOpen())
+            {
+                g.DrawImage(Wallpaper(1736,1180,0),new Rect(0,0,868,590));
+                void Place(int x,int y)
+                {
+                    g.DrawImage(Snapshot(),new Rect(x,y,MaxW,MaxH));
+                }
+                Minimize();Place(22,48);
+                host.deadline=DateTimeOffset.Now.AddSeconds(792);
+                Draw();Place(446,48);
+                Expand("media");Place(22,128);
+                Expand("focus");Place(446,146);
+                Minimize();
+                Notify(new("sound","Ses","","\uE767",Mint,Page.Volume,62));Place(22,384);
+                Notify(new("light","Parlaklık","",Sun,Amber,Page.Light,78));Place(446,384);
+                Notify(new("bt","Kulaklık","Cihaz bağlandı","headphones",Azure,Page.BluetoothList));Place(22,480);
+                Notify(new("notice","Takvim","Tasarım toplantısı · 14.45","calendar",Kit.White,Page.Home));Place(446,480);
+                host.deadline=null;
+            }
+            var photo=new RenderTargetBitmap(1736,1180,192,192,PixelFormats.Pbgra32);
+            photo.Render(visual);
+            using var output=File.Create("Kenar-Ada.png");
+            var png=new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(photo));
+            png.Save(output);
+        }
+    }
+}
