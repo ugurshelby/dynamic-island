@@ -376,6 +376,12 @@ final class CalculatorTests: XCTestCase {
 
     // MARK: - Formatter & View Smoke Test
 
+    func testDerivativeNeedsBothSides() throws {
+        XCTAssertThrowsError(try engine.derivative(of: "sqrt(x)", at: 0))
+        XCTAssertThrowsError(try engine.derivative(of: "abs(x)", at: 0))
+        XCTAssertEqual(try engine.derivative(of: "sqrt(x)", at: 0.00001), 0.5 / sqrt(0.00001), accuracy: 0.001)
+    }
+
     func testFormatter() {
         XCTAssertEqual(CalculatorFormatter.format(0.0), "0")
         XCTAssertEqual(CalculatorFormatter.format(-0.0), "0")

@@ -762,48 +762,25 @@ public struct CalculatorEngine: Sendable {
         guard x0.isFinite else {
             throw MathError.invalidBounds("x₀ sonlu olmalı")
         }
-        // Ensure function itself is defined at x0 to catch vertical asymptotes / domain singularities.
-        _ = try evaluate(compiled, x: x0, angleMode: angleMode)
-
-        let h = max(1e-4, Swift.abs(x0) * 1e-4)
-
-        // 5-point central difference stencil (O(h^4) accuracy) when surrounding points are in domain.
-        if let fPlus2 = try? evaluate(compiled, x: x0 + 2 * h, angleMode: angleMode),
-           let fPlus1 = try? evaluate(compiled, x: x0 + h, angleMode: angleMode),
-           let fMinus1 = try? evaluate(compiled, x: x0 - h, angleMode: angleMode),
-           let fMinus2 = try? evaluate(compiled, x: x0 - 2 * h, angleMode: angleMode) {
-            let result = (-fPlus2 + 8.0 * fPlus1 - 8.0 * fMinus1 + fMinus2) / (12.0 * h)
-            guard result.isFinite else {
-                throw MathError.nonFiniteResult
-            }
-            return result == 0 ? 0 : result
-        }
-
-        // Fallback to 2-point central difference.
-        if let fPlus1 = try? evaluate(compiled, x: x0 + h, angleMode: angleMode),
-           let fMinus1 = try? evaluate(compiled, x: x0 - h, angleMode: angleMode) {
-            let result = (fPlus1 - fMinus1) / (2.0 * h)
-            guard result.isFinite else {
-                throw MathError.nonFiniteResult
-            }
-            return result == 0 ? 0 : result
-        }
-
-        // Fallback to one-sided difference at domain boundaries (e.g. sqrt(x) near 0).
-        let f0 = try evaluate(compiled, x: x0, angleMode: angleMode)
-        if let fPlus1 = try? evaluate(compiled, x: x0 + h, angleMode: angleMode) {
-            let result = (fPlus1 - f0) / h
-            guard result.isFinite else {
-                throw MathError.nonFiniteResult
-            }
-            return result == 0 ? 0 : result
-        }
-        if let fMinus1 = try? evaluate(compiled, x: x0 - h, angleMode: angleMode) {
-            let result = (f0 - fMinus1) / h
-            guard result.isFinite else {
-                throw MathError.nonFiniteResult
-            }
-            return result == 0 ? 0 : result
+        let center = try evaluate(compiled, x: x0, angleMode: angleMode)
+        var h = max(1e-4, Swift.abs(x0) * 1e-4)
+        // Check convergence on both sides. A one-sided estimate can hide a cusp
+        // or give a plausible finite number for a vertical tangent.
+        for _ in 0..<12 {
+            defer { h *= 0.25 }
+            if x0 + h == x0 || x0 - h == x0 { break }
+            guard let a = try? evaluate(compiled, x: x0 - 2*h, angleMode: angleMode),
+                  let b = try? evaluate(compiled, x: x0 - h, angleMode: angleMode),
+                  let c = try? evaluate(compiled, x: x0 + h, angleMode: angleMode),
+                  let d = try? evaluate(compiled, x: x0 + 2*h, angleMode: angleMode) else { continue }
+            let left = (3*center - 4*b + a)/(2*h)
+            let right = (4*c - d - 3*center)/(2*h)
+            let value = ((a - d) + 8*(c - b))/(12*h)
+            let coarse = (c - b)/(2*h)
+            let tolerance = 1e-5 * max(1, abs(value))
+            guard value.isFinite, abs(left - right) <= tolerance,
+                  abs(value - coarse) <= tolerance else { continue }
+            return value == 0 ? 0 : value
         }
 
         throw MathError.mathDomainError("Türev bu noktada tanımsız")
@@ -1319,7 +1296,7 @@ final class CalculatorViewModel: ObservableObject {
     private let engine = CalculatorEngine()
 
     var hasVariableX: Bool {
-        expression.contains("x") || expression.contains("X")
+        (try? engine.compile(expression).containsVariable) ?? false
     }
 
     func selectMode(_ newMode: CalculatorMode) {
@@ -1512,15 +1489,15 @@ final class CalculatorViewModel: ObservableObject {
         do {
             let xMin = try engine.parseBound(graphXMinText, angleMode: angleMode)
             let xMax = try engine.parseBound(graphXMaxText, angleMode: angleMode)
-            let center = (xMin + xMax) * 0.5
+            guard xMax > xMin else { throw MathError.invalidBounds("Üst sınır daha büyük olmalı") }
+            let center = xMin * 0.5 + xMax * 0.5
             let halfSpan = max(1e-4, min(1e5, (xMax - xMin) * 0.5 * factor))
             graphXMinText = CalculatorFormatter.format(center - halfSpan)
             graphXMaxText = CalculatorFormatter.format(center + halfSpan)
             refreshGraph()
         } catch {
-            graphXMinText = "-10"
-            graphXMaxText = "10"
-            refreshGraph()
+            graphError = error.localizedDescription
+            graphData = nil
         }
     }
 
