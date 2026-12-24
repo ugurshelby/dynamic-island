@@ -1,79 +1,150 @@
-# Kenar
+# Marelo for Windows
 
-Windows masaüstünde sol veya sağ kenara yaslanan yerel kontrol paneli. Windows 10 sürüm 2004 veya üstü ile .NET 9 Desktop Runtime gerektirir.
+[Türkçe](README.tr.md) · [Main README](../README.md)
 
-## İmleçle açma
+A control panel on the left or right edge of your desktop and a dynamic island (**Ada**) at the top center. Requires Windows 10 version 2004 or later (x64).
 
-Gizli tutamağın, dar çubuğun üst okunun veya küçük Ada’nın üzerinde kısa süre dur. Yaklaşık 180 ms sonra görünüm genişler. İmleci etkileşime girmeden uzaklaştırırsan geri küçülür. Sürükleme sırasında açılmaz. **Panel ayarları → Üzerine gelince aç** iki yüzey için birlikte çalışır.
+Extract the full ZIP and open `Marelo\Marelo.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 9 SDK is only needed to build from source.
 
-## Hareket ve gezinme
+## Open and close
 
-- Farenin geri tuşu, **Alt + Sol Ok** veya **Esc** ile bir adım geri git. Grafikte önce açık liste kapanır, sonra hesap makinesinin tuşlarına dönersin.
-- **Panel ayarları → Hareketi azalt** seçeneği iki pencerede de geçiş hareketlerini kapatır. Windows'ta animasyonları kapattığında bu tercih de dikkate alınır. Klavyeden sayfa değişiminde bekleme olmaz.
-- Ada’nın **Denetimler** sekmesinde ses ve parlaklık çizgilerini sürükle veya üzerlerinde tekerleği kullan. Bir oynatıcı konum değiştirmeyi destekliyorsa **Medya** sekmesinde imleçle hedef süreyi gör, zaman çizgisini sürükle ve istediğin noktada bırak.
+- **Hover:** Hold the pointer over the edge handle, the narrow rail's top arrow, or compact Ada for ~180 ms to expand. Move away without interacting to collapse. Hover does not trigger while dragging.
+- **Keyboard shortcuts:** `Ctrl+Alt+K` toggles the panel; `Ctrl+Alt+A` toggles and focuses expanded Ada. Both are on by default.
+- **Tray icon:** Left-click opens the panel. Right-click opens a menu to open the panel, show or hide Ada, start/pause/resume focus, open settings, or quit.
+- **Back and close:** Mouse Back, `Alt+Left`, or `Esc` steps back one level. In the graph, it closes any open sheet first, then returns to the keypad. In Ada, `Esc` collapses it.
+- **Screenshot:** Opens the Windows Snipping Tool. Marelo never redirects to Windows Settings.
+- **Uninstall:** Turn off *Start with Windows* in Settings, quit Marelo, and delete the folder.
 
-Ada, oynatıcı Windows'a geç bilgi gönderdiğinde son seçtiğin konumu korur. Yeni parçanın süresi henüz gelmediyse eski parçanın süresini göstermez. Windows'un kapak sağlamadığı parçalarda renkli bir nota simgesi görünür. İleri ve geri düğmeleri oynatıcının izin verdiği işlemlere göre etkinleşir.
+## Settings
 
-## Hesap makinesi
+Open from the gear icon. The list scrolls and includes:
 
-Kenar’daki hesap makinesi simgesinden veya Ada’nın hızlı denetimlerinden açılır. Başka bir pencereye geçince açık kalır. Esc ana panele döner. Klavyeden yaz veya tuşları kullan. Ondalık virgül ve nokta, parantezler, örtük çarpma (`2π`, `3x`) ve bilimsel gösterim (`1.2e-3`) desteklenir.
+- **Screen edge:** Left or Right.
+- **Language:** Automatic, Türkçe, or English. Updates the panel, Ada, and tray menu immediately.
+- **Start with Windows:** Off by default. Adds or removes the `Marelo` entry in Windows startup.
+- **Collapse on focus loss**, **Open on hover** (applies to both the panel and Ada), and **Reduce motion** (turns off transitions on both windows; Windows' animation setting is also respected, and keyboard page switches have no delay).
+- **Keyboard shortcuts:** Turns `Ctrl+Alt+K` and `Ctrl+Alt+A` on or off. Shows a message if another app already uses a shortcut.
+- **AI limit alerts:** Shown only when a supported AI CLI is installed.
+- **Dynamic Island:** Turn Ada on or off, hide it in fullscreen apps, enable notification previews, or turn notifications off.
+- **Hide to edge** and **Quit Marelo**.
 
-- **Temel** sekmesinde dört işlem, kare, karekök ve yüzde bulunur. `200×15%` sonucu 30’dur.
-- **Bilimsel** sekmesinde trigonometrik işlevler, logaritmalar, kuvvetler, kökler ve faktöriyel bulunur. Varsayılan RAD radyan, DEG derece anlamına gelir. DEG ile `sqrt(144)+2sin(30)` sonucu 13’tür. Sağ tıkla sin, cos ve tan üzerinde ters işlevlere, √ üzerinde küp kök ve n. dereceden köke ulaşabilirsin. Klavyede `root(3;27)`, `abs(-5)`, `ln(e)`, `log(100)`, `asin(1)` veya `pi` yazabilirsin.
-- **Türev** sekmesinde x alanı boşken formül gösterilir. Örneğin `x^3+sin(x)` için RAD ile x = 0 noktasında sonuç 1’dir.
-- **İntegral** sekmesinde iki sınır boşken desteklenen polinomlar, doğrusal iç fonksiyonlu üsler ve temel trigonometrik ifadeler için belirsiz integral gösterilir. İki sonlu sınır girildiğinde sayısal yaklaşım kullanılır. RAD ile `sin(x)` için 0 ve π arasında sonuç yaklaşık 2’dir. Hesaplar gerçek sayılarla sınırlıdır. Tekillik içeren aralıklar ve uygunsuz integraller için kullanma.
-- **Enter** veya **=** sonucu kaydeder. **Ans** son sayısal sonucu kullanır. Saat düğmesi veya Ans üzerinde sağ tık ile son 12 işlemi geri yükleyebilirsin. Geçmiş bellekte tutulur ve uygulama kapanınca silinir. Sonucun solundaki simgeyle kopyalayabilirsin.
-- **Ctrl+1…4** sekmeyi değiştirir. **Ctrl+L** ifadeyi seçer. **Tab** x değerine veya sınırlara geçer. **Ctrl+Delete** işlemi temizler.
+## Ada
 
-### Ders çalışırken
+Ada runs at the top center of the primary screen in the same process as Marelo. When idle it shows time, connection, and battery. Click to open quick controls; it expands for active media or a running focus timer. Switch views with the bottom icons or right-click menu.
 
-- **Ctrl+G** ile grafiği aç. `5x^2` gibi ifadeleri her sekmede çizebilirsin. Tekerlekle veya **Ctrl ve + / −** ile yakınlaştırıp uzaklaştır, sürükleyerek kaydır. Çift tıklama veya **Ctrl+0** görünümü sıfırlar. Başka bir fonksiyon ekleyince baktığın bölge korunur. İmleci eğri üzerinde gezdirerek değerleri oku. Türev noktasını girdiğinde turuncu teğet, integral sınırlarını girdiğinde taralı alan görünür. Grafik sonlu örnekleme kullanır ve çok hızlı değişimleri veya tekillikleri kaçırabilir.
-- **+ Fonksiyon** veya **Ctrl+N** ile üç ek ifade gir. Her satıra yalnız sağ taraftaki ifadeyi yaz. Örneğin ana ifadeye `x^2-2`, ikinciye `3-x^2` yazıp **Birlikte çiz** düğmesine bas. Boş satırlar atlanır. Ek ifadeler uygulama kapanana veya bu ekranda **Temizle → Birlikte çiz** seçilene kadar korunur. Ana işleme dönmek için **Düzenle** kullan.
-- **Noktalar** veya **Ctrl+M** o an görünen x aralığındaki kökleri, eğri çiftlerinin kesişimlerini ve yerel minimumlarla maksimumları listeler. Bir satıra tıkla veya grafikte işaretin üzerine gel. Renkli daireler kökleri, beyaz daireler kesişimleri, baklava şekilleri yerel uç değerleri gösterir. Aynı yerdeki farklı özellikler listede ayrı satırlarda görünür.
-- Noktalar sayısal olarak yaklaşık bulunur. Çok yakın noktalar, hızlı salınımlar, süreksizlikler ve dar tanım aralıkları için yakınlaştırarak kontrol et. Çakışan eğrilerin ortak aralıkları tek tek listelenmez. Yerel uçlar iki taraftaki komşularla karşılaştırılır ve tüm tanım kümesindeki en büyük veya en küçük değer anlamına gelmez.
-- **Ctrl+J** veya **Adımlar** ile türev ve integralin ara işlemlerini gör. Desteklenen ifadeler için kurallar, iç türevler, sınırlar ve sonuç gösterilir. Sembolik integral bulunamadığında belirli integral için sayısal yöntem gösterilir. **Özet** açıklamaları gizler, **Açıkla** geri getirir. Esc veya Düzenle ile ifadeye dön.
-- **Ctrl+R** karekök, **Ctrl+U** üs, **Ctrl+P** π ekler. Parantez açınca eşi otomatik eklenir. Kapatma parantezini yaz veya boşlukla dışarı çık. Boş parantez içinde Backspace çifti siler. İfadeyi seçip kök veya kuvvet tuşuna basabilirsin. Kopyalama düz metin olarak yapılır.
-- **Örnek** olarak RAD modunda İntegral’e geç, `sin(x)` yaz. Tab ile alt sınıra geçip 0 gir. Tekrar Tab’a bas, Ctrl+P ile π ekle. Enter ile sonucu kaydet, Ctrl+J ile çözümü aç.
+- **Scroll and keyboard:** Wheel adjusts volume, `Shift` + wheel adjusts brightness, and `Ctrl` uses fine steps. Volume and brightness changes show a temporary indicator. Volume, brightness, and seek bars can be dragged, scrolled, or adjusted with arrow keys when focused.
+- **Media and focus:** When both are active, cover art and the countdown share the same area. Starting, pausing, resuming, or ending focus controls the same timer on both surfaces.
+- **Notifications:** Shows only the sender app name by default. Enable message previews or disable notifications in *Panel settings → Dynamic Island*. Only new notifications arriving after Ada starts are processed. The last 8 stay in memory only; open the bell icon to view or clear them from Ada without affecting Windows notifications. During focus, normal notifications are counted and summarized at the end; Windows notification settings are not changed.
+- **Status and fullscreen:** Airplane mode, network, USB, Bluetooth, charging, and low-battery alerts follow what Windows reports. Ada hides in fullscreen apps by default.
 
-## Dinamik Ada
+## Calculator
 
-Ada ana ekranın üst ortasında, Kenar ile aynı işlemde açılır. Boşta saati, bağlantıyı ve pili gösterir. Tıklayınca hızlı denetimler, müzik çalarken oynatıcı, odak açıkken sayaç genişler. Alt sıradaki simgelerle görünümü değiştir. Sağ tık menüsünden de görünümlere, Kenar’a ve Ada ayarlarına geçebilirsin.
+Open from the panel or Ada quick controls. Stays open when you switch windows; `Esc` returns to the panel. Copy outputs plain text.
 
-- Ada üstünde tekerlekle sesi, Shift ile parlaklığı ayarla. Ctrl küçük adımlarla ilerler. Ses ve parlaklık değişimleri geçici gösterge açar.
-- Medya kartında desteklenen oynatıcılarda zaman çizgisine tıklayarak ileri geri sar. Medya ve odak birlikte etkinse kapak ile geri sayım aynı alanda görünür. Odak başlatma, duraklatma, sürdürme ve bitirme iki yüzeyde aynı sayacı yönetir.
-- Windows bildirimleri için varsayılan görünüm yalnızca gönderen uygulamayı gösterir. **Panel ayarları → Dinamik Ada** içinden mesaj önizlemesini açabilir veya bildirimleri kapatabilirsin. Son sekiz bildirim yalnızca bellekte kalır. Zil simgesinden bunları görebilir, Windows’taki asıllarına dokunmadan adadan temizleyebilirsin. Ada açıldıktan sonra Windows bildirim listesine eklenen yeni bildirimler işlenir. Odak sırasında Ada normal bildirimleri sayar ve bitişte özetler. Windows’un bildirim ayarları değişmez.
-- Uçak modu, ağ, USB ve Bluetooth, şarj ve düşük pil eşikleri Windows’tan alınabilen durumlara göre gösterilir. Tam ekran algılandığında Ada varsayılan olarak gizlenir. Bu davranışı ve Ada’nın kendisini ayarlardan kapatabilirsin.
+### Typing
 
-## Kontroller
+Use the keypad or keyboard. Decimal comma and dot, parentheses, implicit multiplication (`2π`, `3x`), and scientific notation (`1.2e-3`) work. Opening `(` auto-inserts `)`; type `)` or Space to exit, and press Backspace inside empty `()` to delete both. Select an expression before pressing root or power to wrap it.
 
-- **Wi-Fi ve Bluetooth** simgelerine sağ tıkla veya simge seçiliyken Shift + F10 kullan. Hem dar hem geniş görünümde aynı liste açılır. Sol tık bağdaştırıcıyı açar veya kapatır. Sağ üstteki oklar taramayı yeniler. Esc ve sol üstteki geri oku önce listeye, ardından panele döner.
-- **Wi-Fi** listesinde ağ seç. Açık ağ için onay ver, korumalı ağ için parolayı gir veya kayıtlı Windows profilini kullan. Bağlı ağın adına tıklayıp bağlantıyı kesebilirsin. Bu işlem Wi-Fi’yi kapatmaz. Yeni kişisel bağlantılar için elle bağlanma modu kullanılır. Kurumsal ağlarda önceden yapılandırılmış bir profil gerekir. Tarama için Windows konum izni isteyebilir.
-- **Bluetooth** listesinde eşleşmiş cihazlarını ve yakındaki cihazları görürsün. Yeni cihazı eşleştirme moduna al ve adını seç. Gelen isteğe göre PIN gir, ekrandaki kodu diğer cihaza yaz veya eşleşen kodları onayla. Windows ayrıca onay isteyebilir. Bağlantıyı kesmek eşleştirmeyi silmez. Yeniden bağlantı, uyumlu Bluetooth ses sürücülerinde ve GATT destekli Bluetooth LE cihazlarında çalışır. Bazı klavye ve fareler kendi tuşlarıyla uyanıp bağlanır. Başka bir uygulamanın tuttuğu bağlantı etkin kalabilir.
-- **Gizlilik** için Kenar ağ parolasını veya cihaz PIN’ini kendi dosyalarına ya da günlüklerine kaydetmez. Windows kendi ağ ve eşleştirme kayıtlarını yönetir.
-- **Uygulama sesleri** bölümünde ses düzeyi ve sessize alma yalnızca seçili uygulamanın ses oturumuna uygulanır. Beklemede olan uygulamaların açık ses oturumu vardır. Listeyi yenile ile yeni oturumları gör. Uygulama adı belirlenemezse işlem adı gösterilir.
-- **Pil ve güç** yüklü Windows planlarını listeler. Dengeli seçiliyken listeden kaybolabilen standart planlar ayrıca sorgulanır. Geçişten sonra etkin plan yeniden doğrulanır.
-- **Ses ve parlaklık** sürgülerinde tekerleğin bir çentiği dört puandır. Shift ile bir puana iner. Hassas kaydırma hareketleri birikir. Ters yönde hareket veya uzun ara, önceki hareketin kalanını sıfırlar. Daha hızlı ayar için sürükle. Sürgü seçiliyken yukarı ve aşağı oklar dört puan, Shift ile bir puan ilerler. Page Up ve Page Down onar puan değiştirir. Home ve End en düşük ve en yüksek düzeyi seçer. Hoparlör sesi kapatır veya açar. Güneş simgesi ve sağ tık, hazır seviyeleri gösterir. Parlaklık, Windows WMI üzerinden kullanılabilen dahili ekranı yönetir.
-- **Kulaklık** varsayılan çıkıştaki uygulama seslerini listeler. Uygulama sesi ve sessiz durumu ayrı ayarlanabilir. Yeni oturumlar için Yenile’ye tıkla.
-- **Pil** cihazın sunduğu güç planlarını gösterir. Plan seçimi Windows’a doğrudan uygulanır.
-- **Medya** alanı Windows medya oturumlarını karşılaştırır. Otomatik modda çalan kaynak önceliklidir. İki oynatıcı da duraklatıldığında en son çalan kaynak, oturumu açık kaldığı sürece seçili kalır. Kapak sonradan geldiyse Ada görseli günceller. Parça alanına tıklayarak veya oynatıcıya sağ tıklayarak kaynak seçebilir, otomatik seçime dönebilir veya yerel medya açabilirsin. Parça ve komut desteği kaynağa bağlıdır. Tarayıcı yalnızca ses oturumu sunuyorsa panel tarayıcının sesini kapatır ve açar. Bu durumda şarkı adı veya parça geçişi bulunmaz.
-- **Odak** için hazır süre seç ya da dakika ve saniye gir. Süre 1 saniye ile 23 saat 59 dakika 59 saniye arasında olabilir. Başlattığın süre kaydedilir. Çalışırken veya duraklatıldığında 5 dakika ekleyebilir ya da çıkarabilirsin. Sağ tıkla doğrudan başlat veya bitir. Uygulama kapanırsa sayaç durur. Bildirim ayarları değişmez.
-- **Hızlı not** düz metin olarak `%LOCALAPPDATA%\Kenar\not.txt` konumuna yazılır. Panel tercihleri aynı klasördeki `preferences.txt` dosyasında saklanır.
-- **Panel ayarları** dişli simgesindedir. Kenarı değiştirebilir, otomatik daraltmayı kapatabilir veya çıkabilirsin. Esc ile geri dönülür. Ekran alıntısı Windows’un alıntı aracını açar. Windows Ayarları’na yönlendirme yoktur.
+- **Basic:** Four operations, square, square root, and percent (`200×15%` = 30).
+- **Scientific:** Trig, logs, powers, roots, and factorial. Default is `RAD`; `DEG` uses degrees (`sqrt(144)+2sin(30)` = 13 in DEG). Right-click `sin`, `cos`, or `tan` for inverse functions, and `√` for cube or nth root. Keyboard syntax includes `root(3;27)`, `abs(-5)`, `ln(e)`, `log(100)`, `asin(1)`, and `pi`.
+- **History:** `Enter` or `=` saves the result. `Ans` inserts the last numeric result. Use the clock button or right-click `Ans` to restore the last 12 calculations. History stays in memory and clears on exit.
 
-## Çalıştırma
+### Derivative and integral
 
-ZIP’i bir klasöre çıkart. `Kenar-Windows\Kenar.exe` dosyasını aç. DLL ve JSON dosyalarını ve runtimes klasörünü uygulamanın yanında tut. Uygulama Windows başlangıcına eklenmez.
+- **Derivative:** Leave `x` blank to show the symbolic formula; enter `x` to evaluate (`x^3+sin(x)` at `x = 0` in RAD is `1`).
+- **Integral:** Leave both bounds blank for indefinite integrals of supported polynomials, powers with linear inner functions, and basic trig expressions. Enter two finite bounds for numeric integration (`sin(x)` from `0` to `π` in RAD is about `2`). Calculations are limited to real numbers; do not use on intervals with singularities or improper integrals.
 
-## Geliştirme
+### Steps
 
-Windows üzerinde .NET 9 SDK ile proje klasöründe çalıştır.
+Press `Ctrl+J` or **Steps** to view rules, inner derivatives, bounds, and results. When no symbolic antiderivative is found, definite integrals show the numeric method. **Summary** hides explanations; **Explain** restores them.
+
+### Graph
+
+Press `Ctrl+G` from any tab to plot expressions such as `5x^2`. Zoom with the wheel or `Ctrl` + `+`/`−`, drag to pan, and double-click or press `Ctrl+0` to reset. Adding another function keeps your current view. Hover a curve to read values. A derivative point draws an orange tangent; integral bounds shade the area. Finite sampling is used, so very fast changes or singularities can be missed.
+
+- **Extra functions:** `+ Function` (`Ctrl+N`) adds up to 3 expressions (right-hand side only; blank lines are skipped). Kept until exit or *Clear → Plot together*.
+- **Points:** **Points** (`Ctrl+M`) lists roots (colored circles), intersections (white circles), and local extrema (diamonds) in the visible x-range. Values are numeric approximations: zoom in to check close points, rapid oscillations, discontinuities, or narrow domains. Overlapping intervals are not listed point by point. Local extrema are compared only with immediate neighbors, not the full domain.
+
+### Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+1`–`4` | Switch tab (Basic, Scientific, Derivative, Integral) |
+| `Ctrl+L` | Select expression |
+| `Tab` | Move to `x` or integral bounds |
+| `Enter` / `=` | Save result |
+| `Ctrl+Delete` | Clear calculation |
+| `Ctrl+R` / `Ctrl+U` / `Ctrl+P` | Insert square root / power / `π` |
+| `Ctrl+G` | Open graph (`Ctrl` + `+`/`−` zoom, `Ctrl+0` reset) |
+| `Ctrl+N` | Add up to 3 extra functions |
+| `Ctrl+M` | List roots, intersections, and local extrema |
+| `Ctrl+J` | Show worked steps |
+
+## Media
+
+Marelo compares active Windows media sessions. In automatic mode, a playing source wins; if all players are paused, the last playing source stays selected while its session remains open. Click the track area or right-click the player controls to pick a source, return to automatic selection, or open local media.
+
+- **Seek and controls:** Hover the timeline to preview the target time, then drag or click when the player supports seeking. Previous and next enable only when the player allows them.
+- **Late metadata:** Ada keeps your last seek position, does not show the previous track's duration for a new track, and updates artwork once it arrives. Missing artwork shows a colored note icon.
+- **Browser audio only:** If a browser exposes only an audio session, Marelo mutes and unmutes the browser; track title and skip commands are not available.
+
+## Wi-Fi and Bluetooth
+
+Left-click toggles the adapter. Right-click (or `Shift+F10` when focused) opens the list from both the narrow rail and the full panel. Top-right arrows refresh the scan.
+
+- **Wi-Fi:** Select a network to confirm open networks, enter a password, or use a saved Windows profile. Click the connected network to disconnect without turning Wi-Fi off. New personal connections use manual connect mode; enterprise networks need an existing profile. Windows may require location permission to scan.
+- **Bluetooth:** Lists paired and nearby devices. Put a new device in pairing mode and select it; depending on the request, enter a PIN, type the displayed code on the device, or confirm matching codes (Windows may also ask to confirm). Disconnecting keeps the pairing. Reconnect works for compatible Bluetooth audio drivers and GATT-capable Bluetooth LE devices. Some keyboards and mice wake and connect on their own; connections held by another app may remain active.
+- **Privacy:** Marelo does not save network passwords or device PINs in its files or logs; Windows manages those records.
+
+## Sound and brightness
+
+- **Sliders:** One wheel notch moves 4 points (`Shift`: 1 point). Precision touchpad steps accumulate; reversing direction or pausing resets the remainder. Drag for faster changes. When focused: Up/Down arrows move 4 points (`Shift`: 1), `Page Up`/`Page Down` move 10, `Home`/`End` jump to min/max.
+- **Quick actions:** Speaker mutes or unmutes. The sun icon and right-click open preset levels.
+- **Built-in display:** Brightness controls internal displays available through Windows WMI.
+- **Volume mixer:** Lists active and idle audio sessions on the default output device. Adjust volume and mute per app; click *Refresh* to see new sessions. If an app name cannot be resolved, the process name is shown.
+- **Battery and power:** Lists installed Windows power plans (including standard plans that Windows may hide while Balanced is active), applies your choice directly, and verifies the active plan after switching.
+
+## Focus timer
+
+Pick a preset or enter minutes and seconds (`00:01` to `23:59:59`). The duration you start with is saved. While running or paused, add or subtract 5 minutes. Right-click Focus to start or end directly. Closing Marelo stops the timer. Windows notification settings are not changed.
+
+## Notes
+
+Quick notes save automatically as plain text to `%LOCALAPPDATA%\Marelo\not.txt`. Use the copy button to copy the whole note.
+
+## AI limits
+
+Shown in the bottom tool row only if **Claude Code**, **Codex**, or **Antigravity** is installed. Displays remaining 5-hour and weekly quotas with reset times; click a card for model groups or approximate local usage details. Data refreshes on open (cached for 5 minutes) or via the refresh button.
+
+Marelo queries the installed CLI tools directly from a neutral temp folder. It never opens credential files and never sends a prompt to a model. Unsupported Claude Code versions that would spend quota are blocked after detection. Enable **AI limit alerts** in Settings to check every 15 minutes and warn when a primary quota reaches 15% or lower.
+
+## Files Marelo writes
+
+- `%LOCALAPPDATA%\Marelo\not.txt` — Quick note (plain text).
+- `%LOCALAPPDATA%\Marelo\preferences.txt` — Panel and Ada settings.
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Marelo`) — Written only when *Start with Windows* is on; deleted when turned off.
+- `%TEMP%\Marelo` — Empty working folder used when running AI CLI checks so they do not load project instructions or hooks.
+
+Third-party notices for Fluent UI System Icons and NAudio are in [NOTICE.txt](NOTICE.txt).
+
+## Checks for developers
+
+Build instructions and contribution rules live in [CONTRIBUTING.md](../CONTRIBUTING.md). Requires the .NET 9 SDK on Windows.
 
 ```powershell
-dotnet publish .\Kenar.csproj -c Release -o .\Kenar-Windows
-dotnet .\Kenar-Windows\Kenar.dll --check
-dotnet .\Kenar-Windows\Kenar.dll --preview
+./windows/package.ps1                      # publish dist/Marelo, run --check, build ZIP
+.\dist\Marelo\Marelo.exe --check             # layout, input, calculator and status checks -> checks.log
+.\dist\Marelo\Marelo.exe --preview --lang en # render English preview PNGs (omit --lang en for Turkish)
+.\dist\Marelo\Marelo.exe --check --usage     # include live AI CLI limit reads
 ```
 
-`--check` görünümleri, giriş hareketlerini, menüleri, odak sayacını ve durum okumalarını sınar. Çıktı `checks.log` dosyasına yazılır. `--preview` örnek değerlerle `Kenar.png`, `Kenar-Ada.png`, `Kenar-Baglantilar.png`, `Kenar-Hesap.png`, `Kenar-Ders.png`, `Kenar-Grafik.png` ve `Kenar-Araclar.png` üretir. `--check --scan` Wi-Fi taramasını dener. `--check --scan-bluetooth` gerekirse Bluetooth’u açıp 14 saniyelik taramadan sonra önceki durumuna getirir. Bu işlem kayıtlı cihazların otomatik bağlanmasına neden olabilir. Ek sınamalar için `--check --test-local` sessiz Windows oynatıcısı oluşturur. Chrome’da `Tests/player.html` oynarken `--check --test-player` yalnızca test parçasına komut gönderir. `--check --same-brightness` dahili ekrana okunan parlaklığı yeniden yazar ve doğrular.
+Optional probes (run with `--check`, defined in [package.ps1](package.ps1) and `Checks/`):
 
-Simgeler Microsoft Fluent UI System Icons paketindendir. Lisans bilgileri NOTICE.txt dosyasındadır.
+| Flag | What it tests |
+| --- | --- |
+| `--scan` | Runs a Wi-Fi scan and logs counts. |
+| `--scan-bluetooth` | Turns Bluetooth on if needed, scans for 14 s, then restores its state (paired devices may auto-connect). |
+| `--test-local` | Creates a silent Windows player and tests transport commands (`local-check.log`). |
+| `--test-player` | Sends commands only to the test track playing in Chrome from [Checks/player.html](Checks/player.html) (`player-check.log`). |
+| `--same-brightness` | Writes the current built-in display brightness back and verifies the readback. |
+| `--probe-listener` | Checks whether Windows toast notification enumeration succeeds. |

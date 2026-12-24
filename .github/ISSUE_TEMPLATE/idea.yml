@@ -1,0 +1,16 @@
+name: Idea / Öneri
+description: Suggest an improvement. Bir iyileştirme öner.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do? / Ne yapmaya çalışıyorsun?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Marelo help? / Marelo nasıl yardımcı olabilir?
+    validations:
+      required: true

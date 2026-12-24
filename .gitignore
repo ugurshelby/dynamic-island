@@ -1,6 +1,5 @@
 **/bin/
 **/obj/
-**/Kenar-Windows/
 .build/
 .swiftpm/
 .DS_Store
@@ -11,4 +10,4 @@
 .env*
 *.xcuserstate
 /dist/
-windows/Kenar*.png
+/windows/Marelo*.png

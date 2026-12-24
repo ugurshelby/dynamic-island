@@ -1,20 +1,24 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using static Kenar.Kit;
+using static Marelo.Kit;
 using Path = System.IO.Path;
 
-namespace Kenar;
+namespace Marelo;
 
 public partial class App : Application
 {
     Mutex? instance;
+    EventWaitHandle? showSignal;
+    RegisteredWaitHandle? showWait;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -25,10 +29,23 @@ public partial class App : Application
             return;
         }
         bool preview = e.Args.Contains("--preview");
+        // Previews are rendered in a chosen language: --preview --lang en
+        int lang = Array.IndexOf(e.Args,"--lang");
+        if (preview) Locale.Choice = lang >= 0 && lang+1 < e.Args.Length ? e.Args[lang+1] : "tr";
         if (!preview)
         {
-            instance = new Mutex(true, @"Local\Kenar.Sidebar", out bool first);
-            if (!first) { Shutdown(); return; }
+            instance = new Mutex(true, @"Local\Marelo.Sidebar", out bool first);
+            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Marelo.Sidebar.Show");
+            if (!first)
+            {
+                try { showSignal.Set(); } catch (Exception) { }
+                showSignal.Dispose();
+                showSignal = null;
+                instance.Dispose();
+                instance = null;
+                Shutdown();
+                return;
+            }
         }
         EventManager.RegisterClassHandler(typeof(ToolTip),ToolTip.OpenedEvent,new RoutedEventHandler((sender,_)=>{
             if(sender is ToolTip tip)Fx.Popup(tip,tip.PlacementTarget,125);
@@ -39,22 +56,48 @@ public partial class App : Application
         var panel = new Sidebar(preview);
         if (preview)
         {
-            panel.ExportPreview();
+            int shots = Array.IndexOf(e.Args,"--shots");
+            if (shots >= 0 && shots+1 < e.Args.Length) panel.ExportShots(e.Args[shots+1]);
+            else panel.ExportPreview();
             Shutdown();
             return;
         }
+        if (showSignal != null)
+            showWait = ThreadPool.RegisterWaitForSingleObject(showSignal, (_, _) =>
+                Dispatcher.BeginInvoke(panel.OpenPanel), null, -1, false);
         panel.Show();
         panel.StartIsland();
     }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        showWait?.Unregister(null);
+        showSignal?.Dispose();
+        instance?.Dispose();
+        base.OnExit(e);
+    }
 }
 
-enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Power, WifiList, BluetoothList, IslandSettings, Calculator }
+enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Power, WifiList, BluetoothList, IslandSettings, Calculator, Usage }
 
 internal sealed partial class Sidebar : Window
 {
     const double W = 364, H = 566;
-    static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
-    static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kenar");
+    static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Marelo");
+    // The app was called Kenar before its first release. Copy the note and settings once; the originals stay.
+    static void KeepEarlierFiles()
+    {
+        string earlier = Path.Combine(Path.GetDirectoryName(Folder)!, "Kenar");
+        if (Directory.Exists(Folder) || !Directory.Exists(earlier)) return;
+        try
+        {
+            Directory.CreateDirectory(Folder);
+            foreach (string name in new[] { "not.txt", "preferences.txt" })
+                if (File.Exists(Path.Combine(earlier, name)))
+                    File.Copy(Path.Combine(earlier, name), Path.Combine(Folder, name));
+        }
+        catch (Exception) { }
+    }
     readonly Canvas stage = Surface(W,H);
     readonly DeviceState device = new();
     readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -65,12 +108,23 @@ internal sealed partial class Sidebar : Window
     Canvas panel = Surface(W,H);
     Page page;
     bool right, autoHide = true, busy, mediaBusy, refreshAgain, noteDirty, noteLoaded, canSave;
+    bool hotkeysEnabled = true, fullscreenHidden, sessionEnding, forceClose, closing;
+    int modalDepth;
+    bool ModalBusy => modalDepth > 0;
+    long lastBrightnessPoll;
+    double settingsScroll;
+    TrayIcon? tray;
+    IntPtr windowHandle;
+    string? startupHotKeyError;
     string note = "";
     DateTimeOffset? deadline;
     int focusMinutes = 25,focusSeconds;
     TimeSpan FocusDuration=>TimeSpan.FromSeconds(60*focusMinutes+focusSeconds);
-    static string FocusStamp(TimeSpan t)=>TimeSpan.FromSeconds(Math.Max(0,Math.Ceiling(t.TotalSeconds)))
-        .ToString(t.TotalHours>=1 ? @"hh\:mm\:ss" : @"mm\:ss");
+    static string FocusStamp(TimeSpan t)
+    {
+        var r = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(t.TotalSeconds)));
+        return r.ToString(r.TotalHours >= 1 ? @"hh\:mm\:ss" : @"mm\:ss");
+    }
     int counter, soundVersion, lightVersion;
     int? queuedLight;
     bool writingLight;
@@ -83,11 +137,14 @@ internal sealed partial class Sidebar : Window
     double panelWidth;
     readonly Viewbox frame;
     bool NeedsHomeData => page is Page.Home or Page.Rail;
+    internal bool IsIslandVisible => islandEnabled && island != null;
+    internal bool IsFocusing => Focusing;
+    internal bool IsFocusPaused => paused != null;
 
     public Sidebar(bool preview)
     {
         this.preview = preview;
-        Title = "Kenar";
+        Title = "Marelo";
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
@@ -105,42 +162,55 @@ internal sealed partial class Sidebar : Window
         stage.At(pages,0,0);
         if (preview) return;
 
+        KeepEarlierFiles();
         try
         {
             var path = Path.Combine(Folder, "preferences.txt");
-            if (File.Exists(path))
-            {
-                var config = File.ReadAllText(path);
-                right = config.Contains("right");
-                var duration=config.Split(' ').FirstOrDefault(t=>t.StartsWith("timer="));
-                if(duration!=null && int.TryParse(duration[6..],out int seconds) && seconds is >0 and <86400)
-                    (focusMinutes,focusSeconds)=(seconds/60,seconds%60);
-                autoHide = !config.Contains("manual");
-                Fx.Reduce=config.Contains("reduce-motion");
-                hoverEnabled = !config.Contains("no-hover");
-                islandEnabled = !config.Contains("no-island");
-                notifications = !config.Contains("no-alerts");
-                showText = config.Contains("show-text");
-                hideInFullscreen = !config.Contains("over-games");
-            }
+            if (File.Exists(path)) ParsePreferences(File.ReadAllText(path));
         }
-        catch (IOException) { }
+        catch (Exception) { }
+        Startup.RepairAutoStart();
         device.MediaChanged=()=>Dispatcher.BeginInvoke(QueueMediaRefresh);
         mediaDelay.Tick+=(_,_)=>{mediaDelay.Stop();_=PollMedia();};
         PositionPanel();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += UserPreferenceChanged;
+        Microsoft.Win32.SystemEvents.PowerModeChanged += PowerChanged;
+        if (Application.Current != null) Application.Current.SessionEnding += OnSessionEnding;
+        SourceInitialized += (_, _) => {
+            Startup.HideFromAltTab(this);
+            windowHandle = new WindowInteropHelper(this).Handle;
+            HwndSource.FromHwnd(windowHandle)?.AddHook(ShellMessage);
+            tray = new TrayIcon(windowHandle, this);
+            startupHotKeyError = ApplyHotKeys();
+        };
         Closed += (_,_) => {
+            closing = true;
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplayChanged;
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged -= UserPreferenceChanged;
+            Microsoft.Win32.SystemEvents.PowerModeChanged -= PowerChanged;
+            if (Application.Current != null) Application.Current.SessionEnding -= OnSessionEnding;
+            Startup.UnregisterHotKeys(windowHandle);
+            tray?.Dispose();
+            tray = null;
             EndDiscovery();
             island?.Close();
             links.Dispose();
             pointerTimer.Stop();
-            tick.Stop();mediaDelay.Stop();device.StopTracking();
+            tick.Stop();mediaDelay.Stop();StopUsage();device.StopTracking();
             SaveNote();
         };
-        Closing += (_,e) => { if (!SaveNote()) { e.Cancel = true; Message("Not kaydedilemedi. Metni kopyala."); } };
+        Closing += (_,e) => {
+            if (!sessionEnding && !forceClose && !SaveNote())
+            {
+                forceClose = true;
+                e.Cancel = true;
+                ShowNoteRecovery();
+                Message(Tr("Not kaydedilemedi. Metni kopyala.","Could not save note. Copy your text."));
+            }
+        };
         Deactivated += (_,_) => {
-            if (autoHide && !device.RadioBusy && !IsDiscovering && page is not (Page.Handle or Page.Rail or Page.Notes or Page.Calculator)) ShowPage(Page.Rail);
+            if (autoHide && !device.RadioBusy && !IsDiscovering && !ModalBusy && page is not (Page.Handle or Page.Rail or Page.Notes or Page.Calculator)) ShowPage(Page.Rail);
         };
         PreviewKeyDown += (_,e) => {
             if (page==Page.Calculator && HandleCalcKey(e)) return;
@@ -154,10 +224,137 @@ internal sealed partial class Sidebar : Window
         noteDelay.Tick += (_,_) => SaveNote();
         ShowPage(Page.Home, false);
         tick.Tick += (_,_) => Tick();
-        Loaded += (_,_) => { tick.Start(); Tick(); EnableProximity(); };
+        Loaded += (_,_) => {
+            tick.Start(); Tick(); EnableProximity(); FindAiTools();
+            if (startupHotKeyError != null) { Message(startupHotKeyError); startupHotKeyError = null; }
+        };
     }
 
-    void DisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(PositionPanel);
+    internal void ParsePreferences(string config)
+    {
+        var tokens = config.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var flags = new HashSet<string>(tokens, StringComparer.Ordinal);
+        right = flags.Contains("right");
+        var duration = tokens.FirstOrDefault(t => t.StartsWith("timer=", StringComparison.Ordinal));
+        if (duration != null && int.TryParse(duration[6..], out int seconds) && seconds is > 0 and < 86400)
+            (focusMinutes, focusSeconds) = (seconds / 60, seconds % 60);
+        autoHide = !flags.Contains("manual");
+        Fx.Reduce = flags.Contains("reduce-motion");
+        hoverEnabled = !flags.Contains("no-hover");
+        islandEnabled = !flags.Contains("no-island");
+        notifications = !flags.Contains("no-alerts");
+        showText = flags.Contains("show-text");
+        hideInFullscreen = !flags.Contains("over-games");
+        usageAlerts = flags.Contains("usage-alerts");
+        hotkeysEnabled = !flags.Contains("no-hotkeys");
+        Locale.Choice = tokens.FirstOrDefault(t => t.StartsWith("lang=", StringComparison.Ordinal))?[5..] ?? "auto";
+    }
+
+    void OnSessionEnding(object sender, SessionEndingCancelEventArgs e) => sessionEnding = true;
+
+    IntPtr ShellMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == Startup.WmHotkey)
+        {
+            handled = true;
+            int id = wParam.ToInt32();
+            if (id == Startup.PanelHotKey) TogglePanelFromHotKey();
+            else if (id == Startup.IslandHotKey) ToggleIslandFromHotKey();
+            return 0;
+        }
+        tray?.HandleMessage(msg, lParam, ref handled);
+        return 0;
+    }
+
+    string? ApplyHotKeys()
+    {
+        if (preview || windowHandle == 0) return null;
+        if (!hotkeysEnabled) { Startup.UnregisterHotKeys(windowHandle); return null; }
+        return Startup.RegisterHotKeys(windowHandle);
+    }
+
+    public void OpenPanel()
+    {
+        fullscreenHidden = false;
+        if (!IsVisible) Show();
+        ShowPage(Page.Home);
+        Activate();
+    }
+
+    internal void OpenSettings()
+    {
+        fullscreenHidden = false;
+        if (!IsVisible) Show();
+        ShowPage(Page.Settings);
+        Activate();
+    }
+
+    void TogglePanelFromHotKey()
+    {
+        if (fullscreenHidden || !IsVisible || page is Page.Handle or Page.Rail) OpenPanel();
+        else ShowPage(Page.Rail);
+    }
+
+    void ToggleIslandFromHotKey()
+    {
+        if (island == null)
+        {
+            islandEnabled = true;
+            StartIsland();
+            SavePreferences();
+        }
+        island?.ToggleFromKeyboard();
+    }
+
+    internal void ToggleIslandFromTray()
+    {
+        islandEnabled = !IsIslandVisible;
+        if (islandEnabled) StartIsland();
+        else { island?.Close(); island = null; }
+        SavePreferences();
+        if (page == Page.IslandSettings) ShowPage(Page.IslandSettings, false);
+    }
+
+    internal void ToggleOrPauseFocus()
+    {
+        if (!Focusing) ToggleFocus();
+        else PauseFocus();
+    }
+
+    internal void ApplyLanguage(string? focusUid = null)
+    {
+        ShowPage(page, false);
+        island?.RefreshLocale();
+        tray?.RefreshLocale();
+        if (!preview) _ = device.RefreshConnections();
+        if (focusUid != null) FocusByUid(focusUid);
+    }
+
+    void DisplayChanged(object? sender, EventArgs e)
+    {
+        Hardware.ResetBrightness();
+        lastBrightnessPoll = 0;
+        Dispatcher.BeginInvoke(() => { PositionPanel(); if (IsLoaded) _ = Poll(true); });
+    }
+
+    void UserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is Microsoft.Win32.UserPreferenceCategory.Desktop or Microsoft.Win32.UserPreferenceCategory.Window or Microsoft.Win32.UserPreferenceCategory.General)
+            Dispatcher.BeginInvoke(PositionPanel);
+    }
+
+    void PowerChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+    {
+        if (e.Mode != Microsoft.Win32.PowerModes.Resume) return;
+        Dispatcher.BeginInvoke(() => {
+            Hardware.ResetBrightness();
+            lastBrightnessPoll = 0;
+            island?.RestartWatchers();
+            _ = Poll(true);
+            _ = PollMedia();
+            Tick();
+        });
+    }
 
     void PositionPanel()
     {
@@ -175,17 +372,26 @@ internal sealed partial class Sidebar : Window
         if (deadline is { } end && end <= DateTimeOffset.Now)
         {
             deadline = null;
+            focusTotal = TimeSpan.Zero;
             System.Media.SystemSounds.Asterisk.Play();
             if (page==Page.Focus) ShowPage(Page.Focus,false);
-            if (island==null) Message("Odak süresi tamamlandı");
-            else island.Notify(new("timer","Odak tamamlandı","Kısa bir mola ver","done",Mint,Page.Focus,Priority:4),6000);
+            if (island==null) Message(Tr("Odak süresi tamamlandı","Focus session complete"));
+            else island.Notify(new("timer",Tr("Odak tamamlandı","Focus complete"),Tr("Kısa bir mola ver","Take a short break"),"done",Mint,Page.Focus,Priority:4),6000);
+        }
+        bool fullScreen = !preview && hideInFullscreen && IslandWindow.FullScreen();
+        bool hideSidebar = fullScreen && !IsActive;
+        if (hideSidebar != fullscreenHidden)
+        {
+            fullscreenHidden = hideSidebar;
+            if (fullscreenHidden) Hide();
+            else if (!preview) Show();
         }
         UpdateLabels();
-        island?.Pulse();
-        if (island != null) { counter++; _=Poll(counter%4==1); return; }
-        if (IsDiscovering) return;
+        island?.Pulse(fullScreen);
+        if (island != null && !island.IsHidden) { counter++; _=Poll(counter%4==1); return; }
+        if (fullscreenHidden || IsDiscovering) return;
         if (page == Page.Power) device.Battery = Hardware.Battery();
-        if (page is Page.Handle or Page.Notes or Page.Settings or Page.Focus or Page.Mixer or Page.Power) return;
+        if (page is Page.Handle or Page.Notes or Page.Settings or Page.Focus or Page.Mixer or Page.Power or Page.Usage) return;
         counter++;
         _ = Poll(counter % 6 == 1);
     }
@@ -193,25 +399,31 @@ internal sealed partial class Sidebar : Window
     async Task Poll(bool full)
     {
         if (preview) return;
-        if (page == Page.Home || island!=null) _ = PollMedia();
+        bool islandActive = island != null && !island.IsHidden;
+        if (page == Page.Home || islandActive) _ = PollMedia();
         if (busy) { refreshAgain |= full; return; }
         busy = true;
         try
         {
             int sv = soundVersion, lv = lightVersion;
-            if (!writingSound && (island!=null || page is Page.Home or Page.Volume))
+            if (!writingSound && (islandActive || page is Page.Home or Page.Volume))
             {
                 var audio = await Task.Run(() => Hardware.Sound());
                 if (sv == soundVersion && !writingSound) (device.Sound,device.Silent) = audio;
                 UpdateLabels();
             }
-            if ((full || device.Brightness < 0 || island!=null && counter%2==0) && (island!=null || page is Page.Home or Page.Light) && !writingLight)
+            long now = Environment.TickCount64;
+            bool dueBrightness = device.Brightness < 0
+                ? (full || lastBrightnessPoll == 0)
+                : now - lastBrightnessPoll >= 10_000;
+            if (dueBrightness && (islandActive || page is Page.Home or Page.Light) && !writingLight)
             {
+                lastBrightnessPoll = now;
                 int read = await Task.Run(() => Hardware.Brightness());
                 if (lv == lightVersion && !writingLight && (read >= 0 || device.Brightness < 0)) device.Brightness = read;
                 UpdateLabels();
             }
-            if (full && (NeedsHomeData || island!=null)) await device.RefreshConnections();
+            if (full && (NeedsHomeData || islandActive)) await device.RefreshConnections();
 
             UpdateLabels();
         }
@@ -230,7 +442,7 @@ internal sealed partial class Sidebar : Window
 
     async Task PollMedia()
     {
-        if (mediaBusy || preview || page != Page.Home && island==null) return;
+        if (mediaBusy || preview || page != Page.Home && (island == null || island.IsHidden)) return;
         mediaBusy = true;
         try { await device.RefreshMedia(); UpdateLabels(); }
         catch (Exception) { /* Retry on next tick without blocking display or audio. */ }
@@ -258,7 +470,7 @@ internal sealed partial class Sidebar : Window
                 if(queuedSound==null)
                 {
                     (device.Sound,device.Silent)=applied;
-                    if(applied.Level<0)Message("Ses çıkışı bulunamadı");
+                    if(applied.Level<0)Message(Tr("Ses çıkışı bulunamadı","No audio output found"));
                 }
             }
         }
@@ -296,7 +508,7 @@ internal sealed partial class Sidebar : Window
     async void ControlMedia(int direction)
     {
         if(direction!=0)island?.ChangingTrack(direction);
-        if (!await device.Transport(direction)) { Message("Oynatıcı yanıt vermedi"); return; }
+        if (!await device.Transport(direction)) { Message(Tr("Oynatıcı yanıt vermedi","Player did not respond")); return; }
         await Task.Delay(200);
         await PollMedia();
     }
@@ -304,7 +516,15 @@ internal sealed partial class Sidebar : Window
     void Open(string uri)
     {
         try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
-        catch (Exception) { Message("Windows bu kısayolu açamadı"); }
+        catch (Exception) { Message(Tr("Windows bu kısayolu açamadı","Windows could not open this link")); }
+    }
+
+    void SetSaveState(string text)
+    {
+        if (saveState == null) return;
+        saveState.Text = text;
+        if (!preview && UIElementAutomationPeer.CreatePeerForElement(saveState) is AutomationPeer peer)
+            peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     bool SaveNote()
@@ -319,12 +539,15 @@ internal sealed partial class Sidebar : Window
             File.WriteAllText(path + ".tmp", note);
             File.Move(path + ".tmp",path,true);
             noteDirty = false;
-            if (saveState != null) saveState.Text = "Bu bilgisayara kaydedildi";
+            forceClose = false;
+            HideNoteRecovery();
+            SetSaveState(Tr("Bu bilgisayara kaydedildi","Saved on this PC"));
             return true;
         }
         catch (Exception)
         {
-            if (saveState != null) saveState.Text = "Kaydedilemedi · Metni kopyala";
+            ShowNoteRecovery();
+            SetSaveState(Tr("Kaydedilemedi · Metni kopyala","Could not save · Copy your text"));
             return false;
         }
     }
@@ -343,28 +566,41 @@ internal sealed partial class Sidebar : Window
         {
             if(hoverEnabled)pointerTimer.Start();else pointerTimer.Stop();
             Directory.CreateDirectory(Folder);
-            File.WriteAllText(Path.Combine(Folder,"preferences.txt"),
+            string path = Path.Combine(Folder,"preferences.txt");
+            File.WriteAllText(path + ".tmp",
                 (right ? "right" : "left") + (autoHide ? " auto" : " manual") + (hoverEnabled ? "" : " no-hover") + (Fx.Reduce?" reduce-motion":"") +
                 (islandEnabled ? "" : " no-island") + (notifications ? "" : " no-alerts") +
-                (showText ? " show-text" : "") + (hideInFullscreen ? "" : " over-games")+" timer="+(60*focusMinutes+focusSeconds));
+                (showText ? " show-text" : "") + (hideInFullscreen ? "" : " over-games")+(usageAlerts ? " usage-alerts" : "")+
+                (hotkeysEnabled ? "" : " no-hotkeys")+" lang="+Locale.Choice+" timer="+(60*focusMinutes+focusSeconds));
+            File.Move(path + ".tmp", path, true);
         }
-        catch (Exception) { Message("Tercihler kaydedilemedi"); }
+        catch (Exception) { Message(Tr("Tercihler kaydedilemedi","Could not save preferences")); }
     }
 
     async void Message(string caption)
     {
+        if (island != null && !island.IsHidden && page is Page.Handle or Page.Rail)
+        {
+            island.Notify(new("info","Marelo",caption,"dot",Azure,page==Page.Rail?Page.Home:Page.Handle,Priority:3),2800);
+            return;
+        }
         int id=++messageId;
         bool show=toast==null || !stage.Children.Contains(toast);
         if(show)
         {
             toast=Pill(260,40,"#39393E",12);
             toast.IsHitTestVisible=false;
-            stage.At(toast,52,488);
+            double x = panelWidth >= 260 ? 52 : right ? W - 268 : 8;
+            stage.At(toast,x,488);
         }
         var bubble=toast!;
         var label=Label(caption,13,White,true);
         label.HorizontalAlignment=HorizontalAlignment.Center;
-        label.MaxWidth=238; bubble.Child=label;
+        label.MaxWidth=238;
+        AutomationProperties.SetLiveSetting(label,AutomationLiveSetting.Polite);
+        bubble.Child=label;
+        if(!preview && UIElementAutomationPeer.CreatePeerForElement(label) is AutomationPeer peer)
+            peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         bool animate=Fx.Pointer && !preview;
         if(animate && show)Fx.Enter(bubble,0,7,160);
         else
@@ -387,9 +623,14 @@ internal sealed partial class Sidebar : Window
     {
         if (!fromHover || target!=Page.Home)temporaryPage=null;
         if (target is Page.Handle or Page.Rail)handleDwell.Block();
+        hasCursor = false;
         if (page==Page.Calculator)LeaveCalculator();
+        if (target!=Page.Usage)usageTool=null;
+        usageBoard=null;
         if(target!=Page.Calculator)study=Study.Keys;
-        if (page == Page.Notes && !SaveNote()) { Message("Önce notu kopyala"); return; }
+        if (page == Page.Notes && !SaveNote()) { ShowNoteRecovery(); Message(Tr("Önce notu kopyala","Copy your note first")); return; }
+        if (page == Page.Settings && panel.Children.OfType<ScrollViewer>().FirstOrDefault() is { } sv) settingsScroll = sv.VerticalOffset;
+        if (target != Page.Settings) settingsScroll = 0;
         if (IsDiscovering) EndDiscovery();
         var prev = page;
         page = target;
@@ -425,12 +666,13 @@ internal sealed partial class Sidebar : Window
         pages.Children.Remove(panel);
         if (toast != null) stage.Children.Remove(toast);
         panel = Surface(w,h);
-        panel.ContextMenu = Menu(("Ana panel",()=>ShowPage(Page.Home)),("Panel ayarları",()=>ShowPage(Page.Settings)),("Kenara gizle",()=>ShowPage(Page.Handle)));
+        panel.ContextMenu = Menu((Tr("Ana panel","Home panel"),()=>ShowPage(Page.Home)),(Tr("Panel ayarları","Panel settings"),()=>ShowPage(Page.Settings)),(Tr("Kenara gizle","Hide to edge"),()=>ShowPage(Page.Handle)));
         pages.At(panel,right ? W-w : 0,(H-h)/2);
         volume = light = null;
         time = date = remaining = focusState = wifiState = btState = title = artist = battery = saveState = null;
         wifiDot = btDot = play = previous = next = musicFolder = mediaInfo = null;
         cover = cell = null;
+        noteBox = null; noteFrame = null; noteRecovery = null;
         switch (target)
         {
             case Page.Home: Home(); break;
@@ -445,6 +687,7 @@ internal sealed partial class Sidebar : Window
             case Page.Power: PowerPage(); break;
             case Page.Notes: Notes(); break;
             case Page.Focus: FocusPage(); break;
+            case Page.Usage: UsagePage(); break;
         }
         UpdateLabels();
         if(animate)AnimatePage(prev,oldWidth,oldHeight,w,h);

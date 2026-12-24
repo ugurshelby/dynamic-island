@@ -3,13 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 out="$(pwd)/../dist"
 work="$(mktemp -d)"
-app="$work/image/Kenar.app"
+trap 'rm -rf "$work"' EXIT
+app="$work/image/Marelo.app"
 mkdir -p "$out" "$app/Contents/MacOS" "$app/Contents/Resources"
 for arch in arm64 x86_64; do
     swift build -c release --arch "$arch"
-    cp "$(swift build -c release --arch "$arch" --show-bin-path)/Kenar" "$work/$arch"
+    cp "$(swift build -c release --arch "$arch" --show-bin-path)/Marelo" "$work/$arch"
 done
-bin="$app/Contents/MacOS/Kenar"
+bin="$app/Contents/MacOS/Marelo"
 lipo -create "$work/arm64" "$work/x86_64" -output "$bin"
 lipo -archs "$bin"
 lipo "$bin" -verify_arch arm64 x86_64
@@ -17,20 +18,21 @@ cp Info.plist "$app/Contents/"
 cp ../LICENSE "$app/Contents/Resources/"
 cp Icon.swift "$work/"
 cd "$work"
-mkdir Kenar.iconset
+mkdir Marelo.iconset
 swift Icon.swift
-iconutil -c icns Kenar.iconset -o "$app/Contents/Resources/Kenar.icns"
+iconutil -c icns Marelo.iconset -o "$app/Contents/Resources/Marelo.icns"
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 ln -s /Applications image/Applications
 for attempt in 1 2 3; do
-    if hdiutil create -volname Kenar -srcfolder image -format UDZO -ov "$out/Kenar-macOS.dmg"; then break; fi
+    if hdiutil create -volname Marelo -srcfolder image -format UDZO -ov "$out/Marelo-macOS.dmg"; then break; fi
     if [ "$attempt" -eq 3 ]; then exit 1; fi
     sleep 3
 done
-hdiutil verify "$out/Kenar-macOS.dmg"
-mkdir -p "$out/previews"
-cd "$out/previews"
-"$bin" --capture
+hdiutil verify "$out/Marelo-macOS.dmg"
+for lang in tr en; do
+    mkdir -p "$out/previews/$lang"
+    (cd "$out/previews/$lang" && "$bin" --capture --lang "$lang")
+done
 "$bin" --smoke

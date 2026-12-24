@@ -1,0 +1,43 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 scripts/release_notes.py "$GITHUB_REF_NAME" > /dev/null
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: Marelo-*
+          path: packages
+          merge-multiple: true
+      - name: Publish packages and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          cd packages
+          sha256sum Marelo-Windows-x64.zip Marelo-macOS.dmg > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Marelo ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
+            Marelo-Windows-x64.zip Marelo-macOS.dmg SHA256SUMS.txt

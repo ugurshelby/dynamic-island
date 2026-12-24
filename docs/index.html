@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marelo: a control panel on the edge of your screen</title>
+  <meta name="description" content="Volume, media, focus timer, notes and a calculator that shows its steps, one pointer move away. Free and open source for Windows and macOS.">
+  <meta name="theme-color" content="#aeb7c2">
+  <link rel="canonical" href="https://ugurshelby.github.io/dynamic-island/">
+  <link rel="alternate" hreflang="en" href="https://ugurshelby.github.io/dynamic-island/">
+  <link rel="alternate" hreflang="tr" href="https://ugurshelby.github.io/dynamic-island/tr/">
+  <link rel="alternate" hreflang="x-default" href="https://ugurshelby.github.io/dynamic-island/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ugurshelby.github.io/dynamic-island/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Marelo: a control panel on the edge of your screen">
+  <meta property="og:description" content="Volume, media, focus timer, notes and a calculator that shows its steps, one pointer move away. Free and open source for Windows and macOS.">
+  <meta property="og:image" content="https://ugurshelby.github.io/dynamic-island/images/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Marelo panel with the time, battery, Wi-Fi, Bluetooth, focus, volume, brightness and media controls">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg">
+  <link rel="preload" as="image" href="images/en/home.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <nav class="island" aria-label="Main">
+    <a class="home" href="#content">Marelo</a>
+    <a class="link" href="#ada">Ada</a>
+    <a class="link" href="#calculator">Calculator</a>
+    <a class="link" href="#limits">AI limits</a>
+    <a class="link" href="https://github.com/ugurshelby/dynamic-island">GitHub</a>
+    <a href="tr/" hreflang="tr" lang="tr">Türkçe</a>
+    <a class="get" href="#download">Download</a>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <section class="desktop">
+      <div class="dock">
+        <img class="handle" src="images/en/handle.webp" width="364" height="566" alt="">
+        <img class="panel" src="images/en/home.webp" width="364" height="566" alt="The Marelo panel with the time, battery, Wi-Fi, Bluetooth, focus, volume, brightness and media controls">
+        <button type="button" aria-expanded="true" aria-label="Open or close the panel"></button>
+      </div>
+      <div class="pitch">
+        <h1>Waits at the edge. Opens when you come close.</h1>
+        <p class="lead">Change the volume, pause a song, start a focus session or write a note without leaving the window you are in.</p>
+        <div class="get-it">
+          <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip">Download for Windows<small>Windows 10 2004 or later, x64</small></a>
+          <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg">Download for macOS<small>macOS 13 or later, Apple silicon and Intel</small></a>
+        </div>
+        <p class="facts">Free and open source. No account. Turkish and English.</p>
+        <p class="try">The panel on the left works like the real one. Move your pointer to it, then away.</p>
+      </div>
+    </section>
+
+    <section class="block" id="ada">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Ada shows what is running.</h2>
+          <p>Ada is Turkish for island. It sits at the top of the screen, grows when something changes and gets out of the way in full screen.</p>
+        </div>
+        <div class="states">
+        <figure>
+          <div class="scene"><img src="images/en/ada-media.webp" width="400" height="222" alt="Ada expanded with a song, its timeline and playback buttons" loading="lazy" decoding="async"></div>
+          <figcaption><b>A song.</b> Pause, skip or drag the timeline to the moment you want.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="images/en/ada-focus.webp" width="400" height="222" alt="Ada expanded with a focus timer at 13 minutes and 12 seconds" loading="lazy" decoding="async"></div>
+          <figcaption><b>A focus session.</b> See the time left after the panel closes. Pause or end it here.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="images/en/ada-level.webp" width="400" height="222" alt="Ada showing the volume at 62 percent" loading="lazy" decoding="async"></div>
+          <figcaption><b>A level.</b> Scroll over Ada to change the volume. Hold Shift for brightness.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="images/en/ada-alert.webp" width="400" height="222" alt="Ada showing a calendar notification" loading="lazy" decoding="async"></div>
+          <figcaption><b>A notification.</b> On Windows, new notifications appear here and wait quietly during focus.</figcaption>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block night" id="calculator">
+      <div class="wrap">
+        <div class="intro">
+          <h2>One expression, all the way through.</h2>
+          <p>Type <code>x^3+sin(x)</code> as you would write it. Marelo solves it, explains the rules it used and draws it. This is the Windows version; macOS has numeric calculus and a graph.</p>
+        </div>
+        <ol class="trace">
+        <li>
+          <img src="images/en/calc-keys.webp" width="364" height="566" alt="The calculator showing the derivative of x cubed plus sine x" loading="lazy" decoding="async">
+          <h3>Get the derivative</h3>
+          <p>The formula, or its value at a point. Integrals work the same way.</p>
+        </li>
+        <li>
+          <img src="images/en/calc-steps.webp" width="364" height="566" alt="The worked solution with the rule used in each step" loading="lazy" decoding="async">
+          <h3>Read the steps</h3>
+          <p>Each line names its rule and says why it applies.</p>
+        </li>
+        <li>
+          <img src="images/en/calc-graph.webp" width="364" height="566" alt="Two functions on one graph with their roots and intersections marked" loading="lazy" decoding="async">
+          <h3>Compare on a graph</h3>
+          <p>Up to four functions, with roots, intersections and local extremes listed.</p>
+        </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="limits">
+      <div class="wrap pair">
+        <div class="intro">
+          <h2>Know your AI limits before you hit them.</h2>
+          <p>For people who work with Claude Code, Codex or Antigravity on Windows. Marelo shows what is left of the 5-hour and weekly limits, and when they reset.</p>
+          <ul class="plain">
+            <li><b>Uses what you have.</b> It asks the command line tools already on your computer. There is no key or password to enter.</li>
+            <li><b>Open a card for more.</b> See each model group and the details the tool reports.</li>
+            <li><b>Optional alert.</b> Ada can tell you when 15% is left. This is off until you turn it on.</li>
+          </ul>
+        </div>
+        <div class="stage"><img src="images/en/limits.webp" width="364" height="566" alt="Remaining 5-hour and weekly limits for Claude, Codex and Antigravity" loading="lazy" decoding="async"></div>
+      </div>
+    </section>
+
+    <section class="block" id="platforms">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Made for each system.</h2>
+          <p>Two native apps, one idea. The Mac app uses SwiftUI, the Windows app uses WPF, and each uses what its system offers.</p>
+        </div>
+        <div class="macs">
+        <figure>
+          <img src="images/en/mac-home.webp" width="348" height="484" alt="The macOS panel with focus, volume, dimming and media" loading="lazy" decoding="async">
+          <figcaption>The panel on macOS</figcaption>
+        </figure>
+        <figure>
+          <img src="images/en/mac-calc.webp" width="348" height="484" alt="The macOS calculator with scientific keys" loading="lazy" decoding="async">
+          <figcaption>Scientific calculator</figcaption>
+        </figure>
+        <figure>
+          <img src="images/en/mac-focus.webp" width="348" height="484" alt="The macOS focus timer set to 25 minutes" loading="lazy" decoding="async">
+          <figcaption>Focus timer</figcaption>
+        </figure>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Made for each system.">
+          <table>
+            <thead><tr><td></td><th scope="col">Windows</th><th scope="col">macOS</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Panel, Ada, focus, notes, volume</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Media</th><td>Any player that reports to Windows, including browsers</td><td>Music and Spotify, optional</td></tr>
+            <tr><th scope="row">Screen</th><td>Brightness of built-in displays</td><td>Dimming filter</td></tr>
+            <tr><th scope="row">Connections</th><td>Find, join and pair over Wi-Fi and Bluetooth</td><td>Wi-Fi status</td></tr>
+            <tr><th scope="row">Calculator</th><td>Worked solutions, up to four functions, roots and intersections</td><td>Numeric derivative and integral, one graph</td></tr>
+            <tr><th scope="row">AI limits and volume per app</th><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Open it with</th><td>Pointer, tray icon, <span>Ctrl+Alt+K</span></td><td>Pointer, menu bar icon</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Get Marelo.</h2>
+          <p>Marelo is free under the MIT license. The packages are built from the public source on GitHub.</p>
+        </div>
+        <div class="packs">
+          <article class="pack">
+            <h3>Windows</h3>
+            <p>No installer. .NET is included.</p>
+            <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip">Download for Windows<small>Windows 10 2004 or later, x64</small></a>
+            <ol>
+            <li>Extract the whole ZIP to a folder you want to keep.</li>
+            <li>Open <code>Marelo\Marelo.exe</code>.</li>
+            <li>Move the pointer to the left edge of the screen.</li>
+            </ol>
+          </article>
+          <article class="pack">
+            <h3>macOS</h3>
+            <p>One download for Apple silicon and Intel.</p>
+            <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg">Download for macOS<small>macOS 13 or later, Apple silicon and Intel</small></a>
+            <ol>
+            <li>Open the DMG and drag Marelo to Applications.</li>
+            <li>Start it from Applications. The first launch may need the step below.</li>
+            <li>Move the pointer to the edge, or use the menu bar icon.</li>
+            </ol>
+          </article>
+        </div>
+        <details>
+          <summary>Windows or macOS shows a warning. Why?</summary>
+          <div>
+            <p>Publisher certificates cost money every year, and Marelo does not have one. The systems warn about any app without it.</p>
+            <p><b>Windows:</b> choose More info, then Run anyway. <b>macOS:</b> try to open Marelo once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. <a href="https://support.apple.com/102445">Apple’s guide</a></p>
+            <p>To check your download, compare it with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/ugurshelby/dynamic-island/releases/latest">release page</a>. In PowerShell: <code>Get-FileHash Marelo-Windows-x64.zip</code>. In Terminal: <code>shasum -a 256 Marelo-macOS.dmg</code>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>What happens to my data?</summary>
+          <div>
+            <p>It stays on your computer. Marelo has no account, no server and no usage tracking. Notes are saved locally as plain text.</p>
+            <p>Wi-Fi passwords go straight to Windows and are not written to Marelo’s files. You can read the code to check.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Marelo is an independent project under the MIT license.</p>
+    <a href="https://github.com/ugurshelby/dynamic-island">GitHub</a>
+    <a href="https://github.com/ugurshelby/dynamic-island/releases">Release notes</a>
+    <a href="https://github.com/ugurshelby/dynamic-island/issues">Report a problem</a>
+  </footer>
+</body>
+</html>

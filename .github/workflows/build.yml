@@ -1,16 +1,27 @@
-name: Build Kenar
+name: Build
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**.md']
   pull_request:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_docs.py
   mac:
     runs-on: macos-15
-    timeout-minutes: 18
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -19,8 +30,13 @@ jobs:
       - run: bash macos/package.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: Kenar-Mac
-          path: dist/
+          name: Marelo-macOS
+          path: dist/Marelo-macOS.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macOS-previews
+          path: dist/previews/
           if-no-files-found: error
   windows:
     runs-on: windows-2025
@@ -35,6 +51,6 @@ jobs:
       - run: ./windows/package.ps1
       - uses: actions/upload-artifact@v6
         with:
-          name: Kenar-Windows
-          path: dist/Kenar-Windows-x64.zip
+          name: Marelo-Windows
+          path: dist/Marelo-Windows-x64.zip
           if-no-files-found: error

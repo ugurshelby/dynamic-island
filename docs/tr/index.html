@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marelo: ekranının kenarında bir kontrol paneli</title>
+  <meta name="description" content="Ses, medya, odak sayacı, notlar ve adımları gösteren hesap makinesi bir imleç hareketi uzağında. Windows ve macOS için ücretsiz ve açık kaynak.">
+  <meta name="theme-color" content="#aeb7c2">
+  <link rel="canonical" href="https://ugurshelby.github.io/dynamic-island/tr/">
+  <link rel="alternate" hreflang="en" href="https://ugurshelby.github.io/dynamic-island/">
+  <link rel="alternate" hreflang="tr" href="https://ugurshelby.github.io/dynamic-island/tr/">
+  <link rel="alternate" hreflang="x-default" href="https://ugurshelby.github.io/dynamic-island/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ugurshelby.github.io/dynamic-island/tr/">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Marelo: ekranının kenarında bir kontrol paneli">
+  <meta property="og:description" content="Ses, medya, odak sayacı, notlar ve adımları gösteren hesap makinesi bir imleç hareketi uzağında. Windows ve macOS için ücretsiz ve açık kaynak.">
+  <meta property="og:image" content="https://ugurshelby.github.io/dynamic-island/images/tr/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Saat, pil, Wi-Fi, Bluetooth, odak, ses, parlaklık ve medya denetimleriyle Marelo paneli">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../images/icon.svg">
+  <link rel="preload" as="image" href="../images/tr/home.webp">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">İçeriğe geç</a>
+  <nav class="island" aria-label="Ana menü">
+    <a class="home" href="#content">Marelo</a>
+    <a class="link" href="#ada">Ada</a>
+    <a class="link" href="#calculator">Hesap makinesi</a>
+    <a class="link" href="#limits">AI limitleri</a>
+    <a class="link" href="https://github.com/ugurshelby/dynamic-island">GitHub</a>
+    <a href="../" hreflang="en" lang="en">English</a>
+    <a class="get" href="#download">İndir</a>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <section class="desktop">
+      <div class="dock">
+        <img class="handle" src="../images/tr/handle.webp" width="364" height="566" alt="">
+        <img class="panel" src="../images/tr/home.webp" width="364" height="566" alt="Saat, pil, Wi-Fi, Bluetooth, odak, ses, parlaklık ve medya denetimleriyle Marelo paneli">
+        <button type="button" aria-expanded="true" aria-label="Paneli aç veya kapat"></button>
+      </div>
+      <div class="pitch">
+        <h1>Kenarda bekler. Yaklaşınca açılır.</h1>
+        <p class="lead">Çalıştığın pencereden ayrılmadan sesi ayarla, şarkıyı duraklat, odak süresi başlat veya not al.</p>
+        <div class="get-it">
+          <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip">Windows için indir<small>Windows 10 2004 ve üzeri, x64</small></a>
+          <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg">macOS için indir<small>macOS 13 ve üzeri, Apple Silicon ve Intel</small></a>
+        </div>
+        <p class="facts">Ücretsiz ve açık kaynak. Hesap gerektirmez. Türkçe ve İngilizce.</p>
+        <p class="try">Soldaki panel gerçeği gibi çalışır. İmlecini üzerine götür, sonra uzaklaştır.</p>
+      </div>
+    </section>
+
+    <section class="block" id="ada">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Ada o an süren şeyi gösterir.</h2>
+          <p>Ekranın üst ortasında durur. Bir şey değişince genişler, tam ekranda ortadan çekilir.</p>
+        </div>
+        <div class="states">
+        <figure>
+          <div class="scene"><img src="../images/tr/ada-media.webp" width="400" height="222" alt="Ada’da şarkı, zaman çizgisi ve oynatma düğmeleri" loading="lazy" decoding="async"></div>
+          <figcaption><b>Şarkı.</b> Duraklat, geç veya zaman çizgisini istediğin ana sürükle.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="../images/tr/ada-focus.webp" width="400" height="222" alt="Ada’da 13 dakika 12 saniye kalan odak sayacı" loading="lazy" decoding="async"></div>
+          <figcaption><b>Odak süresi.</b> Panel kapansa da kalan süreyi gör. Buradan duraklat veya bitir.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="../images/tr/ada-level.webp" width="400" height="222" alt="Ada’da yüzde 62 ses düzeyi" loading="lazy" decoding="async"></div>
+          <figcaption><b>Ses ve parlaklık.</b> Ada’nın üzerinde kaydırarak sesi, Shift ile parlaklığı ayarla.</figcaption>
+        </figure>
+        <figure>
+          <div class="scene"><img src="../images/tr/ada-alert.webp" width="400" height="222" alt="Ada’da takvim bildirimi" loading="lazy" decoding="async"></div>
+          <figcaption><b>Bildirim.</b> Windows’ta yeni bildirimler burada görünür, odak sırasında sessizce bekler.</figcaption>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block night" id="calculator">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Tek ifade, baştan sona.</h2>
+          <p><code>x^3+sin(x)</code> ifadesini aklındaki gibi yaz. Marelo çözer, kullandığı kuralları açıklar ve grafiğini çizer. Görüntüler Windows sürümünden. macOS’ta sayısal türev, integral ve grafik var.</p>
+        </div>
+        <ol class="trace">
+        <li>
+          <img src="../images/tr/calc-keys.webp" width="364" height="566" alt="Hesap makinesinde x küp artı sinüs x ifadesinin türevi" loading="lazy" decoding="async">
+          <h3>Türevini al</h3>
+          <p>Formülü veya bir noktadaki değerini gör. İntegral de aynı şekilde çalışır.</p>
+        </li>
+        <li>
+          <img src="../images/tr/calc-steps.webp" width="364" height="566" alt="Her adımda kullanılan kuralla birlikte çözüm" loading="lazy" decoding="async">
+          <h3>Adımları oku</h3>
+          <p>Her satır kullandığı kuralı ve nedenini söyler.</p>
+        </li>
+        <li>
+          <img src="../images/tr/calc-graph.webp" width="364" height="566" alt="Aynı grafikte iki fonksiyon, kökleri ve kesişimleri" loading="lazy" decoding="async">
+          <h3>Grafikte karşılaştır</h3>
+          <p>Dört fonksiyona kadar çiz. Kökler, kesişimler ve yerel uçlar listelensin.</p>
+        </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="limits">
+      <div class="wrap pair">
+        <div class="intro">
+          <h2>AI limitin bitmeden haberin olsun.</h2>
+          <p>Windows’ta Claude Code, Codex veya Antigravity ile çalışanlar için. Marelo, 5 saatlik ve haftalık limitinden ne kadar kaldığını ve ne zaman yenileneceğini gösterir.</p>
+          <ul class="plain">
+            <li><b>Elindekini kullanır.</b> Bilgisayarındaki komut satırı araçlarına sorar. Anahtar veya parola girmezsin.</li>
+            <li><b>Ayrıntı için karta tıkla.</b> Model gruplarını ve aracın bildirdiği ayrıntıları gör.</li>
+            <li><b>İsteğe bağlı uyarı.</b> %15 kaldığında Ada haber verebilir. Sen açana kadar kapalıdır.</li>
+          </ul>
+        </div>
+        <div class="stage"><img src="../images/tr/limits.webp" width="364" height="566" alt="Claude, Codex ve Antigravity için kalan 5 saatlik ve haftalık limitler" loading="lazy" decoding="async"></div>
+      </div>
+    </section>
+
+    <section class="block" id="platforms">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Her sisteme kendi uygulaması.</h2>
+          <p>Aynı fikir, iki yerel uygulama. Mac sürümü SwiftUI, Windows sürümü WPF ile yazıldı. Her biri kendi sisteminin sunduklarını kullanır.</p>
+        </div>
+        <div class="macs">
+        <figure>
+          <img src="../images/tr/mac-home.webp" width="348" height="484" alt="macOS panelinde odak, ses, karartma ve medya" loading="lazy" decoding="async">
+          <figcaption>macOS’ta panel</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/tr/mac-calc.webp" width="348" height="484" alt="macOS hesap makinesinde bilimsel tuşlar" loading="lazy" decoding="async">
+          <figcaption>Bilimsel hesap makinesi</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/tr/mac-focus.webp" width="348" height="484" alt="macOS odak sayacı, 25 dakika" loading="lazy" decoding="async">
+          <figcaption>Odak sayacı</figcaption>
+        </figure>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Her sisteme kendi uygulaması.">
+          <table>
+            <thead><tr><td></td><th scope="col">Windows</th><th scope="col">macOS</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Panel, Ada, odak, notlar, ses</th><td>Var</td><td>Var</td></tr>
+            <tr><th scope="row">Medya</th><td>Tarayıcılar dahil, Windows’a bilgi veren oynatıcılar</td><td>Müzik ve Spotify, isteğe bağlı</td></tr>
+            <tr><th scope="row">Ekran</th><td>Dahili ekranlarda parlaklık</td><td>Karartma filtresi</td></tr>
+            <tr><th scope="row">Bağlantılar</th><td>Wi-Fi ve Bluetooth ile bulma, bağlanma, eşleştirme</td><td>Wi-Fi durumu</td></tr>
+            <tr><th scope="row">Hesap makinesi</th><td>Çözüm adımları, dört fonksiyona kadar grafik, kökler ve kesişimler</td><td>Sayısal türev ve integral, tek grafik</td></tr>
+            <tr><th scope="row">AI limitleri ve uygulama başına ses</th><td>Var</td><td>Yok</td></tr>
+            <tr><th scope="row">Açma yolları</th><td>İmleç, tepsi simgesi, <span>Ctrl+Alt+K</span></td><td>İmleç, menü çubuğu simgesi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download">
+      <div class="wrap">
+        <div class="intro">
+          <h2>Marelo’yu indir.</h2>
+          <p>Marelo, MIT lisansıyla ücretsizdir. Paketler GitHub’daki açık kaynak koddan derlenir.</p>
+        </div>
+        <div class="packs">
+          <article class="pack">
+            <h3>Windows</h3>
+            <p>Kurulum sihirbazı yok. .NET pakete dahil.</p>
+            <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip">Windows için indir<small>Windows 10 2004 ve üzeri, x64</small></a>
+            <ol>
+            <li>ZIP’in tamamını kalıcı bir klasöre çıkar.</li>
+            <li><code>Marelo\Marelo.exe</code> dosyasını aç.</li>
+            <li>İmleci ekranın sol kenarına götür.</li>
+            </ol>
+          </article>
+          <article class="pack">
+            <h3>macOS</h3>
+            <p>Apple Silicon ve Intel için tek paket.</p>
+            <a class="button" href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg">macOS için indir<small>macOS 13 ve üzeri, Apple Silicon ve Intel</small></a>
+            <ol>
+            <li>DMG’yi aç, Marelo’yu Uygulamalar klasörüne sürükle.</li>
+            <li>Uygulamalar’dan başlat. İlk açılışta aşağıdaki adım gerekebilir.</li>
+            <li>İmleci kenara götür veya menü çubuğundaki simgeyi kullan.</li>
+            </ol>
+          </article>
+        </div>
+        <details>
+          <summary>Windows veya macOS neden uyarı gösteriyor?</summary>
+          <div>
+            <p>Yayıncı sertifikaları her yıl ücretlidir ve Marelo’nun sertifikası yok. İki sistem de sertifikasız her uygulama için uyarır.</p>
+            <p><b>Windows:</b> Ek bilgi’ye, ardından Yine de çalıştır’a tıkla. <b>macOS:</b> Marelo’yu bir kez açmayı dene. Sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde Yine de Aç’a tıkla. <a href="https://support.apple.com/tr-tr/102445">Apple’ın kılavuzu</a></p>
+            <p>İndirdiğin dosyayı <a href="https://github.com/ugurshelby/dynamic-island/releases/latest">sürüm sayfasındaki</a> <code>SHA256SUMS.txt</code> ile karşılaştırabilirsin. PowerShell: <code>Get-FileHash Marelo-Windows-x64.zip</code>. Terminal: <code>shasum -a 256 Marelo-macOS.dmg</code>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Verilerime ne oluyor?</summary>
+          <div>
+            <p>Bilgisayarında kalır. Marelo’nun hesabı, sunucusu ve kullanım takibi yok. Notların düz metin olarak yerelde saklanır.</p>
+            <p>Wi-Fi parolaları doğrudan Windows’a iletilir, Marelo’nun dosyalarına yazılmaz. Kaynak kodundan kontrol edebilirsin.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Marelo, MIT lisanslı bağımsız bir projedir.</p>
+    <a href="https://github.com/ugurshelby/dynamic-island">GitHub</a>
+    <a href="https://github.com/ugurshelby/dynamic-island/releases">Sürüm notları</a>
+    <a href="https://github.com/ugurshelby/dynamic-island/issues">Sorun bildir</a>
+  </footer>
+</body>
+</html>

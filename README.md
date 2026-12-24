@@ -1,48 +1,77 @@
-# Kenar
+<p align="center"><img src="docs/images/icon.svg" width="88" height="88" alt=""></p>
+<h1 align="center">Marelo</h1>
+<p align="center">
+  A control panel on the edge of your screen and a dynamic island at the top.<br>
+  For Windows and macOS. Free, open source, no account.
+</p>
+<p align="center">
+  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-Windows-x64.zip"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Marelo-macOS.dmg"><b>Download for macOS</b></a> ·
+  <a href="https://ugurshelby.github.io/dynamic-island/">Website</a> ·
+  <a href="README.tr.md">Türkçe</a>
+</p>
+<p align="center">
+  <a href="https://github.com/ugurshelby/dynamic-island/actions/workflows/build.yml"><img src="https://github.com/ugurshelby/dynamic-island/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest"><img src="https://img.shields.io/github/v/release/ugurshelby/dynamic-island?label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-Windows ve macOS için Türkçe masaüstü paneli. İmleci ekranın kenarına götürüp sesi ayarla, hızlı bir not al veya odak süreni başlat. Ekranın üst ortasındaki **Ada** süreyi ve oynatmayı takip eder.
+![The Marelo panel open at the left edge of a desktop, with volume, brightness, focus and media controls](docs/images/readme/en/hero.webp)
 
-[Windows x64 indir](https://github.com/ugurshelby/dynamic-island/releases/latest/download/Kenar-Windows-x64.zip) · [Mac için indir](https://github.com/ugurshelby/dynamic-island/releases/latest/download/Kenar-macOS.dmg) · [Tanıtım ve kullanım](https://ugurshelby.github.io/dynamic-island/) · [Sürüm notları ve SHA-256](https://github.com/ugurshelby/dynamic-island/releases/latest)
+The panel waits at the edge of the screen as a thin handle. Move the pointer to it and the panel opens; move away and it closes. *Ada*, Turkish for *island*, stays at the top centre and shows what is running now: a song, a timer, a volume change.
 
-![Windows'ta Kenar'ın dar görünümü, ses sürgüsü ve açık kontrol paneli](docs/images/hero.png)
+## What it does
 
-## Kurulum
+**Ada follows what is running.** Pause a song, drag its timeline or check the time left in a focus session without switching windows.
 
-**Windows 10 2004 ve üzeri, x64**  
-ZIP'in tamamını bir klasöre çıkar. Klasördeki `Kenar.exe` dosyasını aç. .NET paketle birlikte gelir. Uygulama taşınabilirdir. Kaldırmak için panelden çık ve çıkardığın klasörü sil.
+![Ada showing a song, a focus timer, a volume change and a calendar notification](docs/images/readme/en/ada.webp)
 
-**macOS 13 ve üzeri, Apple Silicon ve Intel**  
-DMG'yi aç. Kenar'ı Applications (Uygulamalar) klasörüne sürükle. Disk görüntüsünü çıkar ve Kenar'ı Uygulamalar'dan aç. İlk açılışta panel görünür. Menü çubuğundaki simgeyle paneli geri getirebilir, iki yüzeyi gizleyebilir veya uygulamadan çıkabilirsin.
+**The calculator shows its work.** Type `x^3+sin(x)` to get the derivative, read each step, then plot it next to another function and list the roots and intersections.
 
-Paketlerin yayıncı sertifikası yoktur. Mac paketi yerel imzalıdır (ad hoc), Apple noter onayından geçmemiştir. Windows SmartScreen ve macOS Gatekeeper uyarı gösterebilir. [Apple'ın açıklaması](https://support.apple.com/tr-tr/102445) · [Kaynak koddan derleme](#geliştirme)
+![The calculator with a derivative, its worked steps and two functions on one graph](docs/images/readme/en/calculator.webp)
 
-## Günlük kullanım
+**AI limits at a glance.** If you use Claude Code, Codex or Antigravity on Windows, Marelo shows how much of the 5-hour and weekly limits is left and when they reset. It asks the tools you already installed and does not open their credential files.
 
-- **Panel** için kenardaki tutamağa, **Ada** için üst ortadaki kapsüle kısa süre yaklaş. Tıklayarak da açabilirsin.
-- **Odak** için bir hazır süre seç veya dakika ve saniye gir. Sayacı duraklatıp sürdürebilirsin. Uygulamadan çıkınca sayaç durur.
-- **Notlar** cihazda düz metin olarak saklanır. Windows'ta `%LOCALAPPDATA%\Kenar`, Mac'te uygulama tercihleri kullanılır. Kenar hesap açtırmaz ve notları bir sunucuya göndermez.
-- **Windows** üzerinde Wi-Fi ve Bluetooth'a sağ tıklayarak ağ ve cihaz listelerini aç. Donanım ve erişim izinlerine göre kullanılabilen özellikler değişir. [Windows kılavuzu](windows/README.md)
-- **Mac** üzerinde Ayarlar'da açık olan Müzik veya Spotify masaüstü uygulamasını seç. Gerekli Otomasyon iznini yalnızca oynatıcıyı kullanmak istiyorsan ver. Tarayıcı sekmeleri Mac oynatıcısına dahil değildir. Güneş sürgüsü karartma filtresi uygular. Donanım parlaklığını değiştirmez.
+![Remaining 5-hour and weekly limits for Claude, Codex and Antigravity](docs/images/readme/en/limits.webp)
 
-| Özellik | Windows | macOS |
+Quick notes, a focus timer, volume per app, Wi-Fi and Bluetooth lists, and screenshots are in the same panel.
+
+## Windows and macOS
+
+| | Windows | macOS |
 | --- | --- | --- |
-| Kenar paneli, Ada, odak, notlar, ses | Var | Var |
-| Medya | Windows medya oturumları, destekleyen tarayıcılar | Müzik ve Spotify, isteğe bağlı |
-| Ekran | Uyumlu ekranlarda parlaklık | Yazılımsal karartma |
-| Bağlantılar | Wi-Fi ve Bluetooth yönetimi | Wi-Fi durumu |
-| Hesap makinesi | Bilimsel işlemler, çözüm adımları, çoklu grafik | Bilimsel işlemler, sayısal türev ve integral, grafik |
-| Sistem bildirimleri ve uygulama ses karıştırıcısı | Windows desteğine bağlı | Yok |
+| Edge panel, Ada, focus timer, notes, volume | Yes | Yes |
+| Languages | Turkish, English | Turkish, English |
+| Media | Any player that reports to Windows, including browsers | Music and Spotify, optional |
+| Screen | Brightness of built-in displays | Dimming filter |
+| Connections | Find, join and pair over Wi-Fi and Bluetooth | Wi-Fi status |
+| Calculator | Worked solutions, up to four functions, roots and intersections | Numeric derivative and integral, one graph |
+| AI limits, volume per app, notifications in Ada | Yes | No |
+| Opens from | Pointer, tray icon, Ctrl+Alt+K and Ctrl+Alt+A | Pointer, menu bar icon |
 
-![Windows Ada'sının medya ve sayaç görünümleri](docs/images/ada.png)
+What your device offers can differ by hardware and permissions. The [Windows guide](windows/README.md) covers every control.
 
-## Geliştirme
+## Install
 
-Windows'ta .NET 9 SDK ile `dotnet run --project windows` komutunu kullan. Bağımsız paketi ve kontrolleri PowerShell'de `./windows/package.ps1` ile çalıştır.
+**Windows 10 2004 or later, x64.** Extract the whole ZIP and open `Marelo\Marelo.exe`. .NET is included. To remove Marelo, turn off *Start with Windows* in settings, quit and delete the folder.
 
-Mac'te Xcode 15 veya üzeriyle `swift test --package-path macos` ve `bash macos/package.sh` çalıştır. Betik iki mimariyi birleştirir, uygulamayı imzalar, disk görüntüsünü doğrular ve grafik oturumunda iki paneli sınar. Paketler `dist/` dizinine yazılır.
+**macOS 13 or later, Apple silicon and Intel.** Open the DMG, drag Marelo to Applications and start it from there.
 
-Hata bildirimlerinde sistem sürümünü, mimariyi ve tekrar adımlarını belirt. Ekran görüntülerinden özel bilgileri çıkar. Notları, ağ parolalarını ve kişisel bildirimleri paylaşma.
+The packages have no paid publisher certificate, so the first launch may show a warning:
 
-## Lisans
+- **SmartScreen:** choose *More info*, then *Run anyway*.
+- **Gatekeeper:** try to open Marelo once, then go to *System Settings → Privacy & Security* and choose *Open Anyway*. [Apple's guide](https://support.apple.com/102445)
 
-[MIT](LICENSE). Windows'ta kullanılan Fluent UI System Icons ve NAudio için [üçüncü taraf bildirimleri](windows/NOTICE.txt) geçerlidir. Kenar bağımsız bir projedir.
+Each [release](https://github.com/ugurshelby/dynamic-island/releases/latest) includes `SHA256SUMS.txt`, so you can check your download. You can also [build it yourself](CONTRIBUTING.md#build-and-check).
+
+## Privacy
+
+Marelo has no server and no telemetry. Notes and preferences stay on your computer: in `%LOCALAPPDATA%\Marelo` on Windows and in the app's preferences on macOS. More in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Reports and pull requests are welcome in English or Turkish. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE). Third-party notices for Fluent UI System Icons and NAudio are in [windows/NOTICE.txt](windows/NOTICE.txt). Marelo is independent and not affiliated with Apple, Microsoft, Anthropic, OpenAI or Google.
