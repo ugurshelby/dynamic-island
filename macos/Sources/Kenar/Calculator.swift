@@ -1264,7 +1264,7 @@ public enum CalculatorFormatter {
     }
 
     private static func compactScientific(_ raw: String) -> String {
-        let parts = raw.split(separator: "e", maxSplits: 1)
+        let parts = raw.lowercased().split(separator: "e", maxSplits: 1)
         guard parts.count == 2 else { return raw }
         var mantissa = String(parts[0])
         if mantissa.contains(".") {
