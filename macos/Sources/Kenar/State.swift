@@ -178,10 +178,11 @@ final class KenarState: ObservableObject {
           return {name of t, artist of t, player state is playing, player position, duration of t}
         end tell
         """
-        guard let response = script(request), response.numberOfItems == 5 else {
+        let result = script(request)
+        guard let response = result, response.numberOfItems == 5 else {
             if track.playing { flash("Oynatma bitti", "music.note") }
             track = Track()
-            playerHelp = response == nil ? "Otomasyon iznini kontrol et" : "Bir parça başlat"
+            playerHelp = result == nil ? "Otomasyon iznini kontrol et" : "Bir parça başlat"
             return
         }
         let duration = (response.atIndex(5)?.doubleValue ?? 0) / (player == .spotify ? 1000 : 1)

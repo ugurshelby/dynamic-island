@@ -106,7 +106,7 @@ struct Panel: View {
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
         .onHover { surface.enter($0) }
-        .simultaneousGesture(TapGesture().onEnded { if !surface.open { surface.show(pin: true) } })
+        .overlay { if !surface.open { Color.clear.contentShape(Rectangle()).onTapGesture { surface.show(pin: true) } } }
         .onExitCommand { if surface.page == .home { surface.close() } else { surface.show() } }
         .animation(reduce ? nil : .easeOut(duration: 0.16), value: surface.page)
         .buttonStyle(KeyStyle())
@@ -216,7 +216,7 @@ struct Panel: View {
             audio
         }
     }
-    var home: some View {
+    @ViewBuilder var home: some View {
         HStack {
             Text(Date(), style: .time).font(.system(size: 30, weight: .semibold, design: .rounded))
             Spacer()
