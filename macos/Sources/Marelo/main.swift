@@ -423,7 +423,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
 }
 
 let app = NSApplication.shared
-let desktop = Desktop()
+let desktop = MainActor.assumeIsolated { Desktop() }
 app.setActivationPolicy(.accessory)
 app.delegate = desktop
 app.run()
