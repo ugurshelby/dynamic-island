@@ -9,8 +9,8 @@ Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files
 ## Open and close
 
 - **Hover:** Hold the pointer over the edge handle, the narrow rail's top arrow, or compact Ada for ~180 ms to expand. Move away without interacting to collapse. Hover does not trigger while dragging.
-- **Keyboard shortcuts:** `Ctrl+Alt+K` toggles the panel; `Ctrl+Alt+A` toggles and focuses expanded Ada. Both are on by default.
-- **Tray icon:** Left-click opens the panel. Right-click opens a menu to open the panel, show or hide Ada, start/pause/resume focus, open settings, or quit.
+- **Keyboard shortcuts:** `Ctrl+Alt+K` toggles the panel; `Ctrl+Alt+A` toggles and focuses expanded Ada; `Ctrl+Alt+M` mutes or unmutes the microphone. All are on by default.
+- **Tray icon:** Left-click opens the panel. Right-click opens a menu to open the panel, show or hide Ada, start/pause/resume focus, keep the screen on, open settings, or quit.
 - **Back and close:** Mouse Back, `Alt+Left`, or `Esc` steps back one level. In the graph, it closes any open sheet first, then returns to the keypad. In Ada, `Esc` collapses it.
 - **Screenshot:** Opens the Windows Snipping Tool. Isoletta never redirects to Windows Settings.
 - **Uninstall:** Turn off *Start with Windows* in Settings, quit Isoletta, and delete the folder.
@@ -23,9 +23,10 @@ Open from the gear icon. The list scrolls and includes:
 - **Language:** Automatic, Türkçe, or English. Updates the panel, Ada, and tray menu immediately.
 - **Start with Windows:** Off by default. Adds or removes the `Isoletta` entry in Windows startup.
 - **Collapse on focus loss**, **Open on hover** (applies to both the panel and Ada), and **Reduce motion** (turns off transitions on both windows; Windows' animation setting is also respected, and keyboard page switches have no delay).
-- **Keyboard shortcuts:** Turns `Ctrl+Alt+K` and `Ctrl+Alt+A` on or off. Shows a message if another app already uses a shortcut.
+- **Keyboard shortcuts:** Turns `Ctrl+Alt+K`, `Ctrl+Alt+A` and `Ctrl+Alt+M` on or off. Shows a message if another app already uses a shortcut.
 - **AI limit alerts:** Shown only when a supported AI CLI is installed.
 - **Dynamic Island:** Turn Ada on or off, hide it in fullscreen apps, enable notification previews, or turn notifications off.
+- **Check for updates:** Asks GitHub for the latest version and opens the download page if there is one. Isoletta never checks on its own.
 - **Hide to edge** and **Quit Isoletta**.
 
 ## Ada
@@ -33,8 +34,11 @@ Open from the gear icon. The list scrolls and includes:
 Ada runs at the top center of the primary screen in the same process as Isoletta. When idle it shows time, connection, and battery. Click to open quick controls; it expands for active media or a running focus timer. Switch views with the bottom icons or right-click menu.
 
 - **Scroll and keyboard:** Wheel adjusts volume, `Shift` + wheel adjusts brightness, and `Ctrl` uses fine steps. Volume and brightness changes show a temporary indicator. Volume, brightness, and seek bars can be dragged, scrolled, or adjusted with arrow keys when focused.
+- **Shelf:** Drop files or folders on Ada to keep them within reach. Drag one out, or use *Drag all*, to drop them in another folder, app or message; click to open, right-click for more, press `Delete` to remove. The shelf holds up to 10 items, stores only their paths in memory and is empty after you quit. The originals are never moved or deleted.
+- **Microphone:** Mutes the default microphone in Windows, so every app stops hearing you. While it is muted, idle Ada shows a red microphone; click it to unmute.
+- **Keep screen on:** Stops the display and the computer from sleeping until you turn it off or quit. It ends by itself at 20% battery when not plugged in.
 - **Media and focus:** When both are active, cover art and the countdown share the same area. Starting, pausing, resuming, or ending focus controls the same timer on both surfaces.
-- **Notifications:** Shows only the sender app name by default. Enable message previews or disable notifications in *Panel settings → Dynamic Island*. Only new notifications arriving after Ada starts are processed. The last 8 stay in memory only; open the bell icon to view or clear them from Ada without affecting Windows notifications. During focus, normal notifications are counted and summarized at the end; Windows notification settings are not changed.
+- **Notifications:** Shows only the sender app name by default. Enable message previews or disable notifications in *Panel settings → Dynamic Island*. Only new notifications arriving after Ada starts are processed. The last 8 stay in memory only; open the bell icon to view, dismiss or clear them from Ada without affecting Windows notifications. During focus, normal notifications are counted and summarized at the end; Windows notification settings are not changed.
 - **Status and fullscreen:** Airplane mode, network, USB, Bluetooth, charging, and low-battery alerts follow what Windows reports. Ada hides in fullscreen apps by default.
 
 ## Calculator
@@ -60,7 +64,7 @@ Press `Ctrl+J` or **Steps** to view rules, inner derivatives, bounds, and result
 
 ### Graph
 
-Press `Ctrl+G` from any tab to plot expressions such as `5x^2`. Zoom with the wheel or `Ctrl` + `+`/`−`, drag to pan, and double-click or press `Ctrl+0` to reset. Adding another function keeps your current view. Hover a curve to read values. A derivative point draws an orange tangent; integral bounds shade the area. Finite sampling is used, so very fast changes or singularities can be missed.
+Press `Ctrl+G` from any tab to plot expressions such as `5x^2`. Zoom with the wheel or `Ctrl` + `+`/`−`, drag or use the arrow keys to pan, and double-click or press `Ctrl+0` to reset. Adding another function keeps your current view. Hover a curve to read values. A derivative point draws an orange tangent; integral bounds shade the area. Finite sampling is used, so very fast changes or singularities can be missed.
 
 - **Extra functions:** `+ Function` (`Ctrl+N`) adds up to 3 expressions (right-hand side only; blank lines are skipped). Kept until exit or *Clear → Plot together*.
 - **Points:** **Points** (`Ctrl+M`) lists roots (colored circles), intersections (white circles), and local extrema (diamonds) in the visible x-range. Values are numeric approximations: zoom in to check close points, rapid oscillations, discontinuities, or narrow domains. Overlapping intervals are not listed point by point. Local extrema are compared only with immediate neighbors, not the full domain.
@@ -101,6 +105,7 @@ Left-click toggles the adapter. Right-click (or `Shift+F10` when focused) opens 
 - **Sliders:** One wheel notch moves 4 points (`Shift`: 1 point). Precision touchpad steps accumulate; reversing direction or pausing resets the remainder. Drag for faster changes. When focused: Up/Down arrows move 4 points (`Shift`: 1), `Page Up`/`Page Down` move 10, `Home`/`End` jump to min/max.
 - **Quick actions:** Speaker mutes or unmutes. The sun icon and right-click open preset levels.
 - **Built-in display:** Brightness controls internal displays available through Windows WMI.
+- **Audio output:** The first row of the volume mixer shows the current output. Choose another to make it the Windows default, also for calls.
 - **Volume mixer:** Lists active and idle audio sessions on the default output device. Adjust volume and mute per app; click *Refresh* to see new sessions. If an app name cannot be resolved, the process name is shown.
 - **Battery and power:** Lists installed Windows power plans (including standard plans that Windows may hide while Balanced is active), applies your choice directly, and verifies the active plan after switching.
 
@@ -122,6 +127,8 @@ Isoletta queries the installed CLI tools directly from a neutral temp folder. It
 
 - `%LOCALAPPDATA%\Isoletta\not.txt` — Quick note (plain text).
 - `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel and Ada settings.
+- `%LOCALAPPDATA%\Isoletta\errors.log`: Technical details of an unexpected error, written only when one happens (at most two files of 64 KB). It is never sent anywhere.
+- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: The installed Claude Code version that cannot report limits without spending quota, so it is not asked again.
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Written only when *Start with Windows* is on; deleted when turned off.
 - `%TEMP%\Isoletta` — Empty working folder used when running AI CLI checks so they do not load project instructions or hooks.
 
@@ -147,4 +154,5 @@ Optional probes (run with `--check`, defined in [package.ps1](package.ps1) and `
 | `--test-local` | Creates a silent Windows player and tests transport commands (`local-check.log`). |
 | `--test-player` | Sends commands only to the test track playing in Chrome from [Checks/player.html](Checks/player.html) (`player-check.log`). |
 | `--same-brightness` | Writes the current built-in display brightness back and verifies the readback. |
+| `--same-output` | Selects the current default audio output again and verifies it. |
 | `--probe-listener` | Checks whether Windows toast notification enumeration succeeds. |

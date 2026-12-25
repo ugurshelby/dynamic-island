@@ -40,7 +40,7 @@ internal sealed partial class Sidebar
         panel.At(Label(Tr("Hesap makinesi","Calculator"),17,White,true),69,76);
         var angle=ActionButton(degrees?Tr("Dereceden radyana geç","Switch from degrees to radians"):Tr("Radyandan dereceye geç","Switch from radians to degrees"),
             Label(degrees?"DEG":"RAD",12,CalcAccent,true),53,32,()=>{
-                degrees=!degrees;afterEquals=false;ShowPage(Page.Calculator,false);
+                degrees=!degrees;KeepExpression();ShowPage(Page.Calculator,false);
             },CalcOp);
         panel.At(angle,239,73);
         Button? history=null;
@@ -205,14 +205,22 @@ internal sealed partial class Sidebar
     {
         if(selected==calcMode)return;
         calcMode=selected;
-        afterEquals=false;
+        KeepExpression();
         ShowPage(Page.Calculator,false);
+    }
+
+    // Ans keeps the value it had when it was written. An expression without Ans follows the newest result.
+    void KeepExpression()
+    {
+        bool uses=new[]{formula,point,lower,upper}.Any(s=>s.Contains("ans",StringComparison.OrdinalIgnoreCase));
+        if(!uses)entryAnswer=answer;
+        afterEquals=false;
     }
 
     void ExpressionChanged()
     {
         if(afterEquals)entryAnswer=answer;
-        afterEquals=false;
+        KeepExpression();
         if (!preview)Calculate(false);
     }
 
@@ -235,10 +243,12 @@ internal sealed partial class Sidebar
         if(finish && key is not ("⌫" or ")"))
         {
             bool chain=key is "+" or "-" or "−" or "*" or "×" or "/" or "÷" or "^" or "xʸ" or "x²" or "x³" or "%" or "!" or "±";
-            text=chain && lastResult?.Value!=null?"Ans":"";
+            // A result such as 2·x has no number to continue from, so the expression itself continues.
+            if(!chain)text="";
+            else if(lastResult?.Value!=null)text="Ans";
             pos=text.Length;len=0;
         }
-        if(box==editor && (key=="Ans" || finish))entryAnswer=answer;
+        if(key=="Ans" || finish)entryAnswer=answer;
         string selection=text.Substring(pos,len);
         if(key is "x²" or "x³" or "xʸ" && len>0)
         {
@@ -361,6 +371,7 @@ internal sealed partial class Sidebar
         bool asMath=value!=null;
         resultInk.Visibility=asMath?Visibility.Visible:Visibility.Collapsed;
         result.Opacity=asMath?0:1;
+        result.TextWrapping=error!=null && CalculusMode?TextWrapping.Wrap:TextWrapping.NoWrap;
         resultInk.InvalidateVisual();
         result.FontSize=display.Length switch{>22=>11.5,>15=>12,>10=>14,_=>19};
         result.CaretIndex=0;
@@ -415,6 +426,11 @@ internal sealed partial class Sidebar
         {
             if(e.Key is Key.D0 or Key.NumPad0)plot.Reset();
             else plot.Zoom(e.Key is Key.Add or Key.OemPlus?1/1.35:1.35);
+            e.Handled=true;return true;
+        }
+        if(graphSheet==null && plot!=null && Keyboard.Modifiers==ModifierKeys.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
+        {
+            plot.Pan(e.Key==Key.Left?-24:e.Key==Key.Right?24:0,e.Key==Key.Down?-24:e.Key==Key.Up?24:0);
             e.Handled=true;return true;
         }
         if(study==Study.Graph && Keyboard.Modifiers==ModifierKeys.Control && e.Key is Key.N or Key.M)

@@ -1670,6 +1670,7 @@ enum CalculatorFormatter {
             }
         }
         let expInt = Int(parts[1]) ?? 0
-        return "\(mantissa)e\(expInt)"
+        // Uppercase, because a lowercase e before a sign reads as Euler's number when pasted back.
+        return "\(mantissa)E\(expInt)"
     }
 }

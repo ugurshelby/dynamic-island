@@ -58,6 +58,70 @@ internal static class Hardware
         }
     }
 
+    public static List<(string Id,string Name,bool Current)> Outputs()
+    {
+        var found = new List<(string,string,bool)>();
+        lock (audioLock)
+        {
+            try
+            {
+                using var devices = new MMDeviceEnumerator();
+                using var current = devices.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia);
+                foreach (var device in devices.EnumerateAudioEndPoints(DataFlow.Render,NAudio.CoreAudioApi.DeviceState.Active))
+                    using (device) found.Add((device.ID,device.FriendlyName,device.ID==current.ID));
+            }
+            catch (Exception) { }
+        }
+        return found;
+    }
+
+    // Windows has no public call for this. Its own sound settings and other audio tools use the same interface.
+    [ComImport, Guid("870af99c-171d-4f9e-af0d-e63df40c2bc9")] class PolicyClient { }
+    [ComImport, Guid("f8679f50-850a-41cf-9c72-430f290290c8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPolicyConfig
+    {
+        void Slot0(); void Slot1(); void Slot2(); void Slot3(); void Slot4();
+        void Slot5(); void Slot6(); void Slot7(); void Slot8(); void Slot9();
+        [PreserveSig] int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id,Role role);
+    }
+
+    public static bool UseOutput(string id, bool calls = true)
+    {
+        lock (audioLock)
+        {
+            object? client = null;
+            try
+            {
+                client = new PolicyClient();
+                foreach (var role in calls ? new[]{Role.Console,Role.Multimedia,Role.Communications} : [Role.Multimedia])
+                    if (((IPolicyConfig)client).SetDefaultEndpoint(id,role)!=0) return false;
+                ResetAudio();
+                using var devices = new MMDeviceEnumerator();
+                using var now = devices.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia);
+                return now.ID==id;
+            }
+            catch (Exception) { return false; }
+            finally { if (client!=null) Marshal.FinalReleaseComObject(client); }
+        }
+    }
+
+    // The microphone that calls use. Null means there is none.
+    public static bool? Microphone(bool? mute = null)
+    {
+        lock (audioLock)
+        {
+            try
+            {
+                using var devices = new MMDeviceEnumerator();
+                using var device = devices.GetDefaultAudioEndpoint(DataFlow.Capture,Role.Communications);
+                var volume = device.AudioEndpointVolume;
+                if (mute.HasValue) volume.Mute = mute.Value;
+                return volume.Mute;
+            }
+            catch (Exception) { return null; }
+        }
+    }
+
     public record StreamInfo(uint Pid, string Name, int Level, bool Mute, bool Active);
     public static List<StreamInfo> Mixer(uint? process = null, int? level = null, bool? mute = null)
     {

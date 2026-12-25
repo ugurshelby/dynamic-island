@@ -193,6 +193,10 @@ public partial class App
                 var again = await Task.Run(()=>Hardware.Brightness());
                 log.Add($"Brightness write of unchanged value verified: {sent == light && again == light} {failure} read={light} sent={sent} readback={again} {Hardware.DisplayError}");
             }
+            var outputs=Hardware.Outputs();
+            log.Add($"Audio outputs={outputs.Count}, microphone available={Hardware.Microphone()!=null}");
+            if (Environment.GetCommandLineArgs().Contains("--same-output") && outputs.FirstOrDefault(o=>o.Current).Id is string chosen)
+                log.Add($"Audio output selection of the unchanged device verified: {Hardware.UseOutput(chosen,false)}");
             var plans=Hardware.Plans();
             log.Add($"Power · Balanced={plans.Any(p=>p.Id==Hardware.Balanced)}, performance={plans.Any(p=>p.Id==Hardware.Performance)}, active performance={plans.Any(p=>p.Current && p.Id==Hardware.Performance)}");
             log.Add($"Mixer available: {Hardware.Mixer().Count>0}");
@@ -347,6 +351,20 @@ internal sealed partial class Sidebar
             Locale.Choice = "tr";
         }
         log.Add("Navigation, focus, preference tokens and language switch checks OK");
+        Require(Updates.Parse("v1.10.0") > Updates.Parse("v1.9.4") && Updates.Parse("v1.1.0") == new Version(1,1,0), "Version order");
+        foreach (var bad in new[]{ null, "", "latest", "v1" })
+        {
+            bool refused = false;
+            try { Updates.Parse(bad); } catch (FormatException) { refused = true; }
+            Require(refused, "Version format");
+        }
+        Require(Enumerable.Range(0,5).All(i => Faults.CanContinue(i)) && !Faults.CanContinue(5) && Faults.CanContinue(20_000), "Fault limit");
+        const string wlan = "<WLANProfile xmlns='http://www.microsoft.com/networking/WLAN/profile/v1'><name>Ofis</name><SSIDConfig><SSID><hex>4F</hex><name>Ofis-5G</name></SSID></SSIDConfig><MSM><security><authEncryption><authentication>{0}</authentication><encryption>{1}</encryption></authEncryption></security></MSM></WLANProfile>";
+        var secured = Networks.ParseProfile(Guid.Empty,"Ofis",string.Format(wlan,"WPA2PSK","AES"));
+        Require(secured.Ssid == "Ofis-5G" && !secured.Open && Networks.ParseProfile(Guid.Empty,"Ofis",string.Format(wlan,"open","none")).Open &&
+            Networks.ParseProfile(Guid.Empty,"Ofis","<broken").Ssid == "Ofis" &&
+            Networks.ParseProfile(Guid.Empty,"Ofis",string.Format(wlan,"open","none").Replace("<name>Ofis-5G</name>","")).Ssid == "O", "Wi-Fi profile network");
+        log.Add("Update version and fault limit checks OK");
         var wheel = new WheelSteps();
         Require(wheel.Read(120,10)==4 && wheel.Read(240,75)==8,"Mouse detents");
         Require(wheel.Read(-120,80,true)==-1,"Fine step");

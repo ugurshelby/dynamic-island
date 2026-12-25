@@ -16,6 +16,8 @@ lipo -archs "$bin"
 lipo "$bin" -verify_arch arm64 x86_64
 cp Info.plist "$app/Contents/"
 cp ../LICENSE "$app/Contents/Resources/"
+cp -R Resources/en.lproj Resources/tr.lproj "$app/Contents/Resources/"
+plutil -lint "$app"/Contents/Resources/*.lproj/InfoPlist.strings
 cp Icon.swift "$work/"
 cd "$work"
 mkdir Isoletta.iconset

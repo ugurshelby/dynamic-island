@@ -61,10 +61,10 @@ internal sealed class PlotAnalysis
                 Math.Abs(x-p.X)<step*.0001))return;
             Points.Add(new(type,a,b,x,type==Feature.Root?0:value));
         }
-        void Zero(double x,double scale)
+        void Zero(double x,double scale,bool crosses=false)
         {
             double residual=Math.Abs(At(x));
-            if(!double.IsFinite(residual) || residual>Math.Min(1e-7,Math.Max(1e-14,scale*1e-8)))return;
+            if(!double.IsFinite(residual) || residual>Math.Min(crosses?double.MaxValue:1e-7,Math.Max(1e-14,scale*1e-8)))return;
             if(b>=0)
             {
                 // Ignore coincident curves (including algebraically equivalent forms).
@@ -90,7 +90,7 @@ internal sealed class PlotAnalysis
                     if(f==0){low=high=mid;break;}
                     if(Math.Sign(f)==Math.Sign(l))low=mid;else high=mid;
                 }
-                if(double.IsFinite(low))Zero((low+high)/2,Math.Max(Math.Abs(l),Math.Abs(v)));
+                if(double.IsFinite(low))Zero((low+high)/2,Math.Max(Math.Abs(l),Math.Abs(v)),true);
             }
             if(!double.IsFinite(l) || !double.IsFinite(r))
             {

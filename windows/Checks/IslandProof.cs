@@ -86,6 +86,44 @@ internal sealed partial class Sidebar
             Expand("alerts");Expect("alerts");ResetNotices();
             if (history.Count!=0)throw new Exception("History clear");
             log.Add("Island · quiet focus, bounded notification history and clearing OK");
+            Expand("shelf");Expect("shelf");
+            string folder=System.IO.Directory.CreateTempSubdirectory("Isoletta-check").FullName;
+            try
+            {
+                var files=Enumerable.Range(0,Shelf.Limit+2).Select(i=>System.IO.Path.Combine(folder,$"{i} uzun bir dosya adı.txt")).ToArray();
+                foreach(var file in files)File.WriteAllText(file,"");
+                var kept=host.shelf;
+                if(kept.Add([..files,"relative.txt",System.IO.Path.Combine(folder,"missing.txt")])!=2 || kept.Count!=Shelf.Limit)throw new Exception("Shelf limit");
+                if(kept.Add([files[0].ToUpperInvariant()])!=0 || kept.Count!=Shelf.Limit || !kept.Items[0].Equals(files[0],StringComparison.OrdinalIgnoreCase))throw new Exception("Shelf duplicate");
+                Draw();Expect("shelf");
+                Minimize();due=0;Expire();Expect("rest");
+                File.Delete(files[3]);kept.Prune();
+                if(kept.Count!=Shelf.Limit-1 || !File.Exists(files[4]))throw new Exception("Shelf prune");
+                kept.Clear();
+                // The same events that Explorer raises, without moving the real pointer.
+                DragDropEffects Drag(RoutedEvent kind,IDataObject data)
+                {
+                    var e=(DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs),System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,null,
+                        [data,DragDropKeyStates.LeftMouseButton,DragDropEffects.Copy|DragDropEffects.Move,root,new Point(40,10)],null)!;
+                    e.RoutedEvent=kind;root.RaiseEvent(e);return e.Effects;
+                }
+                var dragged=new DataObject(DataFormats.FileDrop,new[]{files[4],files[5]});
+                if(Drag(DragDrop.DragEnterEvent,new DataObject("text"))!=DragDropEffects.None || expanded)throw new Exception("Shelf takes only files");
+                if(Drag(DragDrop.DragEnterEvent,dragged)!=DragDropEffects.Copy)throw new Exception("Shelf drag");
+                Expect("shelf");
+                if(Drag(DragDrop.DropEvent,dragged)!=DragDropEffects.Copy || kept.Count!=2 || !File.Exists(files[4]))throw new Exception("Shelf drop");
+                Minimize();due=0;Expire();kept.Clear();Draw();Expect("rest");
+            }
+            finally { System.IO.Directory.Delete(folder,true); }
+            D.MicrophoneMuted=false;Observe();Expect("rest");
+            D.MicrophoneMuted=true;Observe();Expect("message");due=0;Expire();Expect("rest");
+            D.MicrophoneMuted=null;Observe();Expect("rest");
+            host.island=this;host.KeepAwake(true);Expect("message");due=0;Expire();Expect("rest");
+            var battery=D.Battery;D.Battery=(20,false,false);host.CheckAwake();
+            host.island=null;
+            if(host.awake)throw new Exception("Keep awake on low battery");
+            D.Battery=battery;due=0;Expire();ResetNotices();
+            log.Add("Island · shelf limit, duplicates and missing files, microphone and keep awake OK");
             log.Add("Island · compact, media, focus, pause, controls, event priority, deferred alerts and return OK");
         }
 
@@ -110,6 +148,12 @@ internal sealed partial class Sidebar
             Notify(new("sound",Tr("Ses","Volume"),"","\uE767",Mint,Page.Volume,62));Shot("ada-level");
             Notify(new("notice",Tr("Takvim","Calendar"),Tr("Tasarım toplantısı · 14.45","Design review · 14:45"),"calendar",Kit.White,Page.Home));Shot("ada-alert");
             host.deadline=null;
+            Expand("quick");Shot("ada-quick");
+            Expand("shelf");Shot("ada-shelf-empty");
+            string at=@"C:\Isoletta\";
+            host.shelf.Sample(at+Tr("Sunum.pptx","Slides.pptx"),at+Tr("Bütçe.xlsx","Budget.xlsx"),at+Tr("Kapak.png","Cover.png"),at+Tr("Sözleşme.pdf","Contract.pdf"),at+Tr("Kayıt.mp3","Recording.mp3"),at+Tr("Notlar.txt","Notes.txt"),at+Tr("Arşiv.zip","Archive.zip"));
+            Draw();Shot("ada-shelf");
+            host.shelf.Clear();
         }
 
         public void Export()

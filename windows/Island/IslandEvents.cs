@@ -15,7 +15,7 @@ internal sealed partial class Sidebar
         internal enum NoticeAccess { Allowed, Needed, Denied, Unsupported }
         int? oldSound, oldLight;
         bool oldMute,playing,hadMedia;
-        bool? plugged,saving,flight,lastBt,lastWifi;
+        bool? plugged,saving,flight,lastBt,lastWifi,lastMicrophone;
         int? lastPower;
         string track="",network="";
         int silentCount,alertIndex;
@@ -47,6 +47,12 @@ internal sealed partial class Sidebar
                 if(oldLight!=null && oldLight!=D.Brightness)
                     Notify(new("light",Tr("Parlaklık","Brightness"),"",Sun,Amber,Page.Light,D.Brightness,3),1550);
                 oldLight=D.Brightness;
+            }
+            if(D.MicrophoneMuted is bool muted)
+            {
+                if(lastMicrophone!=null && lastMicrophone!=muted)
+                    Notify(new("mic",Tr("Mikrofon","Microphone"),muted?Tr("Kapalı","Off"):Tr("Açık","On"),muted?"micoff":"mic",muted?Coral:Mint,Page.Home,Priority:3),2000);
+                lastMicrophone=muted;
             }
             var power=D.Battery;
             if(power.Percent>=0)
@@ -226,6 +232,7 @@ internal sealed partial class Sidebar
             if (disposed || host.preview) return;
             StopWatching();
             listening = false;
+            startup = Environment.TickCount64; // devices that are already there are not news
             StartWatching();
         }
 

@@ -21,7 +21,7 @@ jobs:
       - run: python3 scripts/check_docs.py
   mac:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,6 +38,13 @@ jobs:
           name: macOS-previews
           path: dist/previews/
           if-no-files-found: error
+      - run: bash macos/live.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: macOS-live
+          path: dist/live/
+          if-no-files-found: warn
   windows:
     runs-on: windows-2025
     timeout-minutes: 15

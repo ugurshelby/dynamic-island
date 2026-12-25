@@ -25,6 +25,22 @@ internal static class AiUsage
     public static readonly string[] Tools=[Claude,Codex,Antigravity];
     static readonly TimeSpan Patience=TimeSpan.FromSeconds(45);
     static readonly string Home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    // Remembers the exact program that spent quota on /usage, so a restart does not ask it again.
+    static readonly string BlockFile=Path.Combine(Sidebar.Folder,"claude-usage-blocked.txt");
+    static string Fingerprint(string path)=>path+"|"+File.GetLastWriteTimeUtc(path).Ticks;
+    static bool ClaudeBlocked(string path)
+    {
+        try{return File.Exists(BlockFile) && File.ReadAllText(BlockFile)==Fingerprint(path);}
+        catch(Exception){return false;}
+    }
+    static UsageReport BlockClaude(string path,UsageReport report)
+    {
+        if(!claudeBlocked)return report;
+        claudeBlocked=false; // the file keeps the answer, and an updated program gets a new chance
+        try{Directory.CreateDirectory(Sidebar.Folder);File.WriteAllText(BlockFile,Fingerprint(path));}
+        catch(Exception){claudeBlocked=true;}
+        return report;
+    }
     static bool claudeBlocked;
 
     public static string? Locate(string tool)
@@ -89,8 +105,8 @@ internal static class AiUsage
         {
             return tool switch
             {
-                Claude when claudeBlocked=>Failed(tool,Tr("Bu Claude Code sürümü desteklenmiyor","This Claude Code version is not supported")),
-                Claude=>ParseClaude(await Capture(path,["-p","/usage","--output-format","json","--no-session-persistence"],limit.Token),DateTimeOffset.Now),
+                Claude when claudeBlocked || ClaudeBlocked(path)=>Failed(tool,Tr("Bu Claude Code sürümü desteklenmiyor","This Claude Code version is not supported")),
+                Claude=>BlockClaude(path,ParseClaude(await Capture(path,["-p","/usage","--output-format","json","--no-session-persistence"],limit.Token),DateTimeOffset.Now)),
                 Codex=>ParseCodex(await AskCodex(path,limit.Token)),
                 _=>ParseAntigravity(await Capture(path,["usage","--json"],limit.Token)),
             };

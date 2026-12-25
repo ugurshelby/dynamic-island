@@ -4,7 +4,7 @@ namespace Isoletta;
 
 internal static partial class Networks
 {
-    internal record Profile(Guid Adapter,string Name);
+    internal record Profile(Guid Adapter,string Name,string Ssid,bool Open);
 
     [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
     struct Connection
@@ -27,6 +27,36 @@ internal static partial class Networks
     [DllImport(Dll)] static extern uint WlanQueryInterface(IntPtr handle,ref Guid adapter,int opcode,IntPtr reserved,
         out uint size,out IntPtr data,IntPtr valueType);
 
+    [DllImport(Dll,CharSet=CharSet.Unicode)] static extern uint WlanGetProfile(IntPtr handle,ref Guid adapter,string name,IntPtr reserved,
+        out IntPtr xml,IntPtr flags,IntPtr access);
+
+    // A profile can carry any name. Only its settings say which network it joins.
+    // Windows returns them without the password unless it is asked for, and Isoletta never asks.
+    static Profile Describe(IntPtr handle,Guid adapter,string name)
+    {
+        if (WlanGetProfile(handle,ref adapter,name,0,out var text,0,0)!=0) return new(adapter,name,name,false);
+        try { return ParseProfile(adapter,name,Marshal.PtrToStringUni(text)??""); }
+        finally { WlanFreeMemory(text); }
+    }
+
+    internal static Profile ParseProfile(Guid adapter,string name,string xml)
+    {
+        try
+        {
+            var root=System.Xml.Linq.XElement.Parse(xml);
+            string? Value(string parent,string child)=>root.Descendants().FirstOrDefault(e=>e.Name.LocalName==parent)?
+                .Elements().FirstOrDefault(e=>e.Name.LocalName==child)?.Value;
+            return new(adapter,name,Value("SSID","name")??Decode(Value("SSID","hex"))??name,Value("authEncryption","authentication") is "open" or "OWE" && Value("authEncryption","encryption") is "none" or "AES");
+        }
+        catch (System.Xml.XmlException) { return new(adapter,name,name,false); }
+    }
+
+    static string? Decode(string? hex)
+    {
+        try { return string.IsNullOrEmpty(hex) ? null : System.Text.Encoding.UTF8.GetString(Convert.FromHexString(hex)); }
+        catch (FormatException) { return null; }
+    }
+
     public static List<Profile> Profiles()
     {
         var result = new List<Profile>();
@@ -46,7 +76,7 @@ internal static partial class Networks
                         for (int j=0;j<Marshal.ReadInt32(profiles);j++)
                         {
                             var name=Marshal.PtrToStringUni(profiles+8+j*(512+4),256).Split('\0')[0];
-                            if (!string.IsNullOrWhiteSpace(name)) result.Add(new(adapter,name));
+                            if (!string.IsNullOrWhiteSpace(name)) result.Add(Describe(handle,adapter,name));
                         }
                     }
                     finally { WlanFreeMemory(profiles); }

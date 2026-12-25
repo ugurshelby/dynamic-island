@@ -8,7 +8,7 @@ internal sealed class TrayIcon : IDisposable
     const uint NifMessage = 0x00000001, NifIcon = 0x00000002, NifTip = 0x00000004;
     const uint WmTray = 0x8001;
     const int WmLButtonUp = 0x0202, WmRButtonUp = 0x0205, WmContextMenu = 0x007B;
-    const uint MfString = 0x0000, MfSeparator = 0x0800;
+    const uint MfString = 0x0000, MfSeparator = 0x0800, MfChecked = 0x0008;
     const uint TpmReturnCmd = 0x0100, TpmRightButton = 0x0002;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -154,6 +154,7 @@ internal sealed class TrayIcon : IDisposable
                 : host.IsFocusPaused
                     ? Tr("Odağı sürdür", "Resume focus")
                     : Tr("Odağı duraklat", "Pause focus"));
+            AppendMenu(menu, MfString | (host.IsAwake ? MfChecked : 0), 6, Tr("Ekranı açık tut", "Keep screen on"));
             AppendMenu(menu, MfString, 4, Tr("Panel ayarları", "Panel settings"));
             AppendMenu(menu, MfSeparator, 0, null);
             AppendMenu(menu, MfString, 5, Tr("Isoletta'yı kapat", "Quit Isoletta"));
@@ -174,6 +175,7 @@ internal sealed class TrayIcon : IDisposable
             case 3: host.ToggleOrPauseFocus(); break;
             case 4: host.OpenSettings(); break;
             case 5: host.Close(); break;
+            case 6: host.KeepAwake(!host.IsAwake); break;
         }
     }
 

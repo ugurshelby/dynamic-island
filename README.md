@@ -34,7 +34,9 @@ The panel waits at the edge of the screen as a thin handle. Move the pointer to 
 
 ![Remaining 5-hour and weekly limits for Claude, Codex and Antigravity](docs/images/readme/en/limits.webp)
 
-Quick notes, a focus timer, volume per app, Wi-Fi and Bluetooth lists, and screenshots are in the same panel.
+**Ada holds things for you.** On Windows, drop files on Ada, open the folder or message you need, and drag them out again. Mute your microphone for every app or keep the screen on from the same place.
+
+Quick notes, a focus timer, volume per app, audio output, Wi-Fi and Bluetooth lists, and screenshots are in the same panel.
 
 ## Windows and macOS
 
@@ -46,8 +48,10 @@ Quick notes, a focus timer, volume per app, Wi-Fi and Bluetooth lists, and scree
 | Screen | Brightness of built-in displays | Dimming filter |
 | Connections | Find, join and pair over Wi-Fi and Bluetooth | Wi-Fi status |
 | Calculator | Worked solutions, up to four functions, roots and intersections | Numeric derivative and integral, one graph |
+| Keep the screen on | Yes | Yes |
 | AI limits, volume per app, notifications in Ada | Yes | No |
-| Opens from | Pointer, tray icon, Ctrl+Alt+K and Ctrl+Alt+A | Pointer, menu bar icon |
+| File shelf, microphone switch, audio output | Yes | No |
+| Opens from | Pointer, tray icon, Ctrl+Alt+K and Ctrl+Alt+A | Pointer, menu bar icon, ⌃⌥K and ⌃⌥A |
 
 What your device offers can differ by hardware and permissions. The [Windows guide](windows/README.md) covers every control.
 
@@ -66,7 +70,7 @@ Each [release](https://github.com/ugurshelby/dynamic-island/releases/latest) inc
 
 ## Privacy
 
-Isoletta has no server and no telemetry. Notes and preferences stay on your computer: in `%LOCALAPPDATA%\Isoletta` on Windows and in the app's preferences on macOS. More in [SECURITY.md](SECURITY.md).
+Isoletta has no server and no telemetry. It looks for a new version only when you press *Check for updates*. Notes and preferences stay on your computer: in `%LOCALAPPDATA%\Isoletta` on Windows and in the app's preferences on macOS. More in [SECURITY.md](SECURITY.md).
 
 ## Contributing
 

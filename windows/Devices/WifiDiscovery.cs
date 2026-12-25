@@ -35,7 +35,7 @@ internal static partial class Networks
                 string security = open ? Tr("Açık ağ","Open network") : enterprise ? Tr("Kurumsal","Enterprise") : auth switch {
                     "RsnaPsk" => "WPA2", "WpaPsk" => "WPA", "Wpa3Sae" => "WPA3", _ => Tr("Parola gerekli","Password required")
                 };
-                var profile=saved.FirstOrDefault(p=>p.Adapter==id && p.Name==n.Ssid);
+                var profile=saved.FirstOrDefault(p=>p.Adapter==id && p.Ssid==n.Ssid && p.Open==open);
                 results.Add(new(n.Ssid,security,n.SignalBars,ssid==n.Ssid,open,profile,adapter,n,enterprise));
             }
         }

@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -14,6 +16,14 @@ internal sealed class MathInk : FrameworkElement
     readonly TextBox? input;
     string text;
     public void SetValue(string next){text=next;InvalidateVisual();}
+    // A formula that stands alone is read aloud. Inside a button or over a field the owner already has the name.
+    public bool Spoken {get;init;}
+    protected override AutomationPeer? OnCreateAutomationPeer()
+    {
+        if(!Spoken)return null;
+        AutomationProperties.SetName(this,text);
+        return new FrameworkElementAutomationPeer(this);
+    }
     public bool Differential {get;init;}
     readonly Brush ink;
     readonly double em;
@@ -35,17 +45,18 @@ internal sealed class MathInk : FrameworkElement
         int Index(Point p)=>stops.Count==0?0:Math.Min(field.Text.Length,stops.MinBy(t=>
             Math.Abs(t.Value.X-p.X)+.48*Math.Abs(t.Value.Y-p.Y)).Key);
         field.PreviewMouseLeftButtonDown+=(_,e)=>{
+            if(Visibility!=Visibility.Visible)return;
             e.Handled=true;field.Focus();
             if(e.ClickCount>1){field.SelectAll();return;}
             anchor=Index(e.GetPosition(field));
             field.Select(anchor,0);field.CaptureMouse();
         };
         field.PreviewMouseMove+=(_,e)=>{
-            if(!field.IsMouseCaptured || e.LeftButton!=MouseButtonState.Pressed)return;
+            if(Visibility!=Visibility.Visible || !field.IsMouseCaptured || e.LeftButton!=MouseButtonState.Pressed)return;
             int to=Index(e.GetPosition(field));
             field.Select(Math.Min(anchor,to),Math.Abs(anchor-to));
         };
-        field.PreviewMouseLeftButtonUp+=(_,_)=>{if(field.IsMouseCaptured)field.ReleaseMouseCapture();};
+        field.PreviewMouseLeftButtonUp+=(_,_)=>{if(Visibility==Visibility.Visible && field.IsMouseCaptured)field.ReleaseMouseCapture();};
     }
     record Box(double W,double Up,double Down,Action<DrawingContext,double,double> Paint);
 
@@ -147,21 +158,39 @@ internal sealed class MathInk : FrameworkElement
                 return Row(items,f);
             }
             if(Match("pi")){i++;return Glyph("π",f,start,i);}
+            if(Match("ans"))
+            {
+                i=start+3;
+                return Row(Enumerable.Range(start,3).Select(n=>Glyph(s[n].ToString(),f,n,n+1)).ToList(),f);
+            }
             if(char.IsAsciiDigit(c) || c=='.' || c==',')
             {
                 var digits=new List<Box>{Glyph(c.ToString(),f,start,i)};
                 while(i<s.Length && (char.IsAsciiDigit(s[i]) || s[i] is ',' or '.'))
                 {digits.Add(Glyph(s[i].ToString(),f,i,i+1));i++;}
+                for(int end=i+Calculation.Exponent(s,start,i);i<end;i++)
+                    digits.Add(Glyph(s[i]=='-'?"−":s[i].ToString(),f,i,i+1));
                 return Row(digits,f);
             }
             return Glyph(c switch{'*'=>"×",'-'=>"−",'x' when !(start>0 && s[start-1]=='e')=>"𝑥",_=>c.ToString()},f,start,i);
+        }
+        // 2^3! is 2^(3!) and 100/50% is 100/(50%), so these signs stay with the operand.
+        Box Operand(double f,int depth)
+        {
+            var box=Atom(f,depth+1,true);
+            while(i<s.Length && depth<25)
+            {
+                if(s[i]=='^')box=Power(box,f,depth+1);
+                else if(s[i] is '!' or '%'){box=Row([box,Glyph(s[i].ToString(),f,i,i+1)],f);i++;}
+                else break;
+            }
+            return box;
         }
         Box Power(Box left,double f,int depth)
         {
             int n=i++;
             double small=Math.Max(8,f*.7);
-            var top=Atom(small,depth+1,true);
-            if(i<s.Length && s[i]=='^' && depth<25)top=Power(top,small,depth+1);
+            var top=Operand(small,depth);
             double lift=Math.Max(f*.41,left.Up*.77);
             return new(left.W+top.W+1,Math.Max(left.Up,top.Up+lift),left.Down,(g,x,y)=>{
                 left.Paint(g,x,y);top.Paint(g,x+left.W+1,y-lift);
@@ -179,8 +208,7 @@ internal sealed class MathInk : FrameworkElement
                 if(s[i] is '/' or '÷' && list.Count>0)
                 {
                     int n=i++;
-                    var bottom=Atom(f,depth+1,true);
-                    if(i<s.Length && s[i]=='^')bottom=Power(bottom,f,depth+1);
+                    var bottom=Operand(f,depth);
                     list[^1]=Fraction(list[^1],bottom,n,f);
                     continue;
                 }

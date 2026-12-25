@@ -130,6 +130,12 @@ internal sealed class FunctionPlot : FrameworkElement
         }
         Refresh();
     }
+    public void Pan(double right,double up)
+    {
+        cx=Math.Clamp(cx+right*units,-1e8,1e8);
+        cy=Math.Clamp(cy+up*units,-1e8,1e8);
+        Refresh();
+    }
     public void Zoom(double factor,Point? anchor=null)
     {
         Point p=anchor??new Point(Width/2,Height/2);

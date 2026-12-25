@@ -1,6 +1,7 @@
 import AppKit
 import CoreWLAN
 import IOKit.ps
+import IOKit.pwr_mgt
 import SwiftUI
 import UserNotifications
 
@@ -134,6 +135,9 @@ final class IsolettaState: ObservableObject {
     var refreshLayout: (() -> Void)?
     var onLanguageChange: (() -> Void)?
     var onAppearanceChange: (() -> Void)?
+    var onAwakeChange: (() -> Void)?
+    private(set) var awake = false
+    private var awakeID = IOPMAssertionID(0)
 
     var battery: String {
         guard let info = batteryInfo else { return "" }
@@ -200,7 +204,26 @@ final class IsolettaState: ObservableObject {
         timer?.invalidate()
         timer = nil
         audio.stop()
+        setAwake(false)
         cancelFocusNotification()
+    }
+
+    func setAwake(_ on: Bool) {
+        guard on != awake else { return }
+        if on {
+            let result = IOPMAssertionCreateWithName(
+                kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                "Isoletta" as CFString,
+                &awakeID
+            )
+            guard result == kIOReturnSuccess else { return }
+        } else {
+            IOPMAssertionRelease(awakeID)
+        }
+        awake = on
+        flash(on ? Tr("Ekran açık kalacak", "Screen stays on") : Tr("Ekran kapanabilir", "Screen can turn off"), "cup.and.saucer.fill")
+        onAwakeChange?()
     }
 
     func setLanguage(_ choice: String) {
@@ -330,6 +353,8 @@ final class IsolettaState: ObservableObject {
             }
         }
         if batteryInfo != nextBattery { batteryInfo = nextBattery }
+        // A forgotten request must not empty the battery.
+        if awake, let info = nextBattery, !info.charging, info.percent <= 20 { setAwake(false) }
 
         let nextWifi = wifiReading()
         if initialized && wifiStatus != nextWifi {
@@ -373,6 +398,8 @@ final class IsolettaState: ObservableObject {
             playerInitialized = true
             return
         }
+        // After a refusal macOS does not ask again, so look for a new permission only now and then.
+        if playerStatus == .permissionDenied && pollCount % 30 != 0 { return }
         let currentPlayer = player
         let gen = playerGeneration
         media.poll(player: currentPlayer, generation: gen) { [weak self] snapshot in

@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("hoverOpen") private var hoverOpen = true
     @AppStorage("showIsland") private var showIsland = true
     @AppStorage("hideInFullScreen") private var hideInFullScreen = true
+    @AppStorage("hotkeys") private var hotkeys = true
     @State private var loginStatus: SMAppService.Status = .notRegistered
     @State private var loginError: String?
 
@@ -29,6 +30,12 @@ struct SettingsView: View {
                     Divider().overlay(.white.opacity(0.1))
                     toggleRow(Tr("Tam ekranda gizle", "Hide in full screen"), isOn: $hideInFullScreen)
                         .onChange(of: hideInFullScreen) { _ in state.onAppearanceChange?() }
+                    Divider().overlay(.white.opacity(0.1))
+                    toggleRow(Tr("Klavye kısayolları", "Keyboard shortcuts"), isOn: $hotkeys)
+                        .onChange(of: hotkeys) { _ in state.onAppearanceChange?() }
+                    Text(Tr("⌃⌥K paneli, ⌃⌥A Ada’yı açar.", "⌃⌥K opens the panel, ⌃⌥A opens Ada."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 .padding(12)
                 .background(tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

@@ -29,6 +29,12 @@ public partial class App : Application
             return;
         }
         bool preview = e.Args.Contains("--preview");
+        DispatcherUnhandledException += (_, fault) => {
+            Faults.Write(fault.Exception, Sidebar.Folder);
+            fault.Handled = !preview && Faults.CanContinue(Environment.TickCount64);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, fault) => Faults.Write(fault.ExceptionObject as Exception, Sidebar.Folder);
+        TaskScheduler.UnobservedTaskException += (_, fault) => { Faults.Write(fault.Exception, Sidebar.Folder); fault.SetObserved(); };
         // Previews are rendered in a chosen language: --preview --lang en
         int lang = Array.IndexOf(e.Args,"--lang");
         if (preview) Locale.Choice = lang >= 0 && lang+1 < e.Args.Length ? e.Args[lang+1] : "tr";
@@ -83,7 +89,7 @@ enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Po
 internal sealed partial class Sidebar : Window
 {
     const double W = 364, H = 566;
-    static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Isoletta");
+    internal static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Isoletta");
     // The app was called Kenar before its first release. Copy the note and settings once; the originals stay.
     static void KeepEarlierFiles()
     {
@@ -123,7 +129,7 @@ internal sealed partial class Sidebar : Window
     static string FocusStamp(TimeSpan t)
     {
         var r = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(t.TotalSeconds)));
-        return r.ToString(r.TotalHours >= 1 ? @"hh\:mm\:ss" : @"mm\:ss");
+        return r.TotalHours >= 1 ? $"{(int)r.TotalHours:00}:{r:mm\\:ss}" : r.ToString(@"mm\:ss");
     }
     int counter, soundVersion, lightVersion;
     int? queuedLight;
@@ -137,6 +143,7 @@ internal sealed partial class Sidebar : Window
     double panelWidth;
     readonly Viewbox frame;
     bool NeedsHomeData => page is Page.Home or Page.Rail;
+    TextBlock? powerLevel, powerDetail;
     internal bool IsIslandVisible => islandEnabled && island != null;
     internal bool IsFocusing => Focusing;
     internal bool IsFocusPaused => paused != null;
@@ -166,9 +173,14 @@ internal sealed partial class Sidebar : Window
         try
         {
             var path = Path.Combine(Folder, "preferences.txt");
-            if (File.Exists(path)) ParsePreferences(File.ReadAllText(path));
+            // A scanner or a backup can hold the file for a moment. Defaults would then replace it on the next change.
+            for (int attempt = 0; File.Exists(path); attempt++)
+            {
+                try { ParsePreferences(File.ReadAllText(path)); break; }
+                catch (IOException) when (attempt < 8) { Thread.Sleep(50); }
+            }
         }
-        catch (Exception) { }
+        catch (Exception) { preferencesUnread = true; }
         Startup.RepairAutoStart();
         device.MediaChanged=()=>Dispatcher.BeginInvoke(QueueMediaRefresh);
         mediaDelay.Tick+=(_,_)=>{mediaDelay.Stop();_=PollMedia();};
@@ -260,6 +272,7 @@ internal sealed partial class Sidebar : Window
             int id = wParam.ToInt32();
             if (id == Startup.PanelHotKey) TogglePanelFromHotKey();
             else if (id == Startup.IslandHotKey) ToggleIslandFromHotKey();
+            else if (id == Startup.MicrophoneHotKey) ToggleMicrophone();
             return 0;
         }
         tray?.HandleMessage(msg, lParam, ref handled);
@@ -334,7 +347,12 @@ internal sealed partial class Sidebar : Window
     {
         Hardware.ResetBrightness();
         lastBrightnessPoll = 0;
-        Dispatcher.BeginInvoke(() => { PositionPanel(); if (IsLoaded) _ = Poll(true); });
+        Dispatcher.BeginInvoke(() => {
+            // The built-in display may be gone, so its last level no longer counts.
+            if (!writingLight) device.Brightness = -1;
+            PositionPanel();
+            if (IsLoaded) _ = Poll(true);
+        });
     }
 
     void UserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
@@ -378,6 +396,7 @@ internal sealed partial class Sidebar : Window
             if (island==null) Message(Tr("Odak süresi tamamlandı","Focus session complete"));
             else island.Notify(new("timer",Tr("Odak tamamlandı","Focus complete"),Tr("Kısa bir mola ver","Take a short break"),"done",Mint,Page.Focus,Priority:4),6000);
         }
+        CheckAwake();
         bool fullScreen = !preview && hideInFullscreen && IslandWindow.FullScreen();
         bool hideSidebar = fullScreen && !IsActive;
         if (hideSidebar != fullscreenHidden)
@@ -390,7 +409,7 @@ internal sealed partial class Sidebar : Window
         island?.Pulse(fullScreen);
         if (island != null && !island.IsHidden) { counter++; _=Poll(counter%4==1); return; }
         if (fullscreenHidden || IsDiscovering) return;
-        if (page == Page.Power) device.Battery = Hardware.Battery();
+        if (page == Page.Power) { device.Battery = Hardware.Battery(); UpdateLabels(); }
         if (page is Page.Handle or Page.Notes or Page.Settings or Page.Focus or Page.Mixer or Page.Power or Page.Usage) return;
         counter++;
         _ = Poll(counter % 6 == 1);
@@ -422,6 +441,11 @@ internal sealed partial class Sidebar : Window
                 int read = await Task.Run(() => Hardware.Brightness());
                 if (lv == lightVersion && !writingLight && (read >= 0 || device.Brightness < 0)) device.Brightness = read;
                 UpdateLabels();
+            }
+            if (full && islandActive && !writingMicrophone)
+            {
+                var muted = await Task.Run(() => Hardware.Microphone());
+                if (!writingMicrophone) device.MicrophoneMuted = muted;
             }
             if (full && (NeedsHomeData || islandActive)) await device.RefreshConnections();
 
@@ -559,6 +583,7 @@ internal sealed partial class Sidebar : Window
         SavePreferences();
     }
 
+    bool preferencesUnread;
     void SavePreferences()
     {
         if(preview)return;
@@ -567,6 +592,8 @@ internal sealed partial class Sidebar : Window
             if(hoverEnabled)pointerTimer.Start();else pointerTimer.Stop();
             Directory.CreateDirectory(Folder);
             string path = Path.Combine(Folder,"preferences.txt");
+            // The settings on disk were never read, so keep them next to the new file.
+            if (preferencesUnread) { File.Copy(path, path + ".old", true); preferencesUnread = false; }
             File.WriteAllText(path + ".tmp",
                 (right ? "right" : "left") + (autoHide ? " auto" : " manual") + (hoverEnabled ? "" : " no-hover") + (Fx.Reduce?" reduce-motion":"") +
                 (islandEnabled ? "" : " no-island") + (notifications ? "" : " no-alerts") +
@@ -672,6 +699,7 @@ internal sealed partial class Sidebar : Window
         time = date = remaining = focusState = wifiState = btState = title = artist = battery = saveState = null;
         wifiDot = btDot = play = previous = next = musicFolder = mediaInfo = null;
         cover = cell = null;
+        powerLevel = powerDetail = null;
         noteBox = null; noteFrame = null; noteRecovery = null;
         switch (target)
         {

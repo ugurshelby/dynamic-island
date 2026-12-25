@@ -32,6 +32,10 @@ internal sealed partial class Sidebar
         Compare("2+3×4",14);Compare("2(1+4)",10);Compare("1,5 + 2.75",4.25);
         Compare("2^3^2",512);Compare("-2^2",-4);Compare("(-2)²",4);Compare("2^-2",.25);
         Compare("1.23e-4",.000123);Compare("2π",2*Math.PI);Compare("√(81)+∛(-8)",7);
+        // Euler's number followed by an operator is not scientific notation.
+        Compare("2e+1",2*Math.E+1);Compare("2e−1",2*Math.E-1);Compare("2e-1",2*Math.E-1);Compare("2e+3x",3,D,"1");
+        Compare("2E-1",.2);Compare("1E+3",1000);Compare("1.5e3",1500);Compare("1e3",1000);Compare("2,5e-2",.025);Compare("3e",3*Math.E);
+        foreach(double value in new[]{1e-7,-2.5e-9,1e15,6.02e23})Compare(Calculation.Format(value),value);
         Compare("root(5;-32)",-2);Compare("5!",120);Compare("200×15%",30);
         Compare("Ans×2",25);Compare("2cos(π)+ln(e)+log(100)",1);
         Compare("sin(30)+cos(60)",1,degrees:true);Compare("atan(1)",45,degrees:true);
@@ -58,6 +62,10 @@ internal sealed partial class Sidebar
         List<PlotPoint> Analyze(params string[] expressions)=>new PlotAnalysis(
             expressions.Select(s=>radians.Plot(s,CalcMode.Basic)).ToList(),-5,5).Points;
         bool Near(double a,double b)=>Math.Abs(a-b)<1e-6;
+        Assert(Analyze("1E10*(x-π)").Any(p=>p.Kind==Feature.Root && Near(p.X,Math.PI)),"Steep root");
+        Assert(!Analyze("1/x").Any(p=>p.Kind==Feature.Root),"A pole is not a root");
+        Assert(radians.Explain("sin(x)/x",I,"-1","1").Count>3,"Steps across a removable point");
+        Assert(radians.Plot("ln(x)",D,"-1").Slope==null,"No tangent outside the domain");
         var two=Analyze("x^2-2","3-x^2");
         Assert(two.Count(p=>p.Kind==Feature.Root)==4,"Four distinct roots");
         Assert(two.Count(p=>p.Kind==Feature.Crossing && Near(Math.Abs(p.X),Math.Sqrt(2.5)) && Near(p.Y,.5))==2,"Two crossings");
@@ -209,6 +217,14 @@ internal sealed partial class Sidebar
         if(formula!="Ans+2" || entryAnswer!=14)throw new Exception("Chain from Ans");
         Restore(calculations[0]);
         if(formula!=original || editor?.Text!=original || lastResult?.Value!=14)throw new Exception("Restore");
+        answer=20;
+        SwitchMode(CalcMode.Derivative);
+        if(entryAnswer!=20)throw new Exception("Ans after a mode change");
+        editor!.Text="x^2";
+        lastResult=new Calculation(false,null).Solve("x^2",CalcMode.Derivative);afterEquals=true;
+        editor.CaretIndex=3;Insert("+");
+        if(formula!="x^2+")throw new Exception("Continue a symbolic expression: "+formula);
+        SwitchMode(CalcMode.Basic);
         ShowPage(Page.Home);
         log.Add("Calculator · keyboard Enter, Ans and history OK");
     }

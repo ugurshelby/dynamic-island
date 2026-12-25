@@ -11,6 +11,7 @@ internal sealed partial class Sidebar
     static readonly TimeSpan UsageFresh=TimeSpan.FromMinutes(5),UsageWatch=TimeSpan.FromMinutes(15);
     const int UsageLow=15;
     readonly Dictionary<string,UsageReport> usage=[];
+    readonly Dictionary<string,DateTimeOffset> usageRead=[];
     readonly HashSet<string> usageWarned=[];
     readonly CancellationTokenSource usageStop=new();
     readonly DispatcherTimer usageTimer=new(DispatcherPriority.Background){Interval=UsageWatch};
@@ -26,6 +27,12 @@ internal sealed partial class Sidebar
         aiTools=await Task.Run(()=>AiUsage.Tools.Where(t=>AiUsage.Locate(t)!=null).ToArray());
         if(usageStop.IsCancellationRequested)return;
         if(aiTools.Length>0 && page==Page.Home)DrawTools();
+        if(aiTools.Length>0 && page==Page.Settings && !ModalBusy)
+        {
+            var before=(System.Windows.Input.Keyboard.FocusedElement as FrameworkElement)?.Uid;
+            ShowPage(Page.Settings,false);
+            if(!string.IsNullOrEmpty(before))FocusByUid(before);
+        }
         island?.BuildMenu();
         usageTimer.Tick+=(_,_)=>_=RefreshUsage();
         WatchUsage();
@@ -56,7 +63,8 @@ internal sealed partial class Sidebar
                 var report=await AiUsage.Read(tool,usageStop.Token);
                 // Keep the last good numbers when a single read fails.
                 if(report.State!=UsageState.Ready && usage.TryGetValue(tool,out var old) && old.State==UsageState.Ready)
-                    report=old with{Note=report.Note};
+                    report=old with{Note=(usageRead.TryGetValue(tool,out var good)?good.LocalDateTime.ToString("HH:mm")+" · ":"")+report.Note};
+                else if(report.State==UsageState.Ready)usageRead[tool]=DateTimeOffset.Now;
                 usage[tool]=report;
                 WarnUsage(report);
                 DrawUsage();

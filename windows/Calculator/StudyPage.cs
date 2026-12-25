@@ -105,7 +105,7 @@ internal sealed partial class Sidebar
                 panel.At(ActionButton(toggleLabel,Label(toggleLabel,12,CalcAccent,true),64,32,
                     ()=>{brief=!brief;StudyView(Study.Steps);},CalcOp),272,73);
                 panel.At(Label(degrees?"DEG":"RAD",11,Muted,true),238,82);
-                panel.At(new MathInk("f(x) = "+formula,20,White,311,44),23,109);
+                panel.At(new MathInk("f(x) = "+formula,20,White,311,44){Spoken=true},23,109);
                 var steps=engine.Explain(formula,calcMode,CalcLower,upper);
                 var list=ListArea(155,283);
                 int index=0;
@@ -127,7 +127,7 @@ internal sealed partial class Sidebar
                         row.Children.Add(why);
                     }
                     double width=step.Formula.Length>36?step.Formula.Length*8.5:265;
-                    var math=new MathInk(step.Formula,17,index==steps.Count?CalcAccent:"#E0E8F4",width,39);
+                    var math=new MathInk(step.Formula,17,index==steps.Count?CalcAccent:"#E0E8F4",width,39){Spoken=true};
                     row.Children.Add(new ScrollViewer{Width=265,Margin=new Thickness(27,0,0,3),Content=math,
                         HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled});
                     row.Children.Add(Pill(293,1,"#28292F",0));

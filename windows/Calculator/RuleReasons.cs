@@ -6,7 +6,7 @@ internal sealed partial class Calculation
     {
         if(!n.Variable)return d
             ? Tr("x değişirken bu değer sabit kalır. Değişim hızı bu yüzden sıfırdır.","This value stays constant as x changes, so its rate of change is zero.")
-            : Tr("Bir sabitle x’in çarpımını türetirsen aynı sabiti elde edersin.","Differentiating a constant times x gives back that same constant.");
+            : Tr("Bir sabitle x’in çarpımının türevini alırsan aynı sabiti elde edersin.","Differentiating a constant times x gives back that same constant.");
         if(n.Op=="^" && !n.B.Variable)
         {
             double p=Eval(n.B);
@@ -33,7 +33,7 @@ internal sealed partial class Calculation
             "+" or "-"=>d?Tr("Her terimin değişim hızını buldun. Aradaki işareti koruyarak bu hızları birleştir.","You found each term's rate of change. Combine them with the same sign."):
                 Tr("Terimlerin ilkel fonksiyonlarını aynı işaretle birleştir. Türev alarak kontrol edebilirsin.","Combine each term's antiderivative with the same sign. Differentiate to check."),
             "*" when !n.A.Variable || !n.B.Variable=>Tr("Sabit çarpan x’e bağlı olmadığı için onu koru. İşlemi yalnızca değişkenli kısma uygula.","Keep the constant factor because it does not depend on x. Apply the rule only to the variable part."),
-            "*" when d=>Tr("Önce ilk çarpanı türet ve ikincisini koru. Ardından rollerini değiştir. İki terimi topla.","Differentiate the first factor and keep the second, then swap roles and add both terms."),
+            "*" when d=>Tr("Önce ilk çarpanın türevini al ve ikincisini koru. Ardından rollerini değiştir. İki terimi topla.","Differentiate the first factor and keep the second, then swap roles and add both terms."),
             "*" when n.A==X && n.B==X=>Tr("İki x çarpanı x² verir. Üssü 3 yapıp üçe bölünce türevi x² olan ifadeyi bulursun.","Two x factors give x². Raising the exponent to 3 and dividing by three yields an antiderivative of x²."),
             "*"=>Tr("Çarpım kuralını tersine uyguluyoruz. u ile v’yi çarp, sonra v du integralini çıkar.","We reverse the product rule: multiply u and v, then subtract the integral of v du."),
             "/" when !n.B.Variable=>Tr("Payda sabit kaldığı için yalnızca paya işlem yapıp sonucu aynı sayıya böl.","Since the denominator is constant, operate only on the numerator and keep dividing by that constant."),
@@ -53,7 +53,7 @@ internal sealed partial class Calculation
             "cot"=>Tr("Kotanjantı kosinüs bölü sinüs yaz. Bölüm kuralından payda sinüsün karesi, pay ise −1 gelir.","Write cotangent as cosine over sine. The quotient rule gives sine squared in the denominator and −1 in the numerator.")+angle,
             "asin" or "acos" or "atan"=>Tr("Ters fonksiyonun türevi, asıl fonksiyonun ilgili noktadaki türevinin tersidir. İç türevi de çarp.","The derivative of an inverse function is the reciprocal of the original derivative at the matching point. Multiply by the inner derivative.")+(degrees?Tr(" Sonucu dereceye çevir."," Convert the result to degrees."):""),
             "ln" or "log"=>d?Tr("İç türevi iç ifadeye böl.","Divide the inner derivative by the inner expression.")+(n.Op=="log"?Tr(" Onluk taban için ayrıca ln(10) ile böl."," For base 10, also divide by ln(10)."):Tr(" Girdi pozitif olmalı."," Input must be positive.")):
-                Tr("ln(u) ile 1’i iki çarpan olarak al. Kısmi integrasyonda logaritmayı türetmek u ile 1/u çarpımını sadeleştirir.","Treat ln(u) and 1 as two factors. In integration by parts, differentiating the log simplifies u times 1/u."),
+                Tr("ln(u) ile 1’i iki çarpan olarak al. Kısmi integrasyonda logaritmanın türevini almak u ile 1/u çarpımını sadeleştirir.","Treat ln(u) and 1 as two factors. In integration by parts, differentiating the log simplifies u times 1/u."),
             "exp"=>d?Tr("Üstel fonksiyon kendisini korur. Zincir kuralı gereği üssün türevini çarp.","The exponential function stays the same. By the chain rule, multiply by the derivative of the exponent."):
                 Tr("Üstel fonksiyonu koru. Türevde ortaya çıkacak sabit iç eğimi bölerek dengele.","Keep the exponential function and divide by the constant inner slope that differentiation would introduce."),
             "abs"=>Tr("İç ifade pozitifken işaret korunur, negatifken ters döner. Sıfır olduğu yerlerde sağ ve sol türevi ayrıca kontrol et.","Where the inner expression is positive the sign stays; where negative it flips. Check left and right derivatives where it is zero."),

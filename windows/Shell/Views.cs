@@ -185,7 +185,7 @@ internal sealed partial class Sidebar
                 string title=step<0?Tr("−5 dk","−5 min"):Tr("+5 dk","+5 min");
                 panel.At(ActionButton(title,Label(title,16,Purple,true),150,46,()=>{
                     var time=FocusLeft.Add(TimeSpan.FromMinutes(step));
-                    if(time.TotalSeconds is <=0 or >=86400){Message(Tr("Süre 1 sn ile 24 saat arasında olmalı","Duration must be between 1 sec and 24 hours"));return;}
+                    if(Math.Ceiling(time.TotalSeconds) is <=0 or >=86400){Message(Tr("Süre 1 sn ile 24 saat arasında olmalı","Duration must be between 1 sec and 24 hours"));return;}
                     if(step>0)focusTotal=TimeSpan.FromSeconds(Math.Max(focusTotal.TotalSeconds+step*60,time.TotalSeconds));
                     else if(time>focusTotal)focusTotal=time;
                     if(paused!=null)paused=time;else deadline=DateTimeOffset.Now.Add(time);
@@ -252,7 +252,7 @@ internal sealed partial class Sidebar
         noteRecovery = panel.At(Surface(312, 36), 24, 384);
         noteRecovery.At(ActionButton(Tr("Tekrar dene","Retry"), Label(Tr("Tekrar dene","Retry"), 13.5, White, true), 148, 36, () => SaveNote(), Tile), 0, 0);
         noteRecovery.At(ActionButton(Tr("Kaydetmeden çık","Leave without saving"), Label(Tr("Kaydetmeden çık","Leave without saving"), 13.5, Coral, true), 156, 36, () => {
-            noteDirty = false;
+            noteDirty = noteLoaded = false; // the next visit reads the saved file again
             forceClose = false;
             ShowPage(Page.Home);
         }, Tile), 156, 0);
@@ -393,14 +393,14 @@ internal sealed partial class Sidebar
         bool autoStart = !preview && Startup.IsAutoStartEnabled();
         AddOption("opt-startup", Tr("Windows ile başlat","Start with Windows"), autoStart,
             () => Task.FromResult(preview ? null : Startup.SetAutoStart(!autoStart)));
-        AddToggle("opt-autohide", Tr("Odak kaybında daralt","Collapse on focus loss"), autoHide, () => autoHide = !autoHide);
+        AddToggle("opt-autohide", Tr("Arka plana geçince daralt","Collapse on focus loss"), autoHide, () => autoHide = !autoHide);
         AddToggle("opt-hover", Tr("Üzerine gelince aç","Open on hover"), hoverEnabled, () => hoverEnabled = !hoverEnabled);
         AddToggle("opt-motion", Tr("Hareketi azalt","Reduce motion"), Fx.Reduce, () => Fx.Reduce = !Fx.Reduce);
         AddOption("opt-hotkeys", Tr("Klavye kısayolları","Keyboard shortcuts"), hotkeysEnabled,
             () => {
                 hotkeysEnabled = !hotkeysEnabled;
                 return Task.FromResult(ApplyHotKeys());
-            }, "Ctrl+Alt+K · Ctrl+Alt+A");
+            }, "Ctrl+Alt+K · Ctrl+Alt+A · Ctrl+Alt+M");
         if (aiTools.Length > 0)
             AddToggle("opt-usage", Tr("AI limit uyarısı","AI limit alerts"), usageAlerts, () => { usageAlerts = !usageAlerts; WatchUsage(); });
 
@@ -408,6 +408,16 @@ internal sealed partial class Sidebar
         islandButton.HorizontalAlignment = HorizontalAlignment.Left;
         islandButton.Margin = new Thickness(0, 4, 0, 10);
         list.Children.Add(islandButton);
+
+        string update = Tr("Güncellemeleri denetle","Check for updates");
+        var updateRow = Surface(272, 20);
+        updateRow.At(Label(update, 14, White, true), 0, 0);
+        var installed = updateRow.At(Label(Updates.Current.ToString(3), 13, Muted), 212, 1);
+        installed.Width = 60; installed.TextAlignment = TextAlignment.Right;
+        var updateButton = ActionButton(update, updateRow, 300, 45, CheckForUpdate, Tile);
+        updateButton.HorizontalAlignment = HorizontalAlignment.Left;
+        updateButton.Margin = new Thickness(0, 0, 0, 10);
+        list.Children.Add(updateButton);
 
         var actions = Surface(300, 44);
         actions.HorizontalAlignment = HorizontalAlignment.Left;
@@ -428,6 +438,12 @@ internal sealed partial class Sidebar
         if (remaining != null) remaining.Text = span;
         volume?.Display(device.Sound,device.Silent);
         light?.Display(device.Brightness);
+        if (powerLevel != null)
+        {
+            var state = device.Battery;
+            powerLevel.Text = state.Percent < 0 ? Tr("Güç","Power") : Percent(state.Percent);
+            powerDetail!.Text = (state.Connected ? Tr("Prize bağlı","Plugged in") : Tr("Pilde","On battery")) + (state.Saving ? Tr(" · Tasarruf açık"," · Battery saver on") : "");
+        }
         if (page != Page.Home) return;
         time!.Text = now.ToString("HH:mm");
         date!.Text = now.ToString(Tr("d MMMM dddd","dddd, MMM d"),Locale.Culture);

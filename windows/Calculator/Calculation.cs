@@ -62,11 +62,41 @@ internal sealed partial class Calculation(bool degrees,double? answer)
     static Node N(double value)=>new("#",Value:Check(value));
     static readonly Node X=new("x"), Pi=new("π"), E=new("e");
 
+    // The exponent after a number that starts at 'start', or 0. "2e+1" and "2e−1" are Euler's number
+    // with an operator, while "1.5e-7" and "2E-1" are scientific notation. MathInk draws by the same rule.
+    internal static int Exponent(string s,int start,int at)
+    {
+        if(at>=s.Length || s[at] is not ('e' or 'E'))return 0;
+        int i=at+1;
+        bool sign=i<s.Length && s[i] is '+' or '-';
+        if(sign)i++;
+        int digits=i;
+        while(i<s.Length && char.IsAsciiDigit(s[i]))i++;
+        if(i==digits || sign && s[at]=='e' && s.AsSpan(start,at-start).IndexOfAny('.',',')<0)return 0;
+        return i-at;
+    }
+
+    const char Scientific='\u0001';
+    static string MarkExponents(string s)
+    {
+        var marked=s.ToCharArray();
+        for(int i=0;i<s.Length;)
+        {
+            if(!char.IsAsciiDigit(s[i]) && s[i] is not ('.' or ',')){i++;continue;}
+            int start=i;
+            while(i<s.Length && (char.IsAsciiDigit(s[i]) || s[i] is '.' or ','))i++;
+            int length=Exponent(s,start,i);
+            if(length>0)marked[i]=Scientific;
+            i+=length;
+        }
+        return new(marked);
+    }
+
     Node Parse(string input)
     {
         if(string.IsNullOrWhiteSpace(input))throw new CalcException(Tr("Bir ifade gir","Enter an expression"));
         if(input.Length>220)throw new CalcException(Tr("İfade çok uzun","Expression is too long"));
-        var s=input.Trim().Replace('İ','i').ToLowerInvariant().Replace(',','.').Replace('×','*')
+        var s=MarkExponents(input.Trim()).Replace('İ','i').ToLowerInvariant().Replace(',','.').Replace('×','*')
             .Replace('·','*').Replace('÷','/').Replace('−','-').Replace("²","^2").Replace("³","^3");
         int i=0,nodes=0;
         char Peek()=>i<s.Length?s[i]:'\0';
@@ -88,14 +118,13 @@ internal sealed partial class Calculation(bool degrees,double? answer)
                 int start=i;
                 while(Digit())i++;
                 if(Peek()=='.'){i++;while(Digit())i++;}
-                if(Peek()=='e')
+                if(Peek()==Scientific)
                 {
-                    int exp=i++;
+                    i++;
                     if(Peek() is '+' or '-')i++;
-                    if(!Digit())i=exp;
-                    else while(Digit())i++;
+                    while(Digit())i++;
                 }
-                if(!double.TryParse(s[start..i],NumberStyles.Float,Invariant,out double value))
+                if(!double.TryParse(s[start..i].Replace(Scientific,'e'),NumberStyles.Float,Invariant,out double value))
                     throw new CalcException(Tr("Geçersiz sayı","Invalid number"));
                 left=N(value);
             }

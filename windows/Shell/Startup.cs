@@ -10,9 +10,9 @@ internal static class Startup
     const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string ValueName = "Isoletta";
     public const int WmHotkey = 0x0312;
-    public const int PanelHotKey = 1, IslandHotKey = 2;
+    public const int PanelHotKey = 1, IslandHotKey = 2, MicrophoneHotKey = 3;
     const uint ModAlt = 0x0001, ModControl = 0x0002, ModNoRepeat = 0x4000;
-    const uint VkK = 0x4B, VkA = 0x41;
+    const uint VkK = 0x4B, VkA = 0x41, VkM = 0x4D;
 
     [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint vk);
     [DllImport("user32.dll", SetLastError = true)] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
@@ -41,6 +41,8 @@ internal static class Startup
             using var read = Registry.CurrentUser.OpenSubKey(RunKeyPath, false);
             if (read?.GetValue(ValueName) is not string existing || string.IsNullOrWhiteSpace(existing)) return;
             if (string.Equals(existing, expected, StringComparison.OrdinalIgnoreCase)) return;
+            // An entry with its own arguments was written by the user.
+            if (existing.Trim() is not ['"', .., '"'] entry || entry[1..^1].Contains('"')) return;
             // Only a moved folder needs repair; another working copy keeps its own entry.
             if (System.IO.File.Exists(existing.Trim().Trim('"'))) return;
             using var write = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
@@ -72,14 +74,12 @@ internal static class Startup
         UnregisterHotKeys(hwnd);
         if (hwnd == 0) return null;
         uint mods = ModControl | ModAlt | ModNoRepeat;
-        bool panelOk = RegisterHotKey(hwnd, PanelHotKey, mods, VkK);
-        bool islandOk = RegisterHotKey(hwnd, IslandHotKey, mods, VkA);
-        if (panelOk && islandOk) return null;
-        if (!panelOk && !islandOk)
+        var taken = new[] { (PanelHotKey, VkK), (IslandHotKey, VkA), (MicrophoneHotKey, VkM) }
+            .Where(k => !RegisterHotKey(hwnd, k.Item1, mods, k.Item2)).Select(k => "Ctrl+Alt+" + (char)k.Item2).ToArray();
+        if (taken.Length == 0) return null;
+        if (taken.Length > 1)
             return Tr("Klavye kısayolları kaydedilemedi", "Could not register keyboard shortcuts");
-        return !panelOk
-            ? Tr("Ctrl+Alt+K başka bir uygulamada kullanımda", "Ctrl+Alt+K is in use by another app")
-            : Tr("Ctrl+Alt+A başka bir uygulamada kullanımda", "Ctrl+Alt+A is in use by another app");
+        return Tr(taken[0] + " başka bir uygulamada kullanımda", taken[0] + " is in use by another app");
     }
 
     public static void UnregisterHotKeys(IntPtr hwnd)
@@ -87,6 +87,7 @@ internal static class Startup
         if (hwnd == 0) return;
         UnregisterHotKey(hwnd, PanelHotKey);
         UnregisterHotKey(hwnd, IslandHotKey);
+        UnregisterHotKey(hwnd, MicrophoneHotKey);
     }
 
     public static void HideFromAltTab(Window window)

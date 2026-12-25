@@ -29,7 +29,9 @@ Panel, ekranın kenarında ince bir tutamak olarak bekler. İmleci yaklaştırı
 
 ![Claude, Codex ve Antigravity için kalan 5 saatlik ve haftalık limitler](docs/images/readme/tr/limits.webp)
 
-Hızlı notlar, odak sayacı, uygulama başına ses, Wi-Fi ve Bluetooth listeleri ile ekran alıntısı da aynı panelde.
+**Ada dosyalarını bekletir.** Windows'ta dosyaları Ada'nın üzerine bırak, gideceği klasörü veya mesajı aç, sonra oradan sürükle. Mikrofonu tüm uygulamalarda kapatmak ve ekranı açık tutmak da aynı yerde.
+
+Hızlı notlar, odak sayacı, uygulama başına ses, ses çıkışı seçimi, Wi-Fi ve Bluetooth listeleri ile ekran alıntısı da aynı panelde.
 
 ## Windows ve macOS
 
@@ -41,8 +43,10 @@ Hızlı notlar, odak sayacı, uygulama başına ses, Wi-Fi ve Bluetooth listeler
 | Ekran | Dahili ekranlarda parlaklık | Karartma filtresi |
 | Bağlantılar | Wi-Fi ve Bluetooth ile bulma, bağlanma, eşleştirme | Wi-Fi durumu |
 | Hesap makinesi | Çözüm adımları, dört fonksiyona kadar grafik, kökler ve kesişimler | Sayısal türev ve integral, tek grafik |
+| Ekranı açık tutma | Var | Var |
 | AI limitleri, uygulama başına ses, Ada'da bildirimler | Var | Yok |
-| Açma yolları | İmleç, tepsi simgesi, Ctrl+Alt+K ve Ctrl+Alt+A | İmleç, menü çubuğu simgesi |
+| Dosya rafı, mikrofon düğmesi, ses çıkışı | Var | Yok |
+| Açma yolları | İmleç, tepsi simgesi, Ctrl+Alt+K ve Ctrl+Alt+A | İmleç, menü çubuğu simgesi, ⌃⌥K ve ⌃⌥A |
 
 Kullanabileceğin özellikler donanıma ve izinlere göre değişebilir. Bütün denetimler [Windows kılavuzunda](windows/README.tr.md).
 
@@ -61,7 +65,7 @@ Paketlerin ücretli yayıncı sertifikası yok. Bu yüzden ilk açılışta uyar
 
 ## Gizlilik
 
-Isoletta'nın sunucusu yok, kullanım verisi toplamaz. Notların ve tercihlerin bilgisayarında kalır: Windows'ta `%LOCALAPPDATA%\Isoletta`, macOS'ta uygulama tercihleri. Ayrıntılar [SECURITY.md](SECURITY.md) dosyasında.
+Isoletta'nın sunucusu yok, kullanım verisi toplamaz. Yeni sürüme yalnızca *Güncellemeleri denetle* düğmesine bastığında bakar. Notların ve tercihlerin bilgisayarında kalır: Windows'ta `%LOCALAPPDATA%\Isoletta`, macOS'ta uygulama tercihleri. Ayrıntılar [SECURITY.md](SECURITY.md) dosyasında.
 
 ## Katkı ve lisans
 

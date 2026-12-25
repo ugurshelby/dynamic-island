@@ -56,6 +56,7 @@ internal sealed partial class Sidebar
 
     void SampleState()
     {
+        device.MicrophoneMuted = false;
         device.Battery = (84,false,false);
         device.Wifi = Tr("Bağlı","Connected");
         device.Bluetooth = Tr("Açık","On");

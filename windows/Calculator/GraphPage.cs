@@ -11,6 +11,7 @@ internal sealed partial class Sidebar
 {
     readonly List<string> comparisons=[];
     Canvas? graphSheet;
+    IInputElement? beforeSheet;
     FunctionPlot? plot;
 
     void GraphPage(Calculation engine)
@@ -52,13 +53,18 @@ internal sealed partial class Sidebar
     {
         if(graphSheet!=null)panel.Children.Remove(graphSheet);
         graphSheet=null;
+        if(!preview)beforeSheet?.Focus();
+        beforeSheet=null;
     }
 
     Canvas Sheet(string title)
     {
         bool opening=graphSheet==null;
-        CloseGraphSheet();
+        if(opening)beforeSheet=Keyboard.FocusedElement;
+        else panel.Children.Remove(graphSheet);
         graphSheet=panel.At(Surface(319,425),21,68);
+        // Tab must not reach the buttons that the sheet covers.
+        KeyboardNavigation.SetTabNavigation(graphSheet,KeyboardNavigationMode.Cycle);
         graphSheet.Background=Ink("#050506");
         graphSheet.At(Round(Tr("Grafiğe dön","Back to graph"),Back,CloseGraphSheet,35,Tile,White,14),3,3);
         graphSheet.At(Label(title,18,White,true),49,8);
@@ -69,7 +75,7 @@ internal sealed partial class Sidebar
     void CurveSheet(int focus=0)
     {
         var sheet=Sheet(Tr("Fonksiyonlar","Functions"));
-        sheet.At(new MathInk("f(x) = "+formula,19,CalcAccent,232,40),5,48);
+        sheet.At(new MathInk("f(x) = "+formula,19,CalcAccent,232,40){Spoken=true},5,48);
         sheet.At(ActionButton(Tr("Ana ifadeyi düzenle","Edit main expression"),Label(Tr("Düzenle","Edit"),12,White),74,32,
             ()=>StudyView(Study.Keys),Tile),240,51);
         var fields=new List<TextBox>();
@@ -190,5 +196,6 @@ internal sealed partial class Sidebar
                 3=>Tr("Yerel minimum çevresinden daha alçak, yerel maksimum daha yüksektir. İki yanı da kontrol et.","A local minimum is lower than its neighbors, a local maximum is higher. Check both sides."),
                 _=>Tr("Görünen x aralığındaki yaklaşık değerler. Bir satır seçerek grafikte göster.","Approximate values in the visible x range. Pick a row to highlight it on the graph.")},12,Muted),6,366);
         message.Width=302;message.TextWrapping=TextWrapping.Wrap;
+        if(!preview)Dispatcher.BeginInvoke(new Action(()=>{if(graphSheet==sheet)sheet.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));}));
     }
 }

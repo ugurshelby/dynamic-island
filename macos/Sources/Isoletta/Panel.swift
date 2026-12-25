@@ -46,6 +46,7 @@ final class Surface: ObservableObject {
         open = false
         pin = false
         page = .home
+        interacting = false
         layout?()
     }
 
@@ -243,6 +244,8 @@ struct Panel: View {
             Text(state.volumeEnabled ? Localization.percent(Int(state.volume)) : "—")
                 .monospacedDigit().frame(width: 44, alignment: .trailing)
         }.disabled(!state.volumeEnabled)
+            // A slider that disappears during a drag never reports its end.
+            .onChange(of: state.volumeEnabled) { if !$0 { surface.interacting = false } }
     }
 
     var media: some View {
@@ -309,6 +312,7 @@ struct Panel: View {
         .padding(12)
         .background(tile, in: RoundedRectangle(cornerRadius: 18))
         .onChange(of: state.track.title) { _ in seek = nil }
+        .onChange(of: state.track.length > 0) { if !$0 { surface.interacting = false } }
     }
 
     var quickFocus: some View {
@@ -448,7 +452,7 @@ struct Panel: View {
                     field(Tr("Dakika", "Minutes"), $minutes, 4)
                     field(Tr("Saniye", "Seconds"), $seconds, 2)
                 }.onChange(of: total) { value in
-                    if (1...86399).contains(value) && !state.focus.active { state.resetFocus(value) }
+                    if (0...59).contains(Int(seconds) ?? -1) && (1...86399).contains(value) && !state.focus.active { state.resetFocus(value) }
                 }
                 if let validationHint {
                     Text(validationHint).font(.caption).foregroundStyle(.orange)

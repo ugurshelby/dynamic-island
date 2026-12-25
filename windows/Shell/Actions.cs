@@ -172,14 +172,34 @@ internal sealed partial class Sidebar
         return app.Name;
     }
 
+    async void UseOutput(string id)
+    {
+        bool changed=await Task.Run(()=>Hardware.UseOutput(id));
+        if(!changed)Message(Tr("Windows ses çıkışını değiştirmedi","Windows did not change the audio output"));
+        if(page==Page.Mixer)ShowPage(Page.Mixer,false);
+        await Poll(true);
+    }
+
     async void MixerPage()
     {
         Heading(Tr("Uygulama sesleri","App volume"));
-        var help=panel.At(Label(Tr("Her uygulamanın sesini ayrı ayarla.\nAna ses düzeyi değişmez.","Adjust each app's volume separately.\nMaster volume stays unchanged."),13,Muted),26,134);
-        help.Width=310;help.TextWrapping=TextWrapping.Wrap;
+        var output=Surface(284,44);
+        output.At(Label(Tr("Ses çıkışı","Audio output"),12,Muted),0,3);
+        var speaker=output.At(Label(preview?Tr("Hoparlör","Speakers"):"…",14,White,true),0,20);
+        speaker.Width=262;
+        output.At(Icon("down",12,Muted),270,16);
+        Button choose=null!;
+        choose=panel.At(ActionButton(Tr("Ses çıkışını seç","Choose audio output"),output,312,50,()=>ShowMenu(choose),Tile),24,128);
         var owner = panel;
         var list=ListArea(184,251);
         panel.At(ActionButton(Tr("Yenile","Refresh"),Label(Tr("Listeyi yenile","Refresh list"),14,White,true),312,42,()=>ShowPage(Page.Mixer,false),Tile),24,447);
+        if(!preview)
+        {
+            var outputs=await Task.Run(Hardware.Outputs);
+            if(page!=Page.Mixer || panel!=owner)return;
+            speaker.Text=outputs.FirstOrDefault(o=>o.Current).Name??Tr("Ses çıkışı bulunamadı","No audio output found");
+            choose.ContextMenu=Menu([..outputs.Select(o=>((o.Current?"✓  ":"")+o.Name,(Action?)(()=>UseOutput(o.Id))))]);
+        }
         Hardware.StreamInfo[] sample=[new(1,"chrome",72,false,true),new(2,"TextInputHost",38,true,false),new(3,"msrdc",54,false,false)];
         var streams=preview?sample.Select(a=>(a,AppName(a))).ToArray():
             await Task.Run(()=>Hardware.Mixer().Select(a=>(a,AppName(a))).ToArray());
@@ -244,9 +264,8 @@ internal sealed partial class Sidebar
     void PowerPage()
     {
         Heading(Tr("Pil ve güç","Battery and power"));
-        var p = device.Battery;
-        panel.At(Label(p.Percent < 0 ? Tr("Güç","Power") : Percent(p.Percent),37,Green,true),25,137);
-        panel.At(Label((p.Connected ? Tr("Prize bağlı","Plugged in") : Tr("Pilde","On battery"))+(p.Saving ? Tr(" · Tasarruf açık"," · Battery saver on") : ""),15,Muted),27,196);
+        powerLevel = panel.At(Label("",37,Green,true),25,137);
+        powerDetail = panel.At(Label("",15,Muted),27,196);
         panel.At(Label(Tr("Güç planı","Power plan"),14,White,true),27,249);
         var list=ListArea(284,195);
         if (preview) return;

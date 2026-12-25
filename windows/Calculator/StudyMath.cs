@@ -14,7 +14,7 @@ internal sealed partial class Calculation
         if(mode==CalcMode.Derivative && Bound(lower) is double at)
         {
             lo=at;
-            try{slope=Eval(Differentiate(n),at);}catch(CalcException){}
+            try{Eval(n,at);slope=Eval(Differentiate(n),at);}catch(CalcException){}
         }
         return new(x=>{
             try{return Eval(n,x);}
@@ -71,8 +71,8 @@ internal sealed partial class Calculation
             {
                 var factor=a.A==X?a.B:a.A;
                 var v=Primitive(factor);
-                AddStep(Tr("Çarpanları seç","Choose the parts"),"u = x ,   dv = "+Fmt(factor)+" dx",Tr("x’i türev alınca 1 olacağı için u seç. Kolayca integralini alabileceğin çarpanı dv olarak bırak.","Choose u = x because its derivative is 1. Leave the factor that is easy to integrate as dv."));
-                AddStep(Tr("Türev ve integrali bul","Differentiate u and integrate dv"),"du = dx ,   v = "+Fmt(v),Tr("u’yu türet, dv’nin integralini al. Bu iki sonuç kısmi integrasyon formülündeki du ve v yerlerine geçer.","Differentiate u and integrate dv. These two results fill in du and v in integration by parts."));
+                AddStep(Tr("Çarpanları seç","Choose the parts"),"u = x ,   dv = "+Fmt(factor)+" dx",Tr("Türevi 1 olacağı için x’i u seç. Kolayca integralini alabileceğin çarpanı dv olarak bırak.","Choose u = x because its derivative is 1. Leave the factor that is easy to integrate as dv."));
+                AddStep(Tr("Türev ve integrali bul","Differentiate u and integrate dv"),"du = dx ,   v = "+Fmt(v),Tr("u’nun türevini, dv’nin integralini al. Bu iki sonuç kısmi integrasyon formülündeki du ve v yerlerine geçer.","Differentiate u and integrate dv. These two results fill in du and v in integration by parts."));
                 AddStep(Tr("Kalan integrali hesapla","Evaluate the remaining integral"),"∫ ("+Fmt(v)+") dx = "+Fmt(Primitive(v)),Tr("du artık dx. İkinci integralde x çarpanı ortadan kalktığı için daha basit bir işlem kaldı.","du is now dx. With the factor of x gone, the second integral is simpler."));
             }
             if(derivative && a.Op is "*" or "/" && a.A.Variable && a.B.Variable)
@@ -80,7 +80,7 @@ internal sealed partial class Calculation
                 string u=Fmt(a.A),v=Fmt(a.B),du=Fmt(Differentiate(a.A)),dv=Fmt(Differentiate(a.B));
                 AddStep(Tr("İki parçanın türevlerini yerleştir","Substitute both derivatives"),
                     a.Op=="*"?$"({du})·({v}) + ({u})·({dv})":$"(({du})·({v})−({u})·({dv}))/({v})^2",
-                    a.Op=="*"?Tr("İki çarpan da değişiyor. İkisini aynı anda türetip çarpmak birinci türevi vermez.","Both factors vary. Differentiating both at once and multiplying does not give the first derivative."):
+                    a.Op=="*"?Tr("İki çarpan da değişiyor. İkisinin türevini alıp çarpmak birinci türevi vermez.","Both factors vary. Differentiating both at once and multiplying does not give the first derivative."):
                     Tr("Payda sıfır olamaz. Paydaki çıkarma sırasına dikkat et, ilk terim payın türeviyle başlar.","The denominator cannot be zero. Watch the subtraction order in the numerator: the first term starts with the numerator's derivative."));
             }
             string label=a.Op switch{
@@ -126,7 +126,7 @@ internal sealed partial class Calculation
             if(string.IsNullOrWhiteSpace(lower))
             {
                 Walk(n);
-                AddStep(Tr("İntegral sabitini ekle","Add the constant of integration"),"F(x) = "+solution.Text,Tr("Sabitin türevi sıfırdır. Bu yüzden tüm ilkel fonksiyonları göstermek için bir kez + C ekle. Kontrol için sonucu türet.","The derivative of a constant is zero, so add + C once to represent every antiderivative. Differentiate to check."));
+                AddStep(Tr("İntegral sabitini ekle","Add the constant of integration"),"F(x) = "+solution.Text,Tr("Sabitin türevi sıfırdır. Bu yüzden tüm ilkel fonksiyonları göstermek için bir kez + C ekle. Kontrol için sonucun türevini al.","The derivative of a constant is zero, so add + C once to represent every antiderivative. Differentiate to check."));
             }
             else
             {
@@ -148,9 +148,12 @@ internal sealed partial class Calculation
                     double mid=lo+(hi-lo)/2;
                     AddStep(Tr("Uyarlamalı Simpson yöntemi","Adaptive Simpson's rule"),"a = "+lower+" ,   b = "+upper,Tr("Bu ifade için hazır bir ilkel fonksiyon bulamadık. Eğriyi küçük aralıklarda parabollerle yaklaştırarak sayısal sonuç elde edebiliriz.","No closed-form antiderivative was found here. We can approximate the curve with parabolas over small intervals to compute a numerical value."));
                     AddStep(Tr("Orta noktayı bul","Find the midpoint"),"m = (a+b)/2 = "+Format(mid),Tr("Uç noktaların arasını iki eşit parçaya ayır. Önce yöntemi tek bir aralık üzerinde görelim.","Split the interval into two equal halves to see the rule on a single panel first."));
-                    AddStep(Tr("Fonksiyonu örnekle","Sample the function"),"f(a) = "+Format(Eval(n,lo))+" ,   f(m) = "+Format(Eval(n,mid))+" ,   f(b) = "+Format(Eval(n,hi)),Tr("Üç farklı nokta bir parabolü belirler. Eğrinin iki uçtaki ve ortadaki yüksekliğini hesapla.","Three points define a parabola. Compute the curve's height at both endpoints and the midpoint."));
+                    // The midpoint can be a single undefined point, such as x = 0 in sin(x)/x.
+                    double? middle=null;
+                    try{middle=Eval(n,mid);}catch(CalcException){}
+                    if(middle is double fm)AddStep(Tr("Fonksiyonu örnekle","Sample the function"),"f(a) = "+Format(Eval(n,lo))+" ,   f(m) = "+Format(fm)+" ,   f(b) = "+Format(Eval(n,hi)),Tr("Üç farklı nokta bir parabolü belirler. Eğrinin iki uçtaki ve ortadaki yüksekliğini hesapla.","Three points define a parabola. Compute the curve's height at both endpoints and the midpoint."));
                     AddStep(Tr("Parabolün integralini al","Integrate the parabola"),"S = (b−a)/6 · (f(a)+4f(m)+f(b))",Tr("Parabolü bu aralıkta integre edince ağırlıklar 1, 4, 1 olur. Orta noktanın değeri dört kat katkı yapar.","Integrating the parabola over the interval gives weights 1, 4, 1, so the midpoint counts four times."));
-                    double coarse=(hi-lo)/6*(Eval(n,lo)+4*Eval(n,mid)+Eval(n,hi));
+                    double coarse=middle is double m?(hi-lo)/6*(Eval(n,lo)+4*m+Eval(n,hi)):double.NaN;
                     if(double.IsFinite(coarse))AddStep(Tr("İlk yaklaşımı denetle","Check the first estimate"),"S ≈ "+Format(coarse),Tr("Bu değer tek parabolle bulunan ilk tahmindir. Aralığı bölünce sonuç değişiyorsa daha ince parçalar gerekir.","This is the initial single-parabola estimate. If splitting the interval changes the value, finer panels are needed."));
                     AddStep(Tr("Hatayı azaltmak için aralıkları böl ve topla","Subdivide intervals and sum"),"I ≈ "+solution.Text,Tr("Her parçayı iki yarısının toplamıyla karşılaştır. Fark büyükse tekrar böl. Yeterince yakın sonuçları hata düzeltmesiyle topla.","Compare each panel with the sum of its two halves. Split again where they differ, then sum the converged pieces with error correction."));
                 }

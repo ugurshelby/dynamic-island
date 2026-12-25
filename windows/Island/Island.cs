@@ -217,18 +217,20 @@ internal sealed partial class Sidebar
                 else Expand(notice?.Kind=="media" ? "media" : "");
             };
             root.PreviewMouseWheel+=(_,e)=>{
+                if(OverScrollable(e.OriginalSource as DependencyObject))return;
                 e.Handled=true;
                 bool light=Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || layout=="quick" && lightHit?.IsMouseOver==true;
                 int delta=wheel.Read(e.Delta,Environment.TickCount64,Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
-                if(delta==0)return;
+                if(delta==0 || seekWheel?.Invoke(Math.Sign(delta)*5)==true)return;
                 if(light && D.Brightness>=0) host.SetBrightness(Math.Clamp(D.Brightness+delta,0,100));
                 else if (!light && D.Sound>=0) host.SetSound(Math.Clamp(D.Sound+delta,0,100),false);
             };
             BuildMenu();
-            collapse.Tick+=(_,_)=>{collapse.Stop();if (!root.IsMouseOver && !root.IsMouseCaptureWithin && !IsKeyboardFocusWithin && root.ContextMenu?.IsOpen!=true) Minimize();};
+            AcceptFiles();
+            collapse.Tick+=(_,_)=>{collapse.Stop();if (!draggingOut && !root.IsMouseOver && !root.IsMouseCaptureWithin && !IsKeyboardFocusWithin && root.ContextMenu?.IsOpen!=true) Minimize();};
             expiry.Tick+=(_,_)=>Expire();
             PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){e.Handled=true;Minimize();}};
-            Deactivated+=(_,_)=>{if(expanded && !root.IsMouseOver && !root.IsMouseCaptureWithin && root.ContextMenu?.IsOpen!=true)Minimize();};
+            Deactivated+=(_,_)=>{if(expanded && !draggingOut && !root.IsMouseOver && !root.IsMouseCaptureWithin && root.ContextMenu?.IsOpen!=true)Minimize();};
             SourceInitialized+=(_,_)=>{
                 Startup.HideFromAltTab(this);
                 HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(NoActivation);
@@ -256,12 +258,12 @@ internal sealed partial class Sidebar
         internal void BuildMenu()
         {
             root.ContextMenu=Menu((Tr("Hızlı denetimler","Quick controls"),()=>Expand("quick")),
-                (Tr("Bildirimler","Notifications"),()=>Expand("alerts")),(Tr("Odak sayacı","Focus timer"),()=>Expand("focus")),(Tr("Medya","Media"),()=>Expand("media")),
+                (Tr("Bildirimler","Notifications"),()=>Expand("alerts")),(Tr("Odak sayacı","Focus timer"),()=>Expand("focus")),(Tr("Medya","Media"),()=>Expand("media")),(Tr("Raf","Shelf"),()=>Expand("shelf")),
                 (Tr("Hesap makinesi","Calculator"),()=>Navigate(Page.Calculator)),(Tr("Kenar çubuğu","Sidebar"),()=>Navigate(Page.Home)),(Tr("Ada ayarları","Island settings"),()=>Navigate(Page.IslandSettings)));
             if (host.aiTools.Length==0) return;
             var limits=new System.Windows.Controls.MenuItem { Header=Tr("AI limitleri","AI limits") };
             limits.Click+=(_,_)=>Navigate(Page.Usage);
-            root.ContextMenu.Items.Insert(5,limits);
+            root.ContextMenu.Items.Insert(6,limits);
         }
 
         public void RefreshLocale()
@@ -370,6 +372,15 @@ internal sealed partial class Sidebar
             pending=null;
             if (queued!=null && Environment.TickCount64<pendingUntil) Notify(queued);
             else Draw();
+        }
+
+        Func<int,bool>? seekWheel;
+        System.Windows.Threading.DispatcherTimer? seekDelay;
+        static bool OverScrollable(DependencyObject? item)
+        {
+            for(;item is Visual;item=VisualTreeHelper.GetParent(item))
+                if(item is ScrollViewer {ScrollableHeight:>0})return true;
+            return false;
         }
 
         Canvas Frame(double w,double h,string key)

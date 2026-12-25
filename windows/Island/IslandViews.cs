@@ -107,6 +107,23 @@ internal sealed partial class Sidebar
                 if(!await D.Seek(target))host.Message(Tr("Oynatıcı konum değiştirmedi","Player did not seek"));
                 await host.PollMedia();
             }
+            // Turning the wheel quickly sends one request with the whole distance.
+            double wheeled=0;string wheelKey="";
+            var settle=seekDelay=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};
+            settle.Tick+=async (_,_)=>{
+                settle.Stop();
+                double seconds=wheeled;wheeled=0;previewTime=false;
+                if(D.Duration>0 && wheelKey==D.TrackKey)await CommitSeek(Math.Clamp((D.Elapsed+seconds)/D.Duration,0,1),wheelKey);
+            };
+            seekWheel=step=>{
+                if(!seek.IsMouseOver || scrubbing)return false;
+                if(wheelKey!=D.TrackKey){wheeled=0;wheelKey=D.TrackKey;}
+                wheeled+=step;previewTime=true;
+                double target=Math.Clamp(D.Elapsed+wheeled,0,D.Duration);
+                position.Text=Stamp(target);bar(target/D.Duration,false);
+                settle.Stop();settle.Start();
+                return true;
+            };
             void Thumb(bool visible)=>Fx.Fade(thumb,visible?1:0,Fx.Pointer?100:0);
             seek.MouseEnter+=(_,e)=>{PointAt(e);Thumb(true);};
             seek.MouseLeave+=(_,_)=>{if(!scrubbing){previewTime=false;Thumb(false);refresh?.Invoke();}};
@@ -115,6 +132,7 @@ internal sealed partial class Sidebar
                 e.Handled=true;
                 seek.Focus();
                 if(!seek.CaptureMouse())return;
+                settle.Stop();wheeled=0;
                 scrubbing=true;trackKey=D.TrackKey;
                 collapse.Stop();PointAt(e);
             };
@@ -132,6 +150,7 @@ internal sealed partial class Sidebar
             seek.PreviewKeyDown+=async (_,e)=>{
                 if(D.Duration<=0 || e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End))return;
                 e.Handled=true;
+                settle.Stop();wheeled=0;previewTime=false;
                 double step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 2 : 5;
                 double targetSec = e.Key switch {
                     Key.Home => 0, Key.End => D.Duration,
@@ -237,13 +256,14 @@ internal sealed partial class Sidebar
             if (disposed || root.IsMouseCaptureWithin && !host.preview) return;
             string mode=expanded?view:notice!=null?"event":host.Focusing?"countdown":D.HasMedia?"song":"rest";
             string state=mode switch {
-                "rest"=>ClockText+D.Battery+D.Wireless+history.Count,
+                "rest"=>ClockText+D.Battery+D.Wireless+history.Count+"/"+host.shelf.Count+D.MicrophoneMuted+host.awake,
+                "shelf"=>string.Join("|",host.shelf.Items),
                 "alerts"=>alertIndex+"/"+history.Count+"/"+host.notifications+"/"+host.EffectiveNoticeAccess()+"/"+history.FirstOrDefault()?.Title+history.FirstOrDefault()?.Text,
                 "event" when notice!.Level>=0=>notice.Kind+notice.Icon+notice.Title,
                 "event"=>notice!.ToString()+(notice.Kind=="media"?D.Art?.GetHashCode():0),
                 "countdown" or "focus"=>FocusTime.Length+"/"+host.paused+D.Playing+D.Title+silentCount+host.Focusing+D.Art?.GetHashCode(),
                 "media" or "song"=>D.TrackKey+D.Playing+D.BrowserMuted+D.CanPlay+D.CanPrevious+D.CanNext+D.Art?.GetHashCode()+D.Seekable+(int)D.Duration,
-                _=>D.Silent+"/"+(D.Sound>=0)+(D.Brightness>=0)+D.WifiOn+D.PairedRadio+D.Battery+ClockText
+                _=>D.Silent+"/"+(D.Sound>=0)+(D.Brightness>=0)+D.WifiOn+D.PairedRadio+D.Battery+ClockText+D.MicrophoneMuted+host.awake
             };
             // The bars move about a pixel per second, so drawing faster only costs power.
             progressClock.Interval=TimeSpan.FromMilliseconds(mode=="media"?250:1000);
@@ -251,6 +271,9 @@ internal sealed partial class Sidebar
             if(mode is not ("media" or "song") && !(mode=="event" && notice?.Kind=="media"))header=null;
             if(signature==mode+state && body!=null){refresh?.Invoke();return;}
             refresh=null;
+            seekWheel=null;seekDelay?.Stop();
+            var held=expanded && body?.IsKeyboardFocusWithin==true ? Keyboard.FocusedElement as UIElement : null;
+            Point at=held?.TranslatePoint(default,root) ?? default;
             signature=mode+state;
             switch(mode)
             {
@@ -261,14 +284,42 @@ internal sealed partial class Sidebar
                 case "focus": FocusCard();break;
                 case "quick": Quick();break;
                 case "alerts": Alerts();break;
+                case "shelf": ShelfCard();break;
                 default: Rest();break;
             }
+            if(held!=null)KeepFocus(at);
+        }
+
+        // The card is built again after a change. Keyboard focus stays on the control in the same place.
+        void KeepFocus(Point at)
+        {
+            if(body==null)return;
+            body.UpdateLayout();
+            UIElement? best=null;double distance=double.MaxValue;
+            void Look(DependencyObject parent)
+            {
+                for(int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++)
+                {
+                    var child=VisualTreeHelper.GetChild(parent,i);
+                    if(child is Control {Focusable:true,IsEnabled:true,IsVisible:true} control)
+                    {
+                        double d=(control.TranslatePoint(default,root)-at).LengthSquared;
+                        if(d<distance){best=control;distance=d;}
+                    }
+                    Look(child);
+                }
+            }
+            Look(body);
+            best?.Focus();
         }
 
         void Rest()
         {
             var c=Frame(116,30,"rest");
             if (history.Count>0) c.At(Round(Tr("Bildirimler","Notifications"),"bell",()=>Expand("alerts"),27,"Transparent",Azure,15),7,1.5);
+            else if (D.MicrophoneMuted==true) c.At(Round(Tr("Mikrofonu aç","Unmute microphone"),"micoff",host.ToggleMicrophone,27,"Transparent",Coral,15),7,1.5);
+            else if (host.shelf.Count>0) c.At(Round(Tr("Raf","Shelf"),"tray",()=>Expand("shelf"),27,"Transparent",Azure,15),7,1.5);
+            else if (host.awake) c.At(Icon("cup",15,Amber),13,7.5);
             else c.At(Icon(D.Wireless?Wifi:"offline",15,D.Wireless?White:Muted),13,7.5);
             Text(c,ClockText,32,5,51,13.5,White,true,true);
             c.At(Icon(D.Battery.Connected?"charging":D.Battery.Percent is >0 and <=20?"low":"battery",18,
@@ -324,16 +375,16 @@ internal sealed partial class Sidebar
             card.At(Round(Tr("Bildirimi kapat","Dismiss notification"),"close",Minimize,29,Tile,Muted,11),292,18);
         }
 
-        static int TabPosition(string name)=>name switch{"quick"=>0,"media"=>1,"focus"=>2,"alerts"=>3,_=>-1};
+        static int TabPosition(string name)=>name switch{"quick"=>0,"media"=>1,"focus"=>2,"alerts"=>3,"shelf"=>4,_=>-1};
         Canvas? tabBar;
         TranslateTransform tabMarker=null!;
-        readonly Path[] tabIcons=new Path[4];
+        readonly Path[] tabIcons=new Path[5];
         int tabIndex=-1;
         void Tabs(Canvas c,double top,string active)
         {
-            string[] modes=["quick","media","focus","alerts"];
-            string[] icons=["\uE9E9","\uE8D6","timer","bell"];
-            string[] captions=[Tr("Denetimler","Controls"),Tr("Medya","Media"),Tr("Odak","Focus"),Tr("Bildirimler","Alerts")];
+            string[] modes=["quick","media","focus","alerts","shelf"];
+            string[] icons=["\uE9E9","\uE8D6","timer","bell","tray"];
+            string[] captions=[Tr("Denetimler","Controls"),Tr("Medya","Media"),Tr("Odak","Focus"),Tr("Bildirimler","Alerts"),Tr("Raf","Shelf")];
             int index=TabPosition(active);
             double target=16+44*index;
             if(tabBar==null)
@@ -443,7 +494,10 @@ internal sealed partial class Sidebar
                 c.At(scroll,23,45);
                 c.At(Round(Tr("Daha yeni","Newer"),Back,()=>{alertIndex--;Draw();},33,Tile,White,13),20,117).IsEnabled=alertIndex>0;
                 c.At(Round(Tr("Daha eski","Older"),Forward,()=>{alertIndex++;Draw();},33,Tile,White,13),61,117).IsEnabled=alertIndex<history.Count-1;
-                c.At(ActionButton(Tr("Yalnızca adadan temizle","Clear from Island only"),Label(Tr("Adadan temizle","Clear from Island"),13),148,33,()=>{
+                c.At(Round(Tr("Bu bildirimi kaldır","Dismiss this alert"),"close",()=>{
+                    history.Remove(current);if(history.Count==0)silentCount=0;Draw();
+                },33,Tile,White,13),102,117);
+                c.At(ActionButton(Tr("Yalnızca adadan temizle","Clear from Island only"),Label(Tr("Hepsini temizle","Clear all"),13),148,33,()=>{
                     history.Clear();alertIndex=0;silentCount=0;Draw();
                 },Tile),196,117);
             }
@@ -530,7 +584,9 @@ internal sealed partial class Sidebar
                 (Tr("Wi-Fi ağları","Wi-Fi networks"),Wifi,D.WifiOn?Azure:Muted,()=>Navigate(Page.WifiList)),
                 (Tr("Bluetooth cihazları","Bluetooth devices"),Bt,D.PairedRadio?Azure:Muted,()=>Navigate(Page.BluetoothList)),
                 (D.Silent?Tr("Sesi aç","Unmute"):Tr("Sesi kapat","Mute"),D.Silent?"\uE74F":Speaker,D.Silent?Coral:White,()=>host.SetSound(null,!D.Silent)),
-                (Tr("Ekran parlaklığı","Screen brightness"),Sun,Amber,()=>Navigate(Page.Light)),
+                (D.MicrophoneMuted==true?Tr("Mikrofonu aç","Unmute microphone"):Tr("Mikrofonu kapat","Mute microphone"),D.MicrophoneMuted==true?"micoff":"mic",
+                    D.MicrophoneMuted switch{true=>Coral,false=>White,_=>Muted},host.ToggleMicrophone),
+                (host.awake?Tr("Ekran kapanabilsin","Let screen turn off"):Tr("Ekranı açık tut","Keep screen on"),"cup",host.awake?Amber:White,()=>host.KeepAwake(!host.awake)),
                 (Tr("Hızlı not","Quick note"),Pen,Mint,()=>Navigate(Page.Notes)),
                 (Tr("Hesap makinesi","Calculator"),"\uE8EF",Azure,()=>Navigate(Page.Calculator)),
                 (Tr("Ada ayarları","Island settings"),Gear,White,()=>Navigate(Page.IslandSettings))
@@ -538,17 +594,17 @@ internal sealed partial class Sidebar
             for(int i=0;i<actions.Length;i++)
             {
                 var a=actions[i];
-                c.At(Round(a.label,a.glyph,a.run,39,Tile,a.color,18),18+i*48,60);
+                c.At(Round(a.label,a.glyph,a.run,37,Tile,a.color,17),18+i*41.8,61);
             }
             var audioText=Text(c,D.Silent?Tr("Sessiz","Muted"):D.Sound<0?Tr("Ses kullanılamıyor","Audio unavailable"):Tr("Ses  ","Volume  ")+Percent(D.Sound),24,114,132,12,Muted);
-            var lightText=Text(c,D.Brightness<0?Tr("Ekran kullanılamıyor","Display unavailable"):Tr("Ekran  ","Display  ")+Percent(D.Brightness),204,114,132,12,Muted);
+            var lightText=Text(c,D.Brightness<0?Tr("Parlaklık kullanılamıyor","Brightness unavailable"):Tr("Ekran  ","Display  ")+Percent(D.Brightness),204,114,132,12,Muted);
             var audioBar=Progress(c,24,138,136,D.Silent?0:D.Sound/100d,White,4);
             var lightBar=Progress(c,204,138,136,D.Brightness/100d,Amber,4);
             var audioHit=LevelHit(c,24,false);
             lightHit=LevelHit(c,204,true);
             refresh=()=>{
                 audioText.Text=D.Silent?Tr("Sessiz","Muted"):D.Sound<0?Tr("Ses kullanılamıyor","Audio unavailable"):Tr("Ses  ","Volume  ")+Percent(D.Sound);
-                lightText.Text=D.Brightness<0?Tr("Ekran kullanılamıyor","Display unavailable"):Tr("Ekran  ","Display  ")+Percent(D.Brightness);
+                lightText.Text=D.Brightness<0?Tr("Parlaklık kullanılamıyor","Brightness unavailable"):Tr("Ekran  ","Display  ")+Percent(D.Brightness);
                 audioBar(D.Silent?0:D.Sound/100d,!root.IsMouseCaptureWithin);
                 lightBar(D.Brightness/100d,!root.IsMouseCaptureWithin);
                 if (D.Sound >= 0) audioHit.Value = D.Sound;

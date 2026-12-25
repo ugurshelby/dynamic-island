@@ -9,8 +9,8 @@ ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını a�
 ## Açma ve kapama
 
 - **İmleçle açma:** Gizli tutamağın, dar çubuğun üst okunun veya küçük Ada'nın üzerinde yaklaşık 180 ms dur. Etkileşime girmeden uzaklaştırırsan geri kapanır. Sürükleme sırasında açılmaz.
-- **Klavye kısayolları:** `Ctrl+Alt+K` paneli, `Ctrl+Alt+A` genişletilmiş Ada'yı açıp kapatır ve odaklar. İkisi de varsayılan olarak açıktır.
-- **Tepsi simgesi:** Sol tık paneli açar. Sağ tık menüsünden paneli açabilir, Ada'yı gösterip gizleyebilir, odağı başlatıp duraklatabilir, ayarlara geçebilir veya çıkabilirsin.
+- **Klavye kısayolları:** `Ctrl+Alt+K` paneli, `Ctrl+Alt+A` genişletilmiş Ada'yı açıp kapatır ve odaklar; `Ctrl+Alt+M` mikrofonu kapatıp açar. Hepsi varsayılan olarak açıktır.
+- **Tepsi simgesi:** Sol tık paneli açar. Sağ tık menüsünden paneli açabilir, Ada'yı gösterip gizleyebilir, odağı başlatıp duraklatabilir, ekranı açık tutabilir, ayarlara geçebilir veya çıkabilirsin.
 - **Geri ve kapatma:** Farenin geri tuşu, `Alt+Sol Ok` veya `Esc` bir adım geri gider. Grafikte önce açık liste kapanır, sonra tuş takımına dönersin. Ada'da `Esc` görünümü küçültür.
 - **Ekran alıntısı:** Windows'un alıntı aracını açar. Windows Ayarları'na yönlendirme yoktur.
 - **Kaldırma:** Ayarlardan *Windows ile başlat* seçeneğini kapat, Isoletta'dan çık ve klasörü sil.
@@ -22,10 +22,11 @@ Dişli simgesinden açılır. Kaydırılabilir listede şunlar bulunur:
 - **Ekran kenarı:** Sol veya Sağ.
 - **Dil:** Otomatik, Türkçe veya English. Panel, Ada ve tepsi menüsü anında güncellenir.
 - **Windows ile başlat:** Varsayılan olarak kapalıdır. Windows başlangıç kaydına `Isoletta` girdisini ekler veya kaldırır.
-- **Odak kaybında daralt**, **Üzerine gelince aç** (panel ve Ada için birlikte çalışır) ve **Hareketi azalt** (iki pencerede de geçiş hareketlerini kapatır; Windows animasyon ayarı da dikkate alınır, klavyeden sayfa geçişinde bekleme olmaz).
-- **Klavye kısayolları:** `Ctrl+Alt+K` ve `Ctrl+Alt+A` kısayollarını açıp kapatır. Bir kısayol başka uygulamada kullanımdaysa uyarı gösterir.
+- **Arka plana geçince daralt**, **Üzerine gelince aç** (panel ve Ada için birlikte çalışır) ve **Hareketi azalt** (iki pencerede de geçiş hareketlerini kapatır; Windows animasyon ayarı da dikkate alınır, klavyeden sayfa geçişinde bekleme olmaz).
+- **Klavye kısayolları:** `Ctrl+Alt+K`, `Ctrl+Alt+A` ve `Ctrl+Alt+M` kısayollarını açıp kapatır. Bir kısayol başka uygulamada kullanımdaysa uyarı gösterir.
 - **AI limit uyarısı:** Yalnızca desteklenen bir AI aracı kuruluysa görünür.
 - **Dinamik Ada:** Ada'yı açıp kapatabilir, tam ekranda gizleyebilir, bildirim önizlemesini açabilir veya bildirimleri kapatabilirsin.
+- **Güncellemeleri denetle:** Son sürümü GitHub'a sorar, yenisi varsa indirme sayfasını açar. Isoletta kendiliğinden denetlemez.
 - **Kenara gizle** ve **Isoletta'yı kapat**.
 
 ## Ada
@@ -33,8 +34,11 @@ Dişli simgesinden açılır. Kaydırılabilir listede şunlar bulunur:
 Ada, ana ekranın üst ortasında Isoletta ile aynı işlemde çalışır. Boşta saati, bağlantıyı ve pili gösterir. Tıklayınca hızlı denetimler açılır; müzik çalarken veya odak çalışırken genişler. Alt sıradaki simgelerle veya sağ tık menüsüyle görünümler arasında geçebilirsin.
 
 - **Tekerlek ve klavye:** Ada üzerinde tekerlek sesi, `Shift` + tekerlek parlaklığı, `Ctrl` küçük adımları ayarlar. Ses ve parlaklık değişimleri geçici gösterge açar. Ses, parlaklık ve zaman çizgileri sürüklenebilir, tekerlekle veya odaktayken ok tuşlarıyla ayarlanabilir.
+- **Raf:** Dosya veya klasörleri Ada'nın üzerine bırak, elinin altında beklesin. Tek tek veya *Hepsini sürükle* ile başka bir klasöre, uygulamaya veya mesaja taşı; tıklayınca açılır, sağ tıkta diğer işlemler var, `Delete` raftan kaldırır. Raf en çok 10 öğe alır, yalnızca konumlarını bellekte tutar ve uygulamadan çıkınca boşalır. Asıl dosyalar taşınmaz veya silinmez.
+- **Mikrofon:** Windows'un varsayılan mikrofonunu kapatır; hiçbir uygulama seni duymaz. Kapalıyken boştaki Ada kırmızı bir mikrofon gösterir, tıklayınca açılır.
+- **Ekranı açık tut:** Kapatana veya uygulamadan çıkana kadar ekranın ve bilgisayarın uyumasını önler. Şarjda değilken pil %20'ye inince kendiliğinden kapanır.
 - **Medya ve odak birlikte:** İkisi aynı anda etkinse kapak ile geri sayım aynı alanda görünür. Odağı başlatma, duraklatma, sürdürme ve bitirme iki yüzeyde aynı sayacı yönetir.
-- **Bildirimler:** Varsayılan olarak yalnızca gönderen uygulamayı gösterir. Mesaj önizlemesini açmak veya bildirimleri kapatmak için *Panel ayarları → Dinamik Ada* bölümünü kullan. Yalnızca Ada açıldıktan sonra gelen yeni bildirimler işlenir. Son 8 bildirim yalnız bellekte tutulur; zil simgesinden bakabilir, Windows'taki asıllarına dokunmadan Ada'dan temizleyebilirsin. Odak sırasında normal bildirimler sayılır ve bitişte özetlenir; Windows bildirim ayarları değişmez.
+- **Bildirimler:** Varsayılan olarak yalnızca gönderen uygulamayı gösterir. Mesaj önizlemesini açmak veya bildirimleri kapatmak için *Panel ayarları → Dinamik Ada* bölümünü kullan. Yalnızca Ada açıldıktan sonra gelen yeni bildirimler işlenir. Son 8 bildirim yalnız bellekte tutulur; zil simgesinden bakabilir, Windows'taki asıllarına dokunmadan tek tek veya topluca kaldırabilirsin. Odak sırasında normal bildirimler sayılır ve bitişte özetlenir; Windows bildirim ayarları değişmez.
 - **Durum ve tam ekran:** Uçak modu, ağ, USB, Bluetooth, şarj ve düşük pil uyarıları Windows'un bildirdiği durumlara göre görünür. Tam ekran algılandığında Ada varsayılan olarak gizlenir.
 
 ## Hesap makinesi
@@ -60,7 +64,7 @@ Klavyeden yaz veya tuşları kullan. Ondalık virgül ve nokta, parantezler, ör
 
 ### Grafik
 
-Her sekmeden `Ctrl+G` ile `5x^2` gibi ifadeleri çizebilirsin. Tekerlekle veya `Ctrl` + `+`/`−` ile yakınlaştır, sürükleyerek kaydır, çift tıklama veya `Ctrl+0` ile sıfırla. Yeni fonksiyon ekleyince baktığın bölge korunur. İmleci eğri üzerinde gezdirerek değerleri oku. Türev noktasında turuncu teğet, integral sınırlarında taralı alan görünür. Grafik sonlu örnekleme kullanır; çok hızlı değişimleri veya tekillikleri kaçırabilir.
+Her sekmeden `Ctrl+G` ile `5x^2` gibi ifadeleri çizebilirsin. Tekerlekle veya `Ctrl` + `+`/`−` ile yakınlaştır, sürükleyerek veya ok tuşlarıyla kaydır, çift tıklama veya `Ctrl+0` ile sıfırla. Yeni fonksiyon ekleyince baktığın bölge korunur. İmleci eğri üzerinde gezdirerek değerleri oku. Türev noktasında turuncu teğet, integral sınırlarında taralı alan görünür. Grafik sonlu örnekleme kullanır; çok hızlı değişimleri veya tekillikleri kaçırabilir.
 
 - **Ek fonksiyonlar:** `+ Fonksiyon` (`Ctrl+N`) ile 3 ek ifade girebilirsin (yalnız sağ taraf; boş satırlar atlanır). Uygulama kapanana veya *Temizle → Birlikte çiz* seçilene kadar korunur.
 - **Noktalar:** **Noktalar** (`Ctrl+M`) görünen x aralığındaki kökleri (renkli daire), kesişimleri (beyaz daire) ve yerel uç değerleri (baklava) listeler. Değerler sayısal yaklaşımdır: çok yakın noktalar, hızlı salınımlar, süreksizlikler ve dar tanım aralıkları için yakınlaştırarak kontrol et. Çakışan eğrilerin ortak aralıkları tek tek listelenmez. Yerel uçlar yalnızca iki taraftaki komşularla karşılaştırılır, tüm tanım kümesi anlamına gelmez.
@@ -101,6 +105,7 @@ Sol tık bağdaştırıcıyı açar veya kapatır. Sağ tık (veya odaktayken `S
 - **Sürgüler:** Tekerleğin bir çentiği 4 puandır (`Shift` ile 1 puan). Hassas kaydırma adımları birikir; ters yöne geçiş veya uzun ara kalanı sıfırlar. Hızlı ayar için sürükle. Odaktayken yukarı/aşağı oklar 4 puan (`Shift` ile 1), `Page Up`/`Page Down` 10 puan değiştirir; `Home`/`End` en düşük ve en yüksek düzeye gider.
 - **Hızlı işlemler:** Hoparlör sesi kapatır veya açar. Güneş simgesi ve sağ tık hazır düzeyleri gösterir.
 - **Dahili ekran:** Parlaklık, Windows WMI üzerinden erişilebilen dahili ekranı yönetir.
+- **Ses çıkışı:** Ses karıştırıcısının ilk satırı geçerli çıkışı gösterir. Başka birini seçersen Windows'un varsayılanı olur, aramalar da oraya geçer.
 - **Ses karıştırıcısı:** Varsayılan çıkıştaki etkin ve beklemedeki uygulama seslerini listeler. Uygulama sesi ve sessiz durumu ayrı ayarlanır; yeni oturumlar için *Yenile*'ye tıkla. Uygulama adı belirlenemezse işlem adı gösterilir.
 - **Pil ve güç:** Yüklü Windows güç planlarını listeler (Dengeli seçiliyken gizlenebilen standart planlar dahil), seçimi doğrudan uygular ve geçiş sonrası etkin planı doğrular.
 
@@ -122,6 +127,8 @@ Isoletta, kurulu komut satırı araçlarını boş bir geçici klasörden doğru
 
 - `%LOCALAPPDATA%\Isoletta\not.txt` — Hızlı not (düz metin).
 - `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel ve Ada ayarları.
+- `%LOCALAPPDATA%\Isoletta\errors.log`: Beklenmeyen bir hatanın teknik ayrıntıları. Yalnızca hata olursa yazılır (en çok 64 KB'lık iki dosya) ve hiçbir yere gönderilmez.
+- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: Limitini kota harcamadan bildiremeyen Claude Code sürümü; yeniden sorulmaması için tutulur.
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Yalnızca *Windows ile başlat* açıkken yazılır; kapatılınca silinir.
 - `%TEMP%\Isoletta` — AI araçlarını proje yönergeleri veya kancaları olmadan çalıştırmak için kullanılan boş klasör.
 
@@ -147,4 +154,5 @@ Derleme adımları ve katkı kuralları [CONTRIBUTING.md](../CONTRIBUTING.md) do
 | `--test-local` | Sessiz Windows oynatıcısı oluşturup komutları sınar (`local-check.log`). |
 | `--test-player` | Chrome'da [Checks/player.html](Checks/player.html) çalarken yalnızca test parçasına komut gönderir (`player-check.log`). |
 | `--same-brightness` | Dahili ekrandan okunan parlaklığı geri yazar ve doğrular. |
+| `--same-output` | Geçerli ses çıkışını yeniden seçer ve doğrular. |
 | `--probe-listener` | Windows bildirim listesinin okunup okunamadığını sınar. |

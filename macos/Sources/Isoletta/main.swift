@@ -18,6 +18,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
     var shades: [NSWindow] = []
     var item: NSStatusItem?
     var shown = true
+    private let hotKeys = HotKeys()
 
     private var primaryScreen: NSScreen? { NSScreen.screens.first }
 
@@ -50,7 +51,8 @@ final class Desktop: NSObject, NSApplicationDelegate {
             "right": false,
             "hoverOpen": true,
             "showIsland": true,
-            "hideInFullScreen": true
+            "hideInFullScreen": true,
+            "hotkeys": true
         ])
 
         let args = CommandLine.arguments
@@ -92,6 +94,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
             self?.buildMainMenu()
             self?.buildStatusMenu()
         }
+        state.onAwakeChange = { [weak self] in self?.buildStatusMenu() }
         state.onAppearanceChange = { [weak self] in self?.applyAppearance() }
 
         let panelLevel = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
@@ -136,6 +139,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
                        name: NSMenu.didBeginTrackingNotification, object: nil)
         nc.addObserver(self, selector: #selector(menuDidEndTracking),
                        name: NSMenu.didEndTrackingNotification, object: nil)
+        nc.addObserver(self, selector: #selector(hotKeyPressed(_:)), name: .isolettaHotKey, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(didWake),
             name: NSWorkspace.didWakeNotification, object: nil
@@ -221,6 +225,10 @@ final class Desktop: NSObject, NSApplicationDelegate {
         ] {
             menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
         }
+        let awake = NSMenuItem(title: Tr("Ekranı açık tut", "Keep screen on"), action: #selector(toggleAwake), keyEquivalent: "")
+        awake.target = self
+        awake.state = state.awake ? .on : .off
+        menu.insertItem(awake, at: 2)
         item?.menu = menu
     }
 
@@ -255,6 +263,7 @@ final class Desktop: NSObject, NSApplicationDelegate {
     private func applyAppearance() {
         let behavior = panelBehavior()
         let showIsland = UserDefaults.standard.object(forKey: "showIsland") as? Bool ?? true
+        hotKeys.apply(UserDefaults.standard.bool(forKey: "hotkeys"))
         place(false)
         for (surface, window) in zip([edge, island], panels) {
             window.collectionBehavior = behavior
@@ -276,17 +285,21 @@ final class Desktop: NSObject, NSApplicationDelegate {
         for (surface, window) in zip([edge, island], panels) {
             guard let target = surface.island ? primaryScreen : edgeScreen(right: right) else { continue }
             let size = surface.size(state)
+            // The visible frame leaves out a Dock that is on this edge.
             let x = surface.island ? target.frame.midX - size.width / 2 :
-                right ? target.frame.maxX - size.width : target.frame.minX
+                right ? target.visibleFrame.maxX - size.width : target.visibleFrame.minX
             let y: CGFloat
             if surface.island {
-                if target.safeAreaInsets.top > 0 {
-                    y = target.frame.maxY - size.height
-                } else {
-                    y = target.visibleFrame.maxY - 5 - size.height
-                }
+                // Stay below the camera housing, and below a menu bar that hides itself.
+                let reserved = max(target.safeAreaInsets.top, NSStatusBar.system.thickness)
+                y = min(target.visibleFrame.maxY, target.frame.maxY - reserved) - 5 - size.height
             } else {
                 y = target.visibleFrame.midY - size.height / 2
+            }
+            if !surface.open && window.isKeyWindow {
+                // Give the keyboard back to the app the user was working in.
+                window.orderOut(nil)
+                window.orderFrontRegardless()
             }
             let rect = CGRect(origin: CGPoint(x: x.rounded(), y: y.rounded()), size: size)
             if rect != window.frame {
@@ -330,6 +343,22 @@ final class Desktop: NSObject, NSApplicationDelegate {
         edge.show(pin: true)
     }
 
+    @objc func hotKeyPressed(_ notification: Notification) {
+        guard let id = (notification.object as? NSNumber)?.uint32Value else { return }
+        let surface = id == HotKeys.island ? island : edge
+        if shown && surface.open {
+            surface.close()
+            return
+        }
+        if surface.island && !UserDefaults.standard.bool(forKey: "showIsland") { return }
+        if !shown {
+            shown = true
+            applyAppearance()
+        }
+        surface.show(pin: true)
+    }
+
+    @objc func toggleAwake() { state.setAwake(!state.awake) }
     @objc func resetShade() { state.dim = 0 }
     @objc func quit() { NSApp.terminate(nil) }
 

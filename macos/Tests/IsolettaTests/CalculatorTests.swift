@@ -34,6 +34,12 @@ final class CalculatorTests: XCTestCase {
         super.tearDown()
     }
 
+    func testFormattedResultReadsBackAsTheSameNumber() throws {
+        for value in [1e-7, -2.5e-9, 1e10, 6.02e23] {
+            XCTAssertEqual(try engine.evaluate(CalculatorFormatter.format(value)), value, accuracy: abs(value) * 1e-5)
+        }
+    }
+
     // MARK: - Basic Arithmetic & Precedence
 
     func testBasicArithmeticAndPrecedence() throws {
@@ -506,8 +512,8 @@ final class CalculatorTests: XCTestCase {
         XCTAssertEqual(CalculatorFormatter.format(-0.0), "0")
         XCTAssertEqual(CalculatorFormatter.format(42.0), "42")
         XCTAssertEqual(CalculatorFormatter.format(0.1 + 0.2), "0.3")
-        XCTAssertEqual(CalculatorFormatter.format(1e12), "1e12")
-        XCTAssertEqual(CalculatorFormatter.format(2.5e-7), "2.5e-7")
+        XCTAssertEqual(CalculatorFormatter.format(1e12), "1E12")
+        XCTAssertEqual(CalculatorFormatter.format(2.5e-7), "2.5E-7")
         XCTAssertEqual(CalculatorFormatter.format(.infinity), "Tanımsız")
     }
 

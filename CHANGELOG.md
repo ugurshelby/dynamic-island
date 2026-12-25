@@ -2,6 +2,38 @@
 
 Isoletta follows [semantic versioning](https://semver.org). Each section below becomes the notes of its release.
 
+## 1.1.0
+
+New on Windows:
+
+- **Shelf**: drop files on Ada and they wait there until you drag them to another folder, app or message. The originals never move.
+- **Microphone**: mute or unmute it for every app from Ada or with `Ctrl+Alt+M`. Ada shows when it is off.
+- **Keep screen on**: one tap in Ada or the tray menu. It turns itself off when the battery reaches 20%.
+- **Audio output**: switch between speakers, headphones and displays at the top of the volume mixer.
+- **Check for updates** in settings. Isoletta asks GitHub only when you press it.
+- Single alerts can be dismissed from Ada, and the arrow keys move the graph.
+
+New on macOS:
+
+- **Keyboard shortcuts**: `⌃⌥K` opens the panel and `⌃⌥A` opens Ada.
+- **Keep screen on** in the menu bar menu.
+
+Fixed on Windows:
+
+- `2e+1` in the calculator is now Euler's number times two plus one. It was read as 20.
+- Fractions and powers draw `Ans`, `%`, `!` and `1.2e-3` where they belong, and `Ans` keeps the right value after you change the tab or the angle unit.
+- Pressing an operator after a symbolic result continues the expression instead of clearing it.
+- Keyboard focus stays in Ada when its content changes. Long alerts and the timeline scroll with the wheel.
+- Saved Wi-Fi networks are matched by their real name and security, not by the profile name.
+- Isoletta uses about a quarter less processor time at startup, and one unexpected error no longer closes it.
+- Resuming from sleep no longer announces devices that were already connected.
+
+Fixed on macOS:
+
+- Ada stays below the notch and a hidden menu bar, and the panel stays beside a Dock on the same edge.
+- Closing the panel returns the keyboard to the app you were using.
+- Isoletta stops asking a player every second after you decline access to it.
+
 ## 1.0.0
 
 First public release for Windows and macOS.

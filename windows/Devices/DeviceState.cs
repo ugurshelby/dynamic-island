@@ -19,6 +19,7 @@ internal sealed class DeviceState
     public bool Wireless, WifiOn, PairedRadio;
     public (int Percent, bool Connected, bool Saving) Battery = (-1,true,false);
     public int Sound = -1, Brightness = -1;
+    public bool? MicrophoneMuted; // null: no microphone
     public bool Silent, Playing, CanPlay, CanNext, CanPrevious, HasMedia;
     public string Title = Tr("Medya","Media"), Artist = "";
     public ImageSource? Art;
@@ -149,7 +150,8 @@ internal sealed class DeviceState
     public List<(string Key,string Label)> Sources { get; private set; } = [];
     public uint? BrowserAudio { get; private set; }
     public bool BrowserMuted { get; private set; }
-    public void Select(string? key) { Pinned = key; lastMixerScan = null; selectionVersion++; }
+    int pinnedFamily;
+    public void Select(string? key) { Pinned = key; pinnedFamily = 0; lastMixerScan = null; selectionVersion++; }
     public static int Rank(bool playing,bool current,bool paused,bool pinned,bool lastPlayed=false)
         // Windows can pick an older paused video after pausing the music.
         // Keep the last player while it still exists, unless another source is playing.
@@ -211,6 +213,14 @@ internal sealed class DeviceState
         if (revision != selectionVersion) return;
         if(!candidates.Any(c=>c.App==SourceName || c.Score>=10) && WaitingForPlayer())return;
         if(!candidates.Any(c=>c.Key==lastPlayingKey))lastPlayingKey=null;
+        // The numbers shift when a player closes, so a pin on a shifted number is no longer the user's choice.
+        if (Pinned != null && MediaError == null)
+        {
+            string family = Pinned[..Pinned.LastIndexOf('#')];
+            int alive = candidates.Count(c => c.Key[..c.Key.LastIndexOf('#')] == family);
+            if (pinnedFamily > alive) Pinned = null;
+            pinnedFamily = alive;
+        }
         Sources = candidates.Select(c=>(c.Key,c.App)).ToList();
         if (Pinned != null && Sources.All(c=>c.Key != Pinned)) Pinned = null;
         var best = candidates.OrderByDescending(c=>c.Score).FirstOrDefault();

@@ -6,7 +6,7 @@ $checks = Join-Path $out 'checks'
 Remove-Item $target, $checks -Recurse -Force -ErrorAction SilentlyContinue
 New-Item $checks -ItemType Directory -Force | Out-Null
 
-dotnet publish Isoletta.csproj -c Release -r win-x64 --self-contained true -o $target -p:DebugType=None -p:PublishReadyToRun=true
+dotnet publish Isoletta.csproj -c Release -r win-x64 --self-contained true -o $target -p:DebugType=None
 if ($LASTEXITCODE) { throw 'Publish failed' }
 
 $log = Join-Path $checks 'checks.log'
