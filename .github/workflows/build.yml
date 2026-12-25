@@ -28,18 +28,18 @@ jobs:
           persist-credentials: false
       - run: swift test --package-path macos
       - run: bash macos/package.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: Isoletta-macOS
           path: dist/Isoletta-macOS.dmg
           if-no-files-found: error
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: macOS-previews
           path: dist/previews/
           if-no-files-found: error
       - run: bash macos/live.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: macOS-live
@@ -56,7 +56,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: ./windows/package.ps1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: Isoletta-Windows
           path: dist/Isoletta-Windows-x64.zip
