@@ -4,7 +4,7 @@
 
 A control panel on the left or right edge of your desktop and a dynamic island (**Ada**) at the top center. Requires Windows 10 version 2004 or later (x64).
 
-Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 9 SDK is only needed to build from source.
+Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 10 SDK is only needed to build from source.
 
 ## Open and close
 
@@ -136,7 +136,7 @@ Third-party notices for Fluent UI System Icons and NAudio are in [NOTICE.txt](NO
 
 ## Checks for developers
 
-Build instructions and contribution rules live in [CONTRIBUTING.md](../CONTRIBUTING.md). Requires the .NET 9 SDK on Windows.
+Build instructions and contribution rules live in [CONTRIBUTING.md](../CONTRIBUTING.md). Requires the .NET 10 SDK on Windows.
 
 ```powershell
 ./windows/package.ps1                      # publish dist/Isoletta, run --check, build ZIP

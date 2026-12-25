@@ -20,6 +20,10 @@ New on macOS:
 
 Fixed on Windows:
 
+- The edge panel no longer opens black, with its content cut off or missing.
+- The volume and brightness bars move straight to the new level. They used to jump to the end after each step.
+- Ada follows the volume keys and other apps at once instead of up to a second later.
+- Isoletta now runs on .NET 10, which receives security fixes until November 2028. Support for .NET 9 has ended.
 - `2e+1` in the calculator is now Euler's number times two plus one. It was read as 20.
 - Fractions and powers draw `Ans`, `%`, `!` and `1.2e-3` where they belong, and `Ans` keeps the right value after you change the tab or the angle unit.
 - Pressing an operator after a symbolic result continues the expression instead of clearing it.

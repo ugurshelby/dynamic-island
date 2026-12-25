@@ -13,7 +13,7 @@ Bug reports, translations and pull requests are welcome in English or Turkish.
 
 ## Build and check
 
-**Windows**, with the .NET 9 SDK:
+**Windows**, with the .NET 10 SDK:
 
 ```powershell
 dotnet run --project windows      # run from source

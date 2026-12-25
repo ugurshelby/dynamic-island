@@ -34,8 +34,32 @@ internal static class Hardware
         return audioDevices.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia);
     }
 
+    // Reports a change made with the volume keys or by another app.
+    internal static Action? SoundChanged;
+    static MMDevice? watchedOutput;
+    static AudioEndpointVolume? watchedVolume;
+    static string watchedId = "";
+
+    static void WatchOutput(MMDevice current)
+    {
+        if (SoundChanged == null || Thread.CurrentThread.GetApartmentState() != ApartmentState.MTA || current.ID == watchedId) return;
+        StopWatchingOutput();
+        watchedOutput = audioDevices!.GetDevice(current.ID);
+        watchedVolume = watchedOutput.AudioEndpointVolume;
+        watchedVolume.OnVolumeNotification += _ => SoundChanged?.Invoke();
+        watchedId = current.ID;
+    }
+
+    static void StopWatchingOutput()
+    {
+        try { watchedOutput?.Dispose(); }
+        catch (Exception) { }
+        watchedOutput = null; watchedVolume = null; watchedId = "";
+    }
+
     static void ResetAudio()
     {
+        StopWatchingOutput();
         try { audioDevices?.Dispose(); }
         catch (Exception) { }
         audioDevices = null;
@@ -48,6 +72,8 @@ internal static class Hardware
             try
             {
                 using var device = DefaultRenderDevice();
+                try { WatchOutput(device); }
+                catch (Exception) { StopWatchingOutput(); }
                 var volume = device.AudioEndpointVolume;
                 if (level.HasValue) volume.MasterVolumeLevelScalar = Math.Clamp(level.Value,0,100)/100f;
                 if (mute.HasValue) volume.Mute = mute.Value;

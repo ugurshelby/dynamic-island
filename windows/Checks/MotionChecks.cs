@@ -37,7 +37,9 @@ internal sealed partial class Sidebar
                 {
                     foreach(var clock in new[]{horizontal,vertical})
                         clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ms),TimeSeekOrigin.BeginTime);
+                    ClipPages();
                     double visible=sign*shellScale.ScaleX*W;
+                    Verify(pages.Clip.IsFrozen,"clip is fixed for each frame");
                     Verify(visible>=last && visible<=W+.01,"edge direction");
                     Verify(Math.Abs(pages.Clip.Bounds.Width-visible)<.05,"clip follows edge");
                     stage.Measure(new Size(W,H));
@@ -57,6 +59,10 @@ internal sealed partial class Sidebar
                 BackOne(false);Verify(page==Page.Rail,"first back");
                 BackOne(false);Verify(page==Page.Handle,"second back");
             }
+            Fx.Reduce=false;
+            var meter=new TranslateTransform(12,0);
+            Fx.To(meter,TranslateTransform.XProperty,4,160);
+            Verify(meter.ReadLocalValue(TranslateTransform.XProperty) is 4d,"an animation ends on its own value");
             Fx.Reduce=true;
             var move=new TranslateTransform(12,0);
             Fx.To(move,TranslateTransform.XProperty,0,160);

@@ -18,7 +18,7 @@ if ($check.ExitCode -ne 0 -or !(Select-String -Path $log -Pattern 'Checks comple
 
 Copy-Item ..\LICENSE, NOTICE.txt -Destination $target
 $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
-$runtime = Get-ChildItem (Join-Path $packages 'microsoft.netcore.app.runtime.win-x64\9.*') -Directory |
+$runtime = Get-ChildItem (Join-Path $packages 'microsoft.netcore.app.runtime.win-x64\10.*') -Directory |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 Copy-Item "$runtime\LICENSE.TXT" "$target\DOTNET-LICENSE.txt"
 Copy-Item "$runtime\THIRD-PARTY-NOTICES.TXT" "$target\DOTNET-NOTICES.txt"

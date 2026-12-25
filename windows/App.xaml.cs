@@ -183,6 +183,7 @@ internal sealed partial class Sidebar : Window
         catch (Exception) { preferencesUnread = true; }
         Startup.RepairAutoStart();
         device.MediaChanged=()=>Dispatcher.BeginInvoke(QueueMediaRefresh);
+        Hardware.SoundChanged=()=>Dispatcher.BeginInvoke(SoundMoved);
         mediaDelay.Tick+=(_,_)=>{mediaDelay.Stop();_=PollMedia();};
         PositionPanel();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
@@ -198,6 +199,7 @@ internal sealed partial class Sidebar : Window
         };
         Closed += (_,_) => {
             closing = true;
+            Hardware.SoundChanged = null;
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplayChanged;
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= UserPreferenceChanged;
             Microsoft.Win32.SystemEvents.PowerModeChanged -= PowerChanged;
@@ -435,11 +437,11 @@ internal sealed partial class Sidebar : Window
             bool dueBrightness = device.Brightness < 0
                 ? (full || lastBrightnessPoll == 0)
                 : now - lastBrightnessPoll >= 10_000;
-            if (dueBrightness && (islandActive || page is Page.Home or Page.Light) && !writingLight)
+            if (dueBrightness && (islandActive || page is Page.Home or Page.Light) && !LightMoving)
             {
                 lastBrightnessPoll = now;
                 int read = await Task.Run(() => Hardware.Brightness());
-                if (lv == lightVersion && !writingLight && (read >= 0 || device.Brightness < 0)) device.Brightness = read;
+                if (lv == lightVersion && !LightMoving && (read >= 0 || device.Brightness < 0)) device.Brightness = read;
                 UpdateLabels();
             }
             if (full && islandActive && !writingMicrophone)
@@ -499,7 +501,36 @@ internal sealed partial class Sidebar : Window
             }
         }
         finally{writingSound=false;UpdateLabels();}
+        if(soundMoved)SoundMoved();
     }
+
+    bool readingSound, soundMoved;
+    // Volume keys and other apps change the level between two polls.
+    async void SoundMoved()
+    {
+        soundMoved = true;
+        if (readingSound || closing) return;
+        readingSound = true;
+        try
+        {
+            while (soundMoved && !writingSound && (island is { IsHidden: false } || page is Page.Home or Page.Volume))
+            {
+                soundMoved = false;
+                int version = soundVersion;
+                var audio = await Task.Run(() => Hardware.Sound());
+                if (closing) break;
+                if (version != soundVersion || writingSound) { soundMoved = true; continue; }
+                (device.Sound,device.Silent) = audio;
+                UpdateLabels();
+            }
+        }
+        finally { readingSound = false; }
+    }
+
+    // The display reports each step of a change late. Those reports must not move the level back.
+    long lightSettled;
+    internal bool lightMissed;
+    internal bool LightMoving => writingLight || Environment.TickCount64 < lightSettled;
 
     async void SetBrightness(int level)
     {
@@ -526,7 +557,14 @@ internal sealed partial class Sidebar : Window
                 await Task.Delay(55);
             }
         }
-        finally { writingLight = false; UpdateLabels(); }
+        finally { writingLight = false; lightSettled = Environment.TickCount64 + 500; UpdateLabels(); }
+        await Task.Delay(550);
+        if (!lightMissed || LightMoving || closing) return;
+        lightMissed = false;
+        int version = lightVersion, read = await Task.Run(() => Hardware.Brightness());
+        if (read < 0 || version != lightVersion || closing) return;
+        device.Brightness = read;
+        UpdateLabels();
     }
 
     async void ControlMedia(int direction)

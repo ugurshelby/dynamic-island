@@ -261,7 +261,8 @@ internal sealed partial class Sidebar
             {
                 int value=Convert.ToInt32(args.NewEvent["Brightness"]);
                 Dispatcher.BeginInvoke(new Action(()=>{
-                    if(disposed || host.writingLight || value is <0 or >100)return;
+                    if(disposed || value is <0 or >100)return;
+                    if(host.LightMoving){host.lightMissed=true;return;}
                     D.Brightness=value; host.UpdateLabels();
                 }));
             }

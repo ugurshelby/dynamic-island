@@ -28,7 +28,9 @@ internal static class Fx
     internal static void To(Animatable target,DependencyProperty property,double end,int ms,bool drawer=false,double? start=null)
     {
         double from=start??(double)target.GetValue(property);
-        target.SetCurrentValue(property,end);
+        // A clip or transform shows its local value when the clock stops. SetCurrentValue does not
+        // change that value, so the last frame would jump to the property's default.
+        target.SetValue(property,end);
         target.BeginAnimation(property,ms>0 && Enabled && Math.Abs(end-from)>.0001?Tween(from,end,ms,drawer):null);
     }
 
@@ -100,16 +102,32 @@ internal sealed partial class Sidebar
 {
     readonly Canvas pages=Surface(W,H);
 
-    void ClipPages()
+    void ClipPages(bool settled=false)
     {
-        // Share the exact animated transform with the shell instead of moving
-        // individual controls, so invisible pixels never intercept a click.
+        // The content is cut to the shell, so invisible pixels never intercept a click.
+        // WPF does not redraw a clip whose own transform is animated: the panel then opens
+        // black, cut to the size it started from. Every frame gets a fixed clip instead.
+        var place=settled?new ScaleTransform(right?-1:1,1).Value:shellScale.Value;
+        place.Translate(Canvas.GetLeft(shape),Canvas.GetTop(shape));
         var mask=shape.Data.Clone();
-        var group=new TransformGroup();
-        group.Children.Add(shellScale);
-        group.Children.Add(new TranslateTransform(Canvas.GetLeft(shape),Canvas.GetTop(shape)));
-        mask.Transform=group;
+        mask.Transform=new MatrixTransform(place);
+        mask.Freeze();
         pages.Clip=mask;
+    }
+
+    long clipUntil;
+    void FollowShell(int duration)
+    {
+        clipUntil=Environment.TickCount64+duration+100;
+        CompositionTarget.Rendering-=ClipFrame;
+        CompositionTarget.Rendering+=ClipFrame;
+    }
+    void ClipFrame(object? sender,EventArgs e)
+    {
+        // The last clip is the full shell, even when a busy computer starts the animation late.
+        bool settled=Environment.TickCount64>=clipUntil;
+        if(settled)CompositionTarget.Rendering-=ClipFrame;
+        ClipPages(settled);
     }
 
     void BackOne(bool animated)
@@ -138,6 +156,7 @@ internal sealed partial class Sidebar
         {
             Fx.To(shellScale,ScaleTransform.ScaleXProperty,side,duration,true,side*oldWidth/width);
             Fx.To(shellScale,ScaleTransform.ScaleYProperty,1,duration,true,oldHeight/height);
+            FollowShell(duration);
         }
         bool returning=page==Page.Home || page==Page.Settings && prev==Page.IslandSettings;
         double offset=resize?(opening?-12:6):returning?-10:12;

@@ -4,7 +4,7 @@
 
 Windows masaüstünde sol veya sağ kenara yaslanan kontrol paneli ve üst ortada duran dinamik ada (**Ada**). Windows 10 sürüm 2004 veya üzeri (x64) gerektirir.
 
-ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. DLL ve JSON dosyaları ile `runtimes` klasörünü yanında tut. .NET pakete dahildir; .NET 9 SDK yalnızca kaynak koddan derlemek için gerekir.
+ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. DLL ve JSON dosyaları ile `runtimes` klasörünü yanında tut. .NET pakete dahildir; .NET 10 SDK yalnızca kaynak koddan derlemek için gerekir.
 
 ## Açma ve kapama
 
@@ -136,7 +136,7 @@ Fluent UI System Icons ve NAudio bildirimleri [NOTICE.txt](NOTICE.txt) dosyasın
 
 ## Geliştiriciler için kontroller
 
-Derleme adımları ve katkı kuralları [CONTRIBUTING.md](../CONTRIBUTING.md) dosyasındadır. Windows'ta .NET 9 SDK gerekir.
+Derleme adımları ve katkı kuralları [CONTRIBUTING.md](../CONTRIBUTING.md) dosyasındadır. Windows'ta .NET 10 SDK gerekir.
 
 ```powershell
 ./windows/package.ps1                      # dist/Isoletta derle, --check çalıştır, ZIP oluştur
