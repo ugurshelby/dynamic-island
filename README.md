@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/icon.svg" width="88" height="88" alt=""></p>
 <h1 align="center">Isoletta</h1>
 <p align="center">
-  A control panel on the edge of your screen and a dynamic island at the top.<br>
+  A control panel on the edge of your screen and a small live island at the top.<br>
   For Windows and macOS. Free, open source, no account.
 </p>
 <p align="center">
@@ -34,7 +34,7 @@ The panel waits at the edge of the screen as a thin handle. Move the pointer to 
 
 ![Remaining 5-hour and weekly limits for Claude, Codex and Antigravity](docs/images/readme/en/limits.webp)
 
-**Ada holds things for you.** On Windows, drop files on Ada, open the folder or message you need, and drag them out again. Mute your microphone for every app or keep the screen on from the same place.
+**Ada holds things for you.** On Windows, drop files on Ada, open the folder or message you need, and drag them out again. Mute every active microphone in Windows or keep the screen on from the same place.
 
 Quick notes, a focus timer, volume per app, audio output, Wi-Fi and Bluetooth lists, and screenshots are in the same panel.
 
@@ -57,7 +57,7 @@ What your device offers can differ by hardware and permissions. The [Windows gui
 
 ## Install
 
-**Windows 10 2004 or later, x64.** Extract the whole ZIP and open `Isoletta\Isoletta.exe`. .NET is included. To remove Isoletta, turn off *Start with Windows* in settings, quit and delete the folder.
+**Windows 10 2004 or later, x64.** Extract the whole ZIP to a folder that can stay, such as `%LOCALAPPDATA%\Programs`, and open `Isoletta\Isoletta.exe`. .NET is included. [Update, check and remove](windows/README.md#install-update-and-remove)
 
 **macOS 13 or later, Apple silicon and Intel.** Open the DMG, drag Isoletta to Applications and start it from there.
 

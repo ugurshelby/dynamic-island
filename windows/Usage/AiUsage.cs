@@ -19,13 +19,16 @@ internal sealed record UsageReport(string Tool,UsageState State,UsageGroup[] Gro
 
 // Reads the limits that the installed command line tools report about themselves.
 // Isoletta never opens their credential files and never sends a prompt to a model.
+// Claude Code answers /usage itself. A version without that command would send the text to a model,
+// so the call names a model that does not exist: Anthropic then refuses it and no quota is spent.
 internal static class AiUsage
 {
     public const string Claude="Claude",Codex="Codex",Antigravity="Antigravity";
     public static readonly string[] Tools=[Claude,Codex,Antigravity];
     static readonly TimeSpan Patience=TimeSpan.FromSeconds(45);
     static readonly string Home=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    // Remembers the exact program that spent quota on /usage, so a restart does not ask it again.
+    internal static readonly string[] ClaudeCall=["-p","/usage","--model","isoletta-reads-limits-only","--fallback-model","isoletta-no-fallback","--output-format","json","--no-session-persistence"];
+    // Remembers the exact program that took /usage for a prompt, so a restart does not ask it again.
     static readonly string BlockFile=Path.Combine(Sidebar.Folder,"claude-usage-blocked.txt");
     static string Fingerprint(string path)=>path+"|"+File.GetLastWriteTimeUtc(path).Ticks;
     static bool ClaudeBlocked(string path)
@@ -42,6 +45,7 @@ internal static class AiUsage
         return report;
     }
     static bool claudeBlocked;
+    internal static bool TakeClaudeBlock(){bool was=claudeBlocked;claudeBlocked=false;return was;}
 
     public static string? Locate(string tool)
     {
@@ -106,7 +110,7 @@ internal static class AiUsage
             return tool switch
             {
                 Claude when claudeBlocked || ClaudeBlocked(path)=>Failed(tool,Tr("Bu Claude Code sürümü desteklenmiyor","This Claude Code version is not supported")),
-                Claude=>BlockClaude(path,ParseClaude(await Capture(path,["-p","/usage","--output-format","json","--no-session-persistence"],limit.Token),DateTimeOffset.Now)),
+                Claude=>BlockClaude(path,ParseClaude(await Capture(path,ClaudeCall,limit.Token),DateTimeOffset.Now)),
                 Codex=>ParseCodex(await AskCodex(path,limit.Token)),
                 _=>ParseAntigravity(await Capture(path,["usage","--json"],limit.Token)),
             };
@@ -241,8 +245,7 @@ internal static class AiUsage
     {
         using var document=JsonDocument.Parse(json);
         var root=document.RootElement;
-        // A version that does not know /usage would treat it as a prompt and spend quota.
-        // Never ask such a version twice.
+        // A turn means that this version took /usage for a prompt. Never ask it twice.
         if(root.TryGetProperty("num_turns",out var turns) && turns.ValueKind==JsonValueKind.Number && turns.GetInt32()>0)
         {
             claudeBlocked=true;

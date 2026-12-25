@@ -20,6 +20,13 @@ internal static class UsageChecks
         Require(claude.Details.Length==2,"Claude details");
         Require(Throws(()=>AiUsage.ParseClaude("""{"num_turns":0,"result":"Please log in"}""",now)),"signed out");
 
+        // The impossible model is what keeps an unknown version from spending quota.
+        int model=Array.IndexOf(AiUsage.ClaudeCall,"--model");
+        int spare=Array.IndexOf(AiUsage.ClaudeCall,"--fallback-model");
+        Require(model>0 && AiUsage.ClaudeCall[model+1]=="isoletta-reads-limits-only" && spare>0 && AiUsage.ClaudeCall[spare+1]=="isoletta-no-fallback","Claude call cannot reach a model");
+        var refused=AiUsage.ParseClaude("""{"num_turns":1,"is_error":true,"result":"There's an issue with the selected model"}""",now);
+        Require(refused.State==UsageState.Failed && AiUsage.TakeClaudeBlock(),"unsupported Claude version");
+
         var codex=AiUsage.ParseCodex("""{"rateLimits":{"primary":{"usedPercent":100,"windowDurationMins":300,"resetsAt":1798116720},"secondary":{"usedPercent":77,"windowDurationMins":10080,"resetsAt":1798435800}}}""");
         Require(codex.Main!.Windows is [{Weekly:false,Left:0,Reset:not null},{Weekly:true,Left:23}],"Codex limits");
         Require(AiUsage.ParseCodex("""{"rateLimits":{"primary":null,"secondary":{"usedPercent":5}}}""").Main!.Windows is [{Weekly:true,Left:95,Reset:null}],"Codex partial");

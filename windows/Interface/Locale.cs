@@ -14,8 +14,9 @@ internal static class Locale
         get=>choice;
         set=>choice=Choices.Contains(value)?value:"auto";
     }
-    static readonly bool systemTurkish=CultureInfo.InstalledUICulture.TwoLetterISOLanguageName=="tr" ||
-        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="tr";
+    // The language that Windows shows to this user. The installation language can differ, for example on an imported PC.
+    internal static bool FollowsTurkish(CultureInfo shown)=>shown.TwoLetterISOLanguageName=="tr";
+    static readonly bool systemTurkish=FollowsTurkish(CultureInfo.CurrentUICulture);
     public static bool Turkish=>choice=="tr" || choice=="auto" && systemTurkish;
     public static CultureInfo Culture=>CultureInfo.GetCultureInfo(Turkish?"tr-TR":"en-US");
     public static string Tr(string tr,string en)=>Turkish?tr:en;

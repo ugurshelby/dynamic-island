@@ -24,14 +24,39 @@ internal sealed class DeviceState
     public string Title = Tr("Medya","Media"), Artist = "";
     public ImageSource? Art;
     public bool RadioBusy { get; private set; }
-    public async Task RefreshConnections()
+
+    public Action? LinksChanged;
+    IReadOnlyList<Radio>? radioList;
+    long radiosListed;
+    void RadioMoved(Radio sender, object args) => LinksChanged?.Invoke();
+
+    // The list only changes with the hardware. Between two lists each radio reports its own switch.
+    async Task<IReadOnlyList<Radio>> Radios(bool fresh)
+    {
+        long now = Environment.TickCount64;
+        if (radioList != null && !fresh && now - radiosListed < 60_000) return radioList;
+        var list = await Radio.GetRadiosAsync();
+        DropRadios();
+        if (LinksChanged != null) foreach (var item in list) item.StateChanged += RadioMoved;
+        radiosListed = now;
+        return radioList = list;
+    }
+
+    void DropRadios()
+    {
+        foreach (var old in radioList ?? []) try { old.StateChanged -= RadioMoved; } catch (Exception) { }
+        radioList = null;
+    }
+
+    public async Task RefreshConnections(bool fresh = true)
     {
         Battery = Hardware.Battery();
         try
         {
-            var radios = await Radio.GetRadiosAsync();
-            var bluetooth = radios.FirstOrDefault(r => r.Kind == RadioKind.Bluetooth);
-            var wifi = radios.FirstOrDefault(r => r.Kind == RadioKind.WiFi);
+            var radios = await Radios(fresh);
+            // A computer can have two adapters. The button stands for all of them.
+            var bluetooth = radios.Where(r => r.Kind == RadioKind.Bluetooth).MaxBy(r => r.State == RadioState.On);
+            var wifi = radios.Where(r => r.Kind == RadioKind.WiFi).MaxBy(r => r.State == RadioState.On);
             PairedRadio = bluetooth?.State == RadioState.On;
             BluetoothLink = bluetooth == null ? Link.None : PairedRadio ? Link.On : Link.Off;
             Bluetooth = bluetooth == null ? Tr("Bulunamadı","Not found") : PairedRadio ? Tr("Açık","On") : Tr("Kapalı","Off");
@@ -43,9 +68,18 @@ internal sealed class DeviceState
         }
         catch (Exception)
         {
+            DropRadios();
             WifiLink = BluetoothLink = Link.None;
             Wifi = Bluetooth = Tr("Erişilemiyor","Unavailable");
         }
+    }
+
+    // Any adapter that is on makes the button say "turn off", so the press turns off every one that is on.
+    internal static (RadioState Target, int[] Change) Plan(RadioState[] states)
+    {
+        bool off = states.Contains(RadioState.On);
+        return (off ? RadioState.Off : RadioState.On,
+            [.. Enumerable.Range(0, states.Length).Where(i => states[i] == RadioState.On == off && states[i] != RadioState.Disabled)]);
     }
 
     public async Task<string?> ToggleRadio(bool wifi)
@@ -57,14 +91,15 @@ internal sealed class DeviceState
             var access = await Radio.RequestAccessAsync();
             if (access != RadioAccessStatus.Allowed) return Tr("Windows erişime izin vermedi","Windows denied access");
             var radios = await Radio.GetRadiosAsync();
-            var r = radios.FirstOrDefault(x=>x.Kind == (wifi ? RadioKind.WiFi : RadioKind.Bluetooth));
-            if (r == null) return Tr("Bağdaştırıcı bulunamadı","Adapter not found");
-            if (r.State == RadioState.Disabled) return Tr("Donanım devre dışı","Hardware disabled");
-            var target = r.State == RadioState.On ? RadioState.Off : RadioState.On;
-            if (await r.SetStateAsync(target) != RadioAccessStatus.Allowed) return Tr("Değişiklik reddedildi","Change was denied");
+            var kind = radios.Where(x=>x.Kind == (wifi ? RadioKind.WiFi : RadioKind.Bluetooth)).ToArray();
+            if (kind.Length == 0) return Tr("Bağdaştırıcı bulunamadı","Adapter not found");
+            var (target, change) = Plan([.. kind.Select(x=>x.State)]);
+            if (change.Length == 0) return Tr("Donanım devre dışı","Hardware disabled");
+            foreach (int n in change)
+                if (await kind[n].SetStateAsync(target) != RadioAccessStatus.Allowed) return Tr("Değişiklik reddedildi","Change was denied");
             for (int i=0;i<24;i++)
             {
-                if (r.State == target) return null;
+                if (change.All(n => kind[n].State == target)) return null;
                 await Task.Delay(125);
             }
             return Tr("Cihaz yanıt vermedi","Device did not respond");
@@ -119,7 +154,17 @@ internal sealed class DeviceState
             catch(Exception){ /* The regular sample is also available without events. */ }
         }
     }
-    public void StopTracking(){Follow(null);MediaChanged=null;}
+    void OnSessions(GlobalSystemMediaTransportControlsSessionManager sender,SessionsChangedEventArgs args)=>MediaChanged?.Invoke();
+    void OnCurrent(GlobalSystemMediaTransportControlsSessionManager sender,CurrentSessionChangedEventArgs args)=>MediaChanged?.Invoke();
+    // A cover, a seek or a new track is still settling, so the next sample cannot wait.
+    public bool MediaPending=>recheckArt>0 || seekRequest!=null || obsoleteSample!=null || sessionGap!=null;
+    void DropManager()
+    {
+        try { if (manager != null) { manager.SessionsChanged -= OnSessions; manager.CurrentSessionChanged -= OnCurrent; } }
+        catch (Exception) { }
+        manager = null;
+    }
+    public void StopTracking(){Follow(null);MediaChanged=null;DropManager();DropRadios();}
 
     internal static bool KeepSeek(bool sameTrack,bool sameState,double gap,bool playing,
         DateTimeOffset last,DateTimeOffset before)
@@ -187,7 +232,11 @@ internal sealed class DeviceState
         MediaError = null;
         try
         {
-            manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+            if (manager == null)
+            {
+                manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+                if (MediaChanged != null) { manager.SessionsChanged += OnSessions; manager.CurrentSessionChanged += OnCurrent; }
+            }
             var current = manager.GetCurrentSession();
             var sessions = manager.GetSessions().ToList();
             if (sessions.Count == 0 && current != null) sessions.Add(current);
@@ -208,7 +257,7 @@ internal sealed class DeviceState
                 catch (Exception) { /* Another tab may have closed. */ }
             }
         }
-        catch (Exception) { manager = null; MediaError = Tr("Windows medya erişimi yok","No Windows media access"); }
+        catch (Exception) { DropManager(); MediaError = Tr("Windows medya erişimi yok","No Windows media access"); }
 
         if (revision != selectionVersion) return;
         if(!candidates.Any(c=>c.App==SourceName || c.Score>=10) && WaitingForPlayer())return;
@@ -408,7 +457,10 @@ internal sealed class DeviceState
     {
         var target = session;
         if (BrowserAudio is uint pid && direction == 0)
-            return Hardware.Mixer(pid,mute:!BrowserMuted).Any(a=>a.Mute != BrowserMuted);
+        {
+            bool before = BrowserMuted;
+            return await Task.Run(()=>Hardware.Mixer(pid,mute:!before).Any(a=>a.Pid==pid && a.Mute != before));
+        }
         if (target == null) return false;
         try
         {

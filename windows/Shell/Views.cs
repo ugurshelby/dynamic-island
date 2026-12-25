@@ -250,10 +250,14 @@ internal sealed partial class Sidebar
         if (page != Page.Notes || noteBox == null || noteFrame == null || noteRecovery != null) return;
         noteBox.Height = noteFrame.Height = 224;
         noteRecovery = panel.At(Surface(312, 36), 24, 384);
-        noteRecovery.At(ActionButton(Tr("Tekrar dene","Retry"), Label(Tr("Tekrar dene","Retry"), 13.5, White, true), 148, 36, () => SaveNote(), Tile), 0, 0);
-        noteRecovery.At(ActionButton(Tr("Kaydetmeden çık","Leave without saving"), Label(Tr("Kaydetmeden çık","Leave without saving"), 13.5, Coral, true), 156, 36, () => {
+        bool quit = quitting;
+        noteRecovery.At(ActionButton(Tr("Tekrar dene","Retry"), Label(Tr("Tekrar dene","Retry"), 13.5, White, true), 148, 36, () => {
+            if (SaveNote() && quit) Close();
+        }, Tile), 0, 0);
+        string leave = quit ? Tr("Kaydetmeden kapat","Quit without saving") : Tr("Kaydetmeden çık","Leave without saving");
+        noteRecovery.At(ActionButton(leave, Label(leave, 13.5, Coral, true), 156, 36, () => {
             noteDirty = noteLoaded = false; // the next visit reads the saved file again
-            forceClose = false;
+            if (quit) { forceClose = true; Close(); return; }
             ShowPage(Page.Home);
         }, Tile), 156, 0);
     }
@@ -272,12 +276,14 @@ internal sealed partial class Sidebar
     void Notes()
     {
         Heading(Tr("Hızlı not","Quick note"));
-        if (!noteLoaded)
+        // Nothing is waiting to be saved, so show what another session may have written since.
+        if (!noteLoaded || !noteDirty && !preview)
         {
             try
             {
                 var path = Path.Combine(Folder,"not.txt");
                 note = File.Exists(path) ? File.ReadAllText(path) : "";
+                noteSaved = note;
                 canSave = noteLoaded = true;
             }
             catch (Exception) { canSave = false; }
@@ -298,7 +304,7 @@ internal sealed partial class Sidebar
         box.TextChanged += (_,_)=>{
             note = box.Text;
             noteDirty = true;
-            forceClose = false;
+            if (quitting) { quitting = false; HideNoteRecovery(); }
             SetSaveState(Tr("Kaydediliyor…","Saving…"));
             noteDelay.Stop();
             noteDelay.Start();
@@ -392,7 +398,7 @@ internal sealed partial class Sidebar
 
         bool autoStart = !preview && Startup.IsAutoStartEnabled();
         AddOption("opt-startup", Tr("Windows ile başlat","Start with Windows"), autoStart,
-            () => Task.FromResult(preview ? null : Startup.SetAutoStart(!autoStart)));
+            () => Task.FromResult(preview || profile != null ? null : Startup.SetAutoStart(!autoStart)));
         AddToggle("opt-autohide", Tr("Arka plana geçince daralt","Collapse on focus loss"), autoHide, () => autoHide = !autoHide);
         AddToggle("opt-hover", Tr("Üzerine gelince aç","Open on hover"), hoverEnabled, () => hoverEnabled = !hoverEnabled);
         AddToggle("opt-motion", Tr("Hareketi azalt","Reduce motion"), Fx.Reduce, () => Fx.Reduce = !Fx.Reduce);
@@ -404,7 +410,7 @@ internal sealed partial class Sidebar
         if (aiTools.Length > 0)
             AddToggle("opt-usage", Tr("AI limit uyarısı","AI limit alerts"), usageAlerts, () => { usageAlerts = !usageAlerts; WatchUsage(); });
 
-        var islandButton = ActionButton(Tr("Dinamik Ada","Dynamic Island"), Label(Tr("Dinamik Ada","Dynamic Island"), 15, White, true), 300, 45, () => ShowPage(Page.IslandSettings), Tile);
+        var islandButton = ActionButton(Tr("Ada ayarları","Island settings"), Label(Tr("Ada ayarları","Island settings"), 15, White, true), 300, 45, () => ShowPage(Page.IslandSettings), Tile);
         islandButton.HorizontalAlignment = HorizontalAlignment.Left;
         islandButton.Margin = new Thickness(0, 4, 0, 10);
         list.Children.Add(islandButton);

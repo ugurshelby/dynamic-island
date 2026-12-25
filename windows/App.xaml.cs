@@ -40,8 +40,9 @@ public partial class App : Application
         if (preview) Locale.Choice = lang >= 0 && lang+1 < e.Args.Length ? e.Args[lang+1] : "tr";
         if (!preview)
         {
-            instance = new Mutex(true, @"Local\Isoletta.Sidebar", out bool first);
-            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Isoletta.Sidebar.Show");
+            string name = @"Local\Isoletta.Sidebar" + Sidebar.ProfileKey;
+            instance = new Mutex(true, name, out bool first);
+            showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, name + ".Show");
             if (!first)
             {
                 try { showSignal.Set(); } catch (Exception) { }
@@ -84,15 +85,24 @@ public partial class App : Application
     }
 }
 
-enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Power, WifiList, BluetoothList, IslandSettings, Calculator, Usage }
+enum Page { Home, Rail, Handle, Volume, Light, Notes, Focus, Settings, Mixer, Power, WifiList, BluetoothList, IslandSettings, Calculator, Usage, Welcome }
 
 internal sealed partial class Sidebar : Window
 {
     const double W = 364, H = 566;
-    internal static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Isoletta");
+    // A test copy keeps its own files and runs next to the installed app: --profile <folder>
+    static readonly string? profile = Profile(Environment.GetCommandLineArgs());
+    static string? Profile(string[] args)
+    {
+        int at = Array.IndexOf(args, "--profile");
+        return at > 0 && at + 1 < args.Length && Path.IsPathFullyQualified(args[at + 1]) ? Path.GetFullPath(args[at + 1]) : null;
+    }
+    internal static string ProfileKey => profile == null ? "" : "." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(profile.ToUpperInvariant())))[..12];
+    internal static readonly string Folder = profile ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Isoletta");
     // The app was called Kenar before its first release. Copy the note and settings once; the originals stay.
     static void KeepEarlierFiles()
     {
+        if (profile != null) return;
         string earlier = Path.Combine(Path.GetDirectoryName(Folder)!, "Kenar");
         if (Directory.Exists(Folder) || !Directory.Exists(earlier)) return;
         try
@@ -114,7 +124,7 @@ internal sealed partial class Sidebar : Window
     Canvas panel = Surface(W,H);
     Page page;
     bool right, autoHide = true, busy, mediaBusy, refreshAgain, noteDirty, noteLoaded, canSave;
-    bool hotkeysEnabled = true, fullscreenHidden, sessionEnding, forceClose, closing;
+    bool hotkeysEnabled = true, fullscreenHidden, sessionEnding, forceClose, quitting, closing;
     int modalDepth;
     bool ModalBusy => modalDepth > 0;
     long lastBrightnessPoll;
@@ -123,6 +133,7 @@ internal sealed partial class Sidebar : Window
     IntPtr windowHandle;
     string? startupHotKeyError;
     string note = "";
+    string? noteSaved; // what this copy last read from or wrote to the file
     DateTimeOffset? deadline;
     int focusMinutes = 25,focusSeconds;
     TimeSpan FocusDuration=>TimeSpan.FromSeconds(60*focusMinutes+focusSeconds);
@@ -131,7 +142,7 @@ internal sealed partial class Sidebar : Window
         var r = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(t.TotalSeconds)));
         return r.TotalHours >= 1 ? $"{(int)r.TotalHours:00}:{r:mm\\:ss}" : r.ToString(@"mm\:ss");
     }
-    int counter, soundVersion, lightVersion;
+    int soundVersion, lightVersion;
     int? queuedLight;
     bool writingLight;
     TextBlock? time, date, remaining, focusState, wifiState, btState, title, artist, battery, saveState;
@@ -173,6 +184,7 @@ internal sealed partial class Sidebar : Window
         try
         {
             var path = Path.Combine(Folder, "preferences.txt");
+            firstStart = !File.Exists(path);
             // A scanner or a backup can hold the file for a moment. Defaults would then replace it on the next change.
             for (int attempt = 0; File.Exists(path); attempt++)
             {
@@ -181,9 +193,13 @@ internal sealed partial class Sidebar : Window
             }
         }
         catch (Exception) { preferencesUnread = true; }
-        Startup.RepairAutoStart();
+        if (profile == null) Startup.RepairAutoStart();
         device.MediaChanged=()=>Dispatcher.BeginInvoke(QueueMediaRefresh);
         Hardware.SoundChanged=()=>Dispatcher.BeginInvoke(SoundMoved);
+        Hardware.DevicesChanged=()=>Urge(()=>soundAt=microphoneAt=0);
+        Microphones.Changed=()=>Urge(()=>microphoneAt=0);
+        device.LinksChanged=()=>Urge(()=>linksAt=0);
+        global::Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged+=NetworkMoved;
         mediaDelay.Tick+=(_,_)=>{mediaDelay.Stop();_=PollMedia();};
         PositionPanel();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
@@ -199,7 +215,8 @@ internal sealed partial class Sidebar : Window
         };
         Closed += (_,_) => {
             closing = true;
-            Hardware.SoundChanged = null;
+            Hardware.SoundChanged = Hardware.DevicesChanged = Microphones.Changed = device.LinksChanged = null;
+            global::Windows.Networking.Connectivity.NetworkInformation.NetworkStatusChanged -= NetworkMoved;
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplayChanged;
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= UserPreferenceChanged;
             Microsoft.Win32.SystemEvents.PowerModeChanged -= PowerChanged;
@@ -215,16 +232,19 @@ internal sealed partial class Sidebar : Window
             SaveNote();
         };
         Closing += (_,e) => {
-            if (!sessionEnding && !forceClose && !SaveNote())
-            {
-                forceClose = true;
-                e.Cancel = true;
-                ShowNoteRecovery();
-                Message(Tr("Not kaydedilemedi. Metni kopyala.","Could not save note. Copy your text."));
-            }
+            if (sessionEnding || forceClose || SaveNote()) return;
+            // Every attempt ends here until the note is saved or the user gives it up with the button.
+            e.Cancel = quitting = true;
+            fullscreenHidden = false;
+            if (!IsVisible && IsLoaded) Show();
+            if (page != Page.Notes) ShowPage(Page.Notes);
+            HideNoteRecovery();
+            ShowNoteRecovery();
+            if (IsLoaded) Activate();
+            Message(Tr("Not kaydedilemedi. Metni kopyala.","Could not save note. Copy your text."));
         };
         Deactivated += (_,_) => {
-            if (autoHide && !device.RadioBusy && !IsDiscovering && !ModalBusy && page is not (Page.Handle or Page.Rail or Page.Notes or Page.Calculator)) ShowPage(Page.Rail);
+            if (autoHide && !device.RadioBusy && !IsDiscovering && !ModalBusy && page is not (Page.Handle or Page.Rail or Page.Notes or Page.Calculator or Page.Welcome)) ShowPage(Page.Rail);
         };
         PreviewKeyDown += (_,e) => {
             if (page==Page.Calculator && HandleCalcKey(e)) return;
@@ -236,7 +256,7 @@ internal sealed partial class Sidebar : Window
             e.Handled=true;BackOne(true);
         };
         noteDelay.Tick += (_,_) => SaveNote();
-        ShowPage(Page.Home, false);
+        ShowPage(firstStart ? Page.Welcome : Page.Home, false);
         tick.Tick += (_,_) => Tick();
         Loaded += (_,_) => {
             tick.Start(); Tick(); EnableProximity(); FindAiTools();
@@ -347,14 +367,14 @@ internal sealed partial class Sidebar : Window
 
     void DisplayChanged(object? sender, EventArgs e)
     {
-        Hardware.ResetBrightness();
-        lastBrightnessPoll = 0;
-        Dispatcher.BeginInvoke(() => {
+        // A slow display driver can hold the brightness lock, so the interface does not wait for it.
+        Task.Run(Hardware.ResetBrightness).ContinueWith(_ => Dispatcher.BeginInvoke(() => {
+            lastBrightnessPoll = 0;
             // The built-in display may be gone, so its last level no longer counts.
             if (!writingLight) device.Brightness = -1;
             PositionPanel();
             if (IsLoaded) _ = Poll(true);
-        });
+        }), TaskScheduler.Default);
     }
 
     void UserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
@@ -366,14 +386,13 @@ internal sealed partial class Sidebar : Window
     void PowerChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
     {
         if (e.Mode != Microsoft.Win32.PowerModes.Resume) return;
-        Dispatcher.BeginInvoke(() => {
-            Hardware.ResetBrightness();
+        Task.Run(Hardware.ResetBrightness).ContinueWith(_ => Dispatcher.BeginInvoke(() => {
             lastBrightnessPoll = 0;
             island?.RestartWatchers();
             _ = Poll(true);
             _ = PollMedia();
             Tick();
-        });
+        }), TaskScheduler.Default);
     }
 
     void PositionPanel()
@@ -409,34 +428,46 @@ internal sealed partial class Sidebar : Window
         }
         UpdateLabels();
         island?.Pulse(fullScreen);
-        if (island != null && !island.IsHidden) { counter++; _=Poll(counter%4==1); return; }
+        bool shown = island is { IsHidden: false }, returned = shown && !islandShown;
+        islandShown = shown;
+        if (shown) { _ = Poll(returned); return; }
         if (fullscreenHidden || IsDiscovering) return;
         if (page == Page.Power) { device.Battery = Hardware.Battery(); UpdateLabels(); }
-        if (page is Page.Handle or Page.Notes or Page.Settings or Page.Focus or Page.Mixer or Page.Power or Page.Usage) return;
-        counter++;
-        _ = Poll(counter % 6 == 1);
+        if (page is Page.Handle or Page.Notes or Page.Settings or Page.Focus or Page.Mixer or Page.Power or Page.Usage or Page.Welcome) return;
+        _ = Poll(false);
     }
 
-    async Task Poll(bool full)
+    // Windows reports most changes itself. The times below only catch a report that never came.
+    long soundAt, microphoneAt, linksAt, mediaAt;
+    bool islandShown;
+
+    void Urge(Action mark) => Dispatcher.BeginInvoke(() => { mark(); if (!closing) _ = Poll(false); });
+    void NetworkMoved(object? sender) => Urge(() => { linksAt = 0; island?.NetworkMoved(); });
+
+    // Runs every second while something is visible. fresh reads everything now.
+    async Task Poll(bool fresh)
     {
         if (preview) return;
         bool islandActive = island != null && !island.IsHidden;
-        if (page == Page.Home || islandActive) _ = PollMedia();
-        if (busy) { refreshAgain |= full; return; }
+        long now = Environment.TickCount64;
+        bool Due(long last, int every) => fresh || last == 0 || now - last >= every;
+        if ((page == Page.Home || islandActive) && Due(mediaAt, device.Playing || device.MediaPending ? 900 : 5000)) _ = PollMedia();
+        if (busy) { refreshAgain |= fresh; return; }
         busy = true;
         try
         {
             int sv = soundVersion, lv = lightVersion;
-            if (!writingSound && (islandActive || page is Page.Home or Page.Volume))
+            if (islandActive || NeedsHomeData) device.Battery = Hardware.Battery();
+            if (!writingSound && (islandActive || page is Page.Home or Page.Volume) && Due(soundAt, Hardware.SoundWatched ? 10_000 : 900))
             {
+                soundAt = now;
                 var audio = await Task.Run(() => Hardware.Sound());
                 if (sv == soundVersion && !writingSound) (device.Sound,device.Silent) = audio;
                 UpdateLabels();
             }
-            long now = Environment.TickCount64;
             bool dueBrightness = device.Brightness < 0
-                ? (full || lastBrightnessPoll == 0)
-                : now - lastBrightnessPoll >= 10_000;
+                ? Due(lastBrightnessPoll, 10_000)
+                : now - lastBrightnessPoll >= (islandActive && island!.BrightnessWatched ? 60_000 : 10_000);
             if (dueBrightness && (islandActive || page is Page.Home or Page.Light) && !LightMoving)
             {
                 lastBrightnessPoll = now;
@@ -444,14 +475,20 @@ internal sealed partial class Sidebar : Window
                 if (lv == lightVersion && !LightMoving && (read >= 0 || device.Brightness < 0)) device.Brightness = read;
                 UpdateLabels();
             }
-            if (full && islandActive && !writingMicrophone)
+            if ((islandActive || Microphones.Holding) && !writingMicrophone && Due(microphoneAt, 10_000))
             {
-                var muted = await Task.Run(() => Hardware.Microphone());
-                if (!writingMicrophone) device.MicrophoneMuted = muted;
+                microphoneAt = now;
+                var microphones = await Task.Run(Microphones.Read);
+                if (!writingMicrophone) device.MicrophoneMuted = microphones.Muted;
+                UpdateLabels();
             }
-            if (full && (NeedsHomeData || islandActive)) await device.RefreshConnections();
-
-            UpdateLabels();
+            if ((NeedsHomeData || islandActive) && Due(linksAt, 30_000))
+            {
+                linksAt = now;
+                await device.RefreshConnections(fresh);
+                if (device.WifiLink == Link.None && device.BluetoothLink == Link.None) linksAt = now - 25_000;
+                UpdateLabels();
+            }
         }
         finally
         {
@@ -470,6 +507,7 @@ internal sealed partial class Sidebar : Window
     {
         if (mediaBusy || preview || page != Page.Home && (island == null || island.IsHidden)) return;
         mediaBusy = true;
+        mediaAt = Environment.TickCount64;
         try { await device.RefreshMedia(); UpdateLabels(); }
         catch (Exception) { /* Retry on next tick without blocking display or audio. */ }
         finally { mediaBusy = false; }
@@ -596,14 +634,12 @@ internal sealed partial class Sidebar : Window
         if (!canSave) return false;
         try
         {
-            Directory.CreateDirectory(Folder);
-            string path = Path.Combine(Folder, "not.txt");
-            File.WriteAllText(path + ".tmp", note);
-            File.Move(path + ".tmp",path,true);
-            noteDirty = false;
-            forceClose = false;
+            bool kept = SaveText(Path.Combine(Folder, "not.txt"), note, noteSaved);
+            noteSaved = note;
+            noteDirty = quitting = false;
             HideNoteRecovery();
-            SetSaveState(Tr("Bu bilgisayara kaydedildi","Saved on this PC"));
+            SetSaveState(kept ? Tr("Kaydedildi · Diğer oturumun notu ayrı dosyada","Saved · Note from another session kept separately")
+                : Tr("Bu bilgisayara kaydedildi","Saved on this PC"));
             return true;
         }
         catch (Exception)
@@ -612,6 +648,40 @@ internal sealed partial class Sidebar : Window
             SetSaveState(Tr("Kaydedilemedi · Metni kopyala","Could not save · Copy your text"));
             return false;
         }
+    }
+
+    // Another Windows session of the same user can run its own copy. When the file is no longer what this copy
+    // last saw, the other text stays in a dated file next to it. Returns true when that happened.
+    internal static bool SaveText(string path, string text, string? seen)
+    {
+        bool kept = false;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        // A scanner or a backup can hold the file for a moment.
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                if (!kept && seen != null && File.Exists(path) && File.ReadAllText(path) is var other && other != seen && other != text && other.Trim().Length > 0)
+                {
+                    string stem = Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)}-{DateTime.Now:yyyyMMdd-HHmmss}");
+                    string copy = stem + ".txt";
+                    for (int n = 2; File.Exists(copy); n++) copy = $"{stem}-{n}.txt";
+                    File.Copy(path, copy);
+                    kept = true;
+                }
+                Replace(path, text);
+                return kept;
+            }
+            catch (IOException) when (attempt < 3) { Thread.Sleep(40); }
+        }
+    }
+
+    // The temporary name is unique, so two copies never write into the same one.
+    static void Replace(string path, string text)
+    {
+        string draft = $"{path}.{Environment.ProcessId}.tmp";
+        try { File.WriteAllText(draft, text); File.Move(draft, path, true); }
+        catch (Exception) { try { File.Delete(draft); } catch (Exception) { } throw; }
     }
 
     void Preferences()
@@ -632,12 +702,11 @@ internal sealed partial class Sidebar : Window
             string path = Path.Combine(Folder,"preferences.txt");
             // The settings on disk were never read, so keep them next to the new file.
             if (preferencesUnread) { File.Copy(path, path + ".old", true); preferencesUnread = false; }
-            File.WriteAllText(path + ".tmp",
+            Replace(path,
                 (right ? "right" : "left") + (autoHide ? " auto" : " manual") + (hoverEnabled ? "" : " no-hover") + (Fx.Reduce?" reduce-motion":"") +
                 (islandEnabled ? "" : " no-island") + (notifications ? "" : " no-alerts") +
                 (showText ? " show-text" : "") + (hideInFullscreen ? "" : " over-games")+(usageAlerts ? " usage-alerts" : "")+
                 (hotkeysEnabled ? "" : " no-hotkeys")+" lang="+Locale.Choice+" timer="+(60*focusMinutes+focusSeconds));
-            File.Move(path + ".tmp", path, true);
         }
         catch (Exception) { Message(Tr("Tercihler kaydedilemedi","Could not save preferences")); }
     }
@@ -697,6 +766,7 @@ internal sealed partial class Sidebar : Window
         if (page == Page.Settings && panel.Children.OfType<ScrollViewer>().FirstOrDefault() is { } sv) settingsScroll = sv.VerticalOffset;
         if (target != Page.Settings) settingsScroll = 0;
         if (IsDiscovering) EndDiscovery();
+        if (page == Page.Welcome && target != Page.Welcome) { welcomeStep = 0; SavePreferences(); }
         var prev = page;
         page = target;
         double oldWidth = panelWidth * Math.Abs(shellScale.ScaleX);
@@ -754,6 +824,7 @@ internal sealed partial class Sidebar : Window
             case Page.Notes: Notes(); break;
             case Page.Focus: FocusPage(); break;
             case Page.Usage: UsagePage(); break;
+            case Page.Welcome: WelcomePage(); break;
         }
         UpdateLabels();
         if(animate)AnimatePage(prev,oldWidth,oldHeight,w,h);

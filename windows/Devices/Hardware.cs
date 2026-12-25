@@ -20,7 +20,22 @@ internal static class Hardware
         return (p.Percent, p.Line == 1, p.Saver == 1);
     }
 
+    // Reports a device that was plugged in, removed or made the default.
+    internal static Action? DevicesChanged;
+    sealed class DeviceEvents : NAudio.CoreAudioApi.Interfaces.IMMNotificationClient
+    {
+        public void OnDeviceStateChanged(string id, NAudio.CoreAudioApi.DeviceState state) => DevicesChanged?.Invoke();
+        public void OnDeviceAdded(string id) => DevicesChanged?.Invoke();
+        public void OnDeviceRemoved(string id) => DevicesChanged?.Invoke();
+        public void OnDefaultDeviceChanged(DataFlow flow, Role role, string id) => DevicesChanged?.Invoke();
+        public void OnPropertyValueChanged(string id, PropertyKey key) { }
+    }
+    static readonly DeviceEvents deviceEvents = new();
+    static bool devicesWatched, noOutput;
+    internal static bool SoundWatched => devicesWatched && (watchedVolume != null || noOutput);
+
     static readonly object audioLock = new();
+    internal static object AudioLock => audioLock;
     static MMDeviceEnumerator? audioDevices;
 
     static MMDevice DefaultRenderDevice()
@@ -30,7 +45,12 @@ internal static class Hardware
             using var temp = new MMDeviceEnumerator();
             return temp.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia);
         }
-        audioDevices ??= new MMDeviceEnumerator();
+        if (audioDevices == null)
+        {
+            audioDevices = new MMDeviceEnumerator();
+            try { devicesWatched = DevicesChanged != null && audioDevices.RegisterEndpointNotificationCallback(deviceEvents) == 0; }
+            catch (Exception) { devicesWatched = false; }
+        }
         return audioDevices.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia);
     }
 
@@ -60,6 +80,9 @@ internal static class Hardware
     static void ResetAudio()
     {
         StopWatchingOutput();
+        try { if (devicesWatched) audioDevices?.UnregisterEndpointNotificationCallback(deviceEvents); }
+        catch (Exception) { }
+        devicesWatched = false;
         try { audioDevices?.Dispose(); }
         catch (Exception) { }
         audioDevices = null;
@@ -72,6 +95,7 @@ internal static class Hardware
             try
             {
                 using var device = DefaultRenderDevice();
+                noOutput = false;
                 try { WatchOutput(device); }
                 catch (Exception) { StopWatchingOutput(); }
                 var volume = device.AudioEndpointVolume;
@@ -79,6 +103,8 @@ internal static class Hardware
                 if (mute.HasValue) volume.Mute = mute.Value;
                 return ((int)Math.Round(volume.MasterVolumeLevelScalar*100),volume.Mute);
             }
+            // No output is connected. Windows reports the next one, so the watch stays.
+            catch (COMException e) when (e.HResult == unchecked((int)0x80070490)) { StopWatchingOutput(); noOutput = true; return (-1,false); }
             catch (COMException) { ResetAudio(); return (-1,false); }
             catch (Exception) { return (-1,false); }
         }
@@ -128,23 +154,6 @@ internal static class Hardware
             }
             catch (Exception) { return false; }
             finally { if (client!=null) Marshal.FinalReleaseComObject(client); }
-        }
-    }
-
-    // The microphone that calls use. Null means there is none.
-    public static bool? Microphone(bool? mute = null)
-    {
-        lock (audioLock)
-        {
-            try
-            {
-                using var devices = new MMDeviceEnumerator();
-                using var device = devices.GetDefaultAudioEndpoint(DataFlow.Capture,Role.Communications);
-                var volume = device.AudioEndpointVolume;
-                if (mute.HasValue) volume.Mute = mute.Value;
-                return volume.Mute;
-            }
-            catch (Exception) { return null; }
         }
     }
 
@@ -200,7 +209,19 @@ internal static class Hardware
         }
     }
 
-    static byte SnapBrightness(int level, byte[]? steps)
+    static int lastBrightness = -1;
+    internal static void BrightnessSeen(int level) => lastBrightness = level;
+
+    // Some displays only know steps such as 50 and 60. A small move from 50 has to reach the next step, not fall back.
+    internal static byte SnapBrightness(int level, byte[]? steps, int current)
+    {
+        byte near = Nearest(level, steps);
+        if (steps is not { Length: > 0 } || near != current || level == current) return near;
+        var onward = steps.Where(s => level > current ? s > current : s < current);
+        return onward.Any() ? level > current ? onward.Min() : onward.Max() : near;
+    }
+
+    static byte Nearest(int level, byte[]? steps)
     {
         byte target = (byte)Math.Clamp(level,0,100);
         if (steps is not { Length: > 0 }) return target;
@@ -224,7 +245,8 @@ internal static class Hardware
             using (screen)
             {
                 if (screen["Level"] is byte[] steps && steps.Length > 0) brightnessLevels = steps;
-                return (Convert.ToInt32(screen["CurrentBrightness"]), null);
+                lastBrightness = Convert.ToInt32(screen["CurrentBrightness"]);
+                return (lastBrightness, null);
             }
             noPanel = true;
             return (-1, Tr("Dahili ekran bulunamadı","No internal display found"));
@@ -272,7 +294,7 @@ internal static class Hardware
                     return -1;
                 }
             }
-            byte target = SnapBrightness(level.Value, brightnessLevels);
+            byte target = SnapBrightness(level.Value, brightnessLevels, lastBrightness);
             try
             {
                 using var query = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM WmiMonitorBrightnessMethods WHERE Active = TRUE");

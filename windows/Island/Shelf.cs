@@ -22,12 +22,14 @@ internal sealed class Shelf
     public int Count => items.Count;
 
     // Newest first. Returns how many did not fit.
-    public int Add(IEnumerable<string> paths)
+    public int Add(IEnumerable<string> dropped)
     {
+        string[] paths = [.. dropped];
+        var there = Existing(paths);
         int left = 0;
         foreach (var path in paths)
         {
-            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) || !Exists(path)) continue;
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) || !there.Contains(path)) continue;
             int known = items.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
             if (known >= 0) { items.RemoveAt(known); items.Insert(0, path); }
             else if (items.Count >= Limit) left++;
@@ -39,8 +41,27 @@ internal sealed class Shelf
     internal void Sample(params string[] paths) { items.Clear(); items.AddRange(paths); }
     public void Remove(string path) => items.Remove(path);
     public void Clear() => items.Clear();
-    public void Prune() => items.RemoveAll(p => !Exists(p));
-    internal static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
+    public void Prune() { var there = Existing(items); items.RemoveAll(p => !there.Contains(p)); }
+
+    internal static Func<string, bool> Probe = path => File.Exists(path) || Directory.Exists(path);
+    const int Patience = 150;
+
+    // A share that went away can take half a minute to answer. Without an answer the item stays, and the interface goes on.
+    internal static HashSet<string> Existing(IEnumerable<string> paths)
+    {
+        var asked = paths.Distinct().Select(p => (Path: p, Answer: Remote(p) ? Task.Run(() => Probe(p)) : Task.FromResult(Probe(p)))).ToArray();
+        try { Task.WaitAll([.. asked.Select(a => (Task)a.Answer)], Patience); }
+        catch (AggregateException) { }
+        return [.. asked.Where(a => !a.Answer.IsCompletedSuccessfully || a.Answer.Result).Select(a => a.Path)];
+    }
+    internal static bool Exists(string path) => Existing([path]).Count > 0;
+
+    internal static bool Remote(string path)
+    {
+        if (path.StartsWith(@"\\", StringComparison.Ordinal)) return true;
+        try { return new DriveInfo(path[..1]).DriveType == DriveType.Network; }
+        catch (Exception) { return false; }
+    }
 }
 
 internal sealed partial class Sidebar
@@ -80,7 +101,8 @@ internal sealed partial class Sidebar
 
         void DragOut(UIElement source, string[] paths)
         {
-            paths = [.. paths.Where(Shelf.Exists)];
+            var there = Shelf.Existing(paths);
+            paths = [.. paths.Where(there.Contains)];
             if (paths.Length == 0) { host.shelf.Prune(); Draw(); return; }
             var list = new StringCollection();
             list.AddRange(paths);
@@ -140,7 +162,7 @@ internal sealed partial class Sidebar
                 string path = items[i], name = Path.GetFileName(path.TrimEnd('\\'));
                 if (name == "") name = path;
                 var face = Surface(64, 60);
-                var picture = face.At(new Image { Width = 32, Height = 32, Source = FileIcon.Of(path, host.preview), IsHitTestVisible = false }, 16, 4);
+                var picture = face.At(new Image { Width = 32, Height = 32, Source = FileIcon.Of(path, host.preview || Shelf.Remote(path)), IsHitTestVisible = false }, 16, 4);
                 if (picture.Source == null) face.At(Icon("tray", 26, Azure), 19, 7);
                 var caption = face.At(Label(name, 10.5, "#D8D8DE"), 2, 40);
                 caption.Width = 60;
@@ -182,7 +204,8 @@ internal sealed partial class Sidebar
         void CopyFiles(string[] paths)
         {
             var list = new StringCollection();
-            list.AddRange([.. paths.Where(Shelf.Exists)]);
+            var there = Shelf.Existing(paths);
+            list.AddRange([.. paths.Where(there.Contains)]);
             if (list.Count == 0) return;
             try { Clipboard.SetFileDropList(list); host.Message(Tr("Kopyalandı", "Copied")); }
             catch (Exception) { host.Message(Tr("Panoya erişilemedi", "Could not access clipboard")); }
@@ -203,7 +226,7 @@ internal static class FileIcon
     static extern IntPtr SHGetFileInfo(string path, uint attributes, ref Info info, uint size, uint flags);
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr icon);
 
-    // A sample path does not exist, so its icon comes from the extension alone.
+    // The icon of a sample or a network file comes from the extension alone, so the file is not opened.
     public static ImageSource? Of(string path, bool sample = false)
     {
         var info = new Info();

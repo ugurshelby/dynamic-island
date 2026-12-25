@@ -80,7 +80,7 @@ internal sealed partial class Sidebar
             finally { modalDepth--; }
             if(origin!=page){SavePreferences();if(error!=null)Message(error);return;}
             changingOption=error==null?uid:null;
-            Preferences();
+            if(origin==Page.Welcome)ShowPage(origin,false);else Preferences();
             changingOption=null;
             if(keyboard)FocusByUid(uid);
             if(error!=null)Message(error);
@@ -97,7 +97,7 @@ internal sealed partial class Sidebar
     string? changingOption;
     void IslandOptions()
     {
-        Heading(Tr("Dinamik Ada","Dynamic Island"));
+        Heading(Tr("Ada","Island"));
         var access = EffectiveNoticeAccess();
         bool alertsOn = notifications && access == IslandWindow.NoticeAccess.Allowed;
         OptionRow(136,Tr("Adayı göster","Show Island"),islandEnabled,()=>{
@@ -191,7 +191,7 @@ internal sealed partial class Sidebar
         internal IslandWindow(Sidebar host)
         {
             this.host=host;
-            Title=Tr("Isoletta · Dinamik Ada","Isoletta · Dynamic Island");
+            Title=Tr("Isoletta · Ada","Isoletta · Island");
             WindowStyle=WindowStyle.None;
             AllowsTransparency=true;
             Background=Brushes.Transparent;
@@ -269,7 +269,7 @@ internal sealed partial class Sidebar
         public void RefreshLocale()
         {
             if (disposed) return;
-            Title = Tr("Isoletta · Dinamik Ada","Isoletta · Dynamic Island");
+            Title = Tr("Isoletta · Ada","Isoletta · Island");
             BuildMenu();
             if (tabBar != null) { root.Children.Remove(tabBar); tabBar = null; tabIndex = -1; }
             signature = "";
@@ -333,18 +333,18 @@ internal sealed partial class Sidebar
             if (disposed) return;
             if (hidden)
             {
-                if (next.Kind == "timer")
-                {
-                    history.Insert(0, next);
-                    if (history.Count > 8) history.RemoveAt(8);
-                    pending = next;
-                    pendingUntil = Environment.TickCount64 + 60_000;
-                }
+                if (next.Kind is not ("timer" or "usage")) return;
+                // Nothing repeats these two, so they stay in the list and wait for the end of fullscreen.
+                Remember(next);
+                if (pending != null && pending.Priority > next.Priority) return;
+                pending = next;
+                pendingUntil = Environment.TickCount64 + (next.Kind == "timer" ? 60_000 : 6 * 3600_000);
                 return;
             }
             if(expanded && next.Level>=0)return;
             if (expanded || notice!=null && next.Priority<notice.Priority)
             {
+                if (next.Kind=="usage") Remember(next);
                 if (next.Priority>=2 && (pending==null || next.Priority>=pending.Priority))
                 {pending=next;pendingUntil=Environment.TickCount64+9000;}
                 return;

@@ -7,7 +7,8 @@ Isoletta follows [semantic versioning](https://semver.org). Each section below b
 New on Windows:
 
 - **Shelf**: drop files on Ada and they wait there until you drag them to another folder, app or message. The originals never move.
-- **Microphone**: mute or unmute it for every app from Ada or with `Ctrl+Alt+M`. Ada shows when it is off.
+- **Microphone**: mute or unmute every active microphone in Windows from Ada or with `Ctrl+Alt+M`. Ada shows when all of them are off.
+- **First start**: three short steps show the panel and Ada. You can skip them.
 - **Keep screen on**: one tap in Ada or the tray menu. It turns itself off when the battery reaches 20%.
 - **Audio output**: switch between speakers, headphones and displays at the top of the volume mixer.
 - **Check for updates** in settings. Isoletta asks GitHub only when you press it.
@@ -31,6 +32,15 @@ Fixed on Windows:
 - Saved Wi-Fi networks are matched by their real name and security, not by the profile name.
 - Isoletta uses about a quarter less processor time at startup, and one unexpected error no longer closes it.
 - Resuming from sleep no longer announces devices that were already connected.
+- Isoletta waits for changes that Windows reports instead of asking every second, so it uses much less processor time while idle.
+- A note that cannot be saved is never dropped by quitting twice, and two Windows sessions no longer overwrite each other's note.
+- Checking AI limits cannot spend Claude quota, even with a Claude Code version that does not know the command.
+- A notification you dismissed no longer comes back, and one that arrived during focus in a fullscreen app stays quiet. A limit warning waits until you leave fullscreen.
+- The red microphone stays visible in Ada while notifications wait.
+- *Automatic* language follows the language Windows shows you, and English is used for languages other than Turkish.
+- A file on an unreachable network drive, a slow display driver or a busy audio device no longer freezes the panel.
+- Brightness moves on displays with coarse steps, and the Wi-Fi and Bluetooth buttons work with two adapters.
+- A fullscreen app on a second screen no longer hides the panel and Ada on the main one.
 
 Fixed on macOS:
 
@@ -43,7 +53,7 @@ Fixed on macOS:
 First public release for Windows and macOS.
 
 - **Edge panel**: volume, brightness, media, focus timer, quick notes and connections open from the side of the screen.
-- **Ada**: a dynamic island at the top of the screen for playback, the running timer and level changes.
+- **Ada**: a small live island at the top of the screen for playback, the running timer and level changes.
 - **Calculator**: scientific functions, derivatives, integrals and graphs. Windows also shows worked solutions, and roots and intersections on graphs.
 - **AI limits** (Windows): the remaining 5-hour and weekly limits of Claude Code, Codex and Antigravity, with optional alerts.
 - **Languages**: Turkish and English. Isoletta follows the system language, and you can change it in settings.

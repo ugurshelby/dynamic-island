@@ -2,9 +2,21 @@
 
 [English](README.md) · [Ana sayfa](../README.tr.md)
 
-Windows masaüstünde sol veya sağ kenara yaslanan kontrol paneli ve üst ortada duran dinamik ada (**Ada**). Windows 10 sürüm 2004 veya üzeri (x64) gerektirir.
+Windows masaüstünde sol veya sağ kenara yaslanan kontrol paneli ve üst ortada o an süreni gösteren küçük bir ada (**Ada**). Windows 10 sürüm 2004 veya üzeri (x64) gerektirir.
 
-ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. DLL ve JSON dosyaları ile `runtimes` klasörünü yanında tut. .NET pakete dahildir; .NET 10 SDK yalnızca kaynak koddan derlemek için gerekir.
+## Kurulum, güncelleme ve kaldırma
+
+1. **İndirdiğin dosyayı doğrula (isteğe bağlı).** Aşağıdaki komutun verdiği kodu [sürüm sayfasındaki](https://github.com/ugurshelby/dynamic-island/releases/latest) `SHA256SUMS.txt` dosyasında `Isoletta-Windows-x64.zip` satırıyla karşılaştır. Harflerin büyük veya küçük olması fark etmez.
+
+   ```powershell
+   Get-FileHash "$HOME\Downloads\Isoletta-Windows-x64.zip"
+   ```
+
+2. **ZIP'in tamamını çıkar.** Yerinde kalacak bir klasör seç, örneğin `%LOCALAPPDATA%\Programs`. ZIP'in içinden çalıştırma. Dosyaları bir arada tut; .NET pakete dahildir.
+3. **`Isoletta\Isoletta.exe` dosyasını aç.** Uygulamanın ücretli yayıncı sertifikası olmadığı için SmartScreen durdurabilir: *Ek bilgi*, ardından *Yine de çalıştır*. İlk açılışta üç kısa adım paneli ve Ada'yı gösterir.
+
+- **Güncelleme:** Tepsi simgesinden Isoletta'dan çık, eski `Isoletta` klasörünü sil ve yeni ZIP'i aynı yere çıkar. Notun ve ayarların başka bir klasörde durur, silinmez.
+- **Kaldırma:** Ayarlardan *Windows ile başlat* seçeneğini kapat, Isoletta'dan çık ve klasörü sil. Notunu ve ayarlarını da silmek istersen `%LOCALAPPDATA%\Isoletta` klasörünü sil.
 
 ## Açma ve kapama
 
@@ -13,7 +25,6 @@ ZIP'in tamamını bir klasöre çıkar ve `Isoletta\Isoletta.exe` dosyasını a�
 - **Tepsi simgesi:** Sol tık paneli açar. Sağ tık menüsünden paneli açabilir, Ada'yı gösterip gizleyebilir, odağı başlatıp duraklatabilir, ekranı açık tutabilir, ayarlara geçebilir veya çıkabilirsin.
 - **Geri ve kapatma:** Farenin geri tuşu, `Alt+Sol Ok` veya `Esc` bir adım geri gider. Grafikte önce açık liste kapanır, sonra tuş takımına dönersin. Ada'da `Esc` görünümü küçültür.
 - **Ekran alıntısı:** Windows'un alıntı aracını açar. Windows Ayarları'na yönlendirme yoktur.
-- **Kaldırma:** Ayarlardan *Windows ile başlat* seçeneğini kapat, Isoletta'dan çık ve klasörü sil.
 
 ## Ayarlar
 
@@ -25,7 +36,7 @@ Dişli simgesinden açılır. Kaydırılabilir listede şunlar bulunur:
 - **Arka plana geçince daralt**, **Üzerine gelince aç** (panel ve Ada için birlikte çalışır) ve **Hareketi azalt** (iki pencerede de geçiş hareketlerini kapatır; Windows animasyon ayarı da dikkate alınır, klavyeden sayfa geçişinde bekleme olmaz).
 - **Klavye kısayolları:** `Ctrl+Alt+K`, `Ctrl+Alt+A` ve `Ctrl+Alt+M` kısayollarını açıp kapatır. Bir kısayol başka uygulamada kullanımdaysa uyarı gösterir.
 - **AI limit uyarısı:** Yalnızca desteklenen bir AI aracı kuruluysa görünür.
-- **Dinamik Ada:** Ada'yı açıp kapatabilir, tam ekranda gizleyebilir, bildirim önizlemesini açabilir veya bildirimleri kapatabilirsin.
+- **Ada ayarları:** Ada'yı açıp kapatabilir, tam ekranda gizleyebilir, bildirim önizlemesini açabilir veya bildirimleri kapatabilirsin.
 - **Güncellemeleri denetle:** Son sürümü GitHub'a sorar, yenisi varsa indirme sayfasını açar. Isoletta kendiliğinden denetlemez.
 - **Kenara gizle** ve **Isoletta'yı kapat**.
 
@@ -35,10 +46,10 @@ Ada, ana ekranın üst ortasında Isoletta ile aynı işlemde çalışır. Boşt
 
 - **Tekerlek ve klavye:** Ada üzerinde tekerlek sesi, `Shift` + tekerlek parlaklığı, `Ctrl` küçük adımları ayarlar. Ses ve parlaklık değişimleri geçici gösterge açar. Ses, parlaklık ve zaman çizgileri sürüklenebilir, tekerlekle veya odaktayken ok tuşlarıyla ayarlanabilir.
 - **Raf:** Dosya veya klasörleri Ada'nın üzerine bırak, elinin altında beklesin. Tek tek veya *Hepsini sürükle* ile başka bir klasöre, uygulamaya veya mesaja taşı; tıklayınca açılır, sağ tıkta diğer işlemler var, `Delete` raftan kaldırır. Raf en çok 10 öğe alır, yalnızca konumlarını bellekte tutar ve uygulamadan çıkınca boşalır. Asıl dosyalar taşınmaz veya silinmez.
-- **Mikrofon:** Windows'un varsayılan mikrofonunu kapatır; hiçbir uygulama seni duymaz. Kapalıyken boştaki Ada kırmızı bir mikrofon gösterir, tıklayınca açılır.
+- **Mikrofon:** Windows'taki bütün etkin mikrofonları kapatır ve her birinin kapandığını okuyarak doğrular. Kapalıyken taktığın mikrofon da kapatılır. Açarken yalnızca Isoletta'nın kapattıkları açılır; bir cihaz isteği kabul etmezse mesaj çıkar. Hepsi kapalıyken boştaki Ada kırmızı bir mikrofon gösterir, tıklayınca açılır. Windows'un mikrofon listesi yerine kendi ses sürücüsünü kullanan uygulamalar bunun dışındadır. Kapalıyken çıkarsan mikrofonlar Windows'ta kapalı kalır.
 - **Ekranı açık tut:** Kapatana veya uygulamadan çıkana kadar ekranın ve bilgisayarın uyumasını önler. Şarjda değilken pil %20'ye inince kendiliğinden kapanır.
 - **Medya ve odak birlikte:** İkisi aynı anda etkinse kapak ile geri sayım aynı alanda görünür. Odağı başlatma, duraklatma, sürdürme ve bitirme iki yüzeyde aynı sayacı yönetir.
-- **Bildirimler:** Varsayılan olarak yalnızca gönderen uygulamayı gösterir. Mesaj önizlemesini açmak veya bildirimleri kapatmak için *Panel ayarları → Dinamik Ada* bölümünü kullan. Yalnızca Ada açıldıktan sonra gelen yeni bildirimler işlenir. Son 8 bildirim yalnız bellekte tutulur; zil simgesinden bakabilir, Windows'taki asıllarına dokunmadan tek tek veya topluca kaldırabilirsin. Odak sırasında normal bildirimler sayılır ve bitişte özetlenir; Windows bildirim ayarları değişmez.
+- **Bildirimler:** Varsayılan olarak yalnızca gönderen uygulamayı gösterir. Mesaj önizlemesini açmak veya bildirimleri kapatmak için *Panel ayarları → Ada ayarları* bölümünü kullan. Yalnızca Ada açıldıktan sonra gelen yeni bildirimler işlenir. Son 8 bildirim yalnız bellekte tutulur; zil simgesinden bakabilir, Windows'taki asıllarına dokunmadan tek tek veya topluca kaldırabilirsin. Odak sırasında normal bildirimler sayılır ve bitişte özetlenir; Windows bildirim ayarları değişmez.
 - **Durum ve tam ekran:** Uçak modu, ağ, USB, Bluetooth, şarj ve düşük pil uyarıları Windows'un bildirdiği durumlara göre görünür. Tam ekran algılandığında Ada varsayılan olarak gizlenir.
 
 ## Hesap makinesi
@@ -115,20 +126,22 @@ Hazır süre seç veya dakika ve saniye gir (`00:01` ile `23:59:59` arası). Ba�
 
 ## Notlar
 
-Hızlı notlar düz metin olarak otomatik biçimde `%LOCALAPPDATA%\Isoletta\not.txt` dosyasına kaydedilir. Kopyala düğmesi tüm notu panoya alır.
+Hızlı notlar düz metin olarak otomatik biçimde `%LOCALAPPDATA%\Isoletta\not.txt` dosyasına kaydedilir. Not kaydedilemezse, sen kaydedene veya silmeyi seçene kadar Isoletta kapanmaz. Kopyala düğmesi tüm notu panoya alır.
 
 ## AI limitleri
 
 Yalnızca **Claude Code**, **Codex** veya **Antigravity** kuruluysa alt araç satırında görünür. Kalan 5 saatlik ve haftalık limitleri yenilenme saatleriyle gösterir; ayrıntı kartında model grupları veya yaklaşık yerel kullanım yer alır. Sayfa açılınca güncellenir (5 dakika önbellekli) veya yenile düğmesiyle okunur.
 
-Isoletta, kurulu komut satırı araçlarını boş bir geçici klasörden doğrudan sorgular. Kimlik dosyalarını açmaz ve modellere istem göndermez. Kota harcayacak desteklenmeyen Claude Code sürümleri algılandıktan sonra engellenir. Ayarlardan **AI limit uyarısı** açıldığında 15 dakikada bir kontrol eder ve ana limit %15 veya altına inince uyarır.
+Isoletta, kurulu komut satırı araçlarını boş bir geçici klasörden doğrudan sorgular. Kimlik dosyalarını açmaz. Claude Code kendi `/usage` komutunu bir model kullanmadan yanıtlar. Bu komutu bilmeyen bir sürüm olabilir diye çağrıda var olmayan bir model adı verilir; Anthropic isteği reddeder, kota harcanmaz ve o sürüme bir daha sorulmaz. Ayarlardan **AI limit uyarısı** açıldığında 15 dakikada bir kontrol eder ve ana limit %15 veya altına inince uyarır.
 
 ## Isoletta'nın yazdığı dosyalar
 
 - `%LOCALAPPDATA%\Isoletta\not.txt` — Hızlı not (düz metin).
+- `%LOCALAPPDATA%\Isoletta\not-<tarih>.txt`: Yalnızca başka bir Windows oturumu aynı anda notu değiştirdiyse yazılır, böylece iki metin de kalır.
+- `%LOCALAPPDATA%\Isoletta\microphones.txt`: Isoletta'nın kapattığı mikrofonlar; yeniden başlatınca aynılarını açabilmesi için. Mikrofonu açınca silinir.
 - `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel ve Ada ayarları.
 - `%LOCALAPPDATA%\Isoletta\errors.log`: Beklenmeyen bir hatanın teknik ayrıntıları. Yalnızca hata olursa yazılır (en çok 64 KB'lık iki dosya) ve hiçbir yere gönderilmez.
-- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: Limitini kota harcamadan bildiremeyen Claude Code sürümü; yeniden sorulmaması için tutulur.
+- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: `/usage` komutunu bilmeyen Claude Code sürümü; yeniden sorulmaması için tutulur.
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Yalnızca *Windows ile başlat* açıkken yazılır; kapatılınca silinir.
 - `%TEMP%\Isoletta` — AI araçlarını proje yönergeleri veya kancaları olmadan çalıştırmak için kullanılan boş klasör.
 

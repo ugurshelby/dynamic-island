@@ -2,9 +2,21 @@
 
 [Türkçe](README.tr.md) · [Main README](../README.md)
 
-A control panel on the left or right edge of your desktop and a dynamic island (**Ada**) at the top center. Requires Windows 10 version 2004 or later (x64).
+A control panel on the left or right edge of your desktop and a small live island (**Ada**) at the top center. Requires Windows 10 version 2004 or later (x64).
 
-Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files, and `runtimes` folder next to it. .NET is included in the ZIP; the .NET 10 SDK is only needed to build from source.
+## Install, update and remove
+
+1. **Check the download (optional).** Compare the code below with the line for `Isoletta-Windows-x64.zip` in `SHA256SUMS.txt` on the [release page](https://github.com/ugurshelby/dynamic-island/releases/latest). The letters can be upper or lower case.
+
+   ```powershell
+   Get-FileHash "$HOME\Downloads\Isoletta-Windows-x64.zip"
+   ```
+
+2. **Extract the full ZIP** to a folder that can stay, such as `%LOCALAPPDATA%\Programs`. Do not run it from inside the ZIP. Keep all files together; .NET is included.
+3. **Open `Isoletta\Isoletta.exe`.** The app has no paid publisher certificate, so SmartScreen may stop it: choose *More info*, then *Run anyway*. Three short steps show the panel and Ada on the first start.
+
+- **Update:** Quit Isoletta from the tray icon, delete the old `Isoletta` folder and extract the new ZIP in the same place. Your note and settings are kept in another folder.
+- **Uninstall:** Turn off *Start with Windows* in Settings, quit Isoletta, and delete the folder. To remove your note and settings too, delete `%LOCALAPPDATA%\Isoletta`.
 
 ## Open and close
 
@@ -13,7 +25,6 @@ Extract the full ZIP and open `Isoletta\Isoletta.exe`. Keep the DLLs, JSON files
 - **Tray icon:** Left-click opens the panel. Right-click opens a menu to open the panel, show or hide Ada, start/pause/resume focus, keep the screen on, open settings, or quit.
 - **Back and close:** Mouse Back, `Alt+Left`, or `Esc` steps back one level. In the graph, it closes any open sheet first, then returns to the keypad. In Ada, `Esc` collapses it.
 - **Screenshot:** Opens the Windows Snipping Tool. Isoletta never redirects to Windows Settings.
-- **Uninstall:** Turn off *Start with Windows* in Settings, quit Isoletta, and delete the folder.
 
 ## Settings
 
@@ -25,7 +36,7 @@ Open from the gear icon. The list scrolls and includes:
 - **Collapse on focus loss**, **Open on hover** (applies to both the panel and Ada), and **Reduce motion** (turns off transitions on both windows; Windows' animation setting is also respected, and keyboard page switches have no delay).
 - **Keyboard shortcuts:** Turns `Ctrl+Alt+K`, `Ctrl+Alt+A` and `Ctrl+Alt+M` on or off. Shows a message if another app already uses a shortcut.
 - **AI limit alerts:** Shown only when a supported AI CLI is installed.
-- **Dynamic Island:** Turn Ada on or off, hide it in fullscreen apps, enable notification previews, or turn notifications off.
+- **Island settings:** Turn Ada on or off, hide it in fullscreen apps, enable notification previews, or turn notifications off.
 - **Check for updates:** Asks GitHub for the latest version and opens the download page if there is one. Isoletta never checks on its own.
 - **Hide to edge** and **Quit Isoletta**.
 
@@ -35,10 +46,10 @@ Ada runs at the top center of the primary screen in the same process as Isoletta
 
 - **Scroll and keyboard:** Wheel adjusts volume, `Shift` + wheel adjusts brightness, and `Ctrl` uses fine steps. Volume and brightness changes show a temporary indicator. Volume, brightness, and seek bars can be dragged, scrolled, or adjusted with arrow keys when focused.
 - **Shelf:** Drop files or folders on Ada to keep them within reach. Drag one out, or use *Drag all*, to drop them in another folder, app or message; click to open, right-click for more, press `Delete` to remove. The shelf holds up to 10 items, stores only their paths in memory and is empty after you quit. The originals are never moved or deleted.
-- **Microphone:** Mutes the default microphone in Windows, so every app stops hearing you. While it is muted, idle Ada shows a red microphone; click it to unmute.
+- **Microphone:** Mutes every active microphone in Windows and reads each one back. A microphone you plug in while muted is muted too. Unmuting opens only the ones Isoletta muted, and a message tells you if a device refused. While all are muted, idle Ada shows a red microphone; click it to unmute. An app that uses its own audio driver instead of the Windows microphone list is outside this control. If you quit while muted, Windows keeps the microphones muted.
 - **Keep screen on:** Stops the display and the computer from sleeping until you turn it off or quit. It ends by itself at 20% battery when not plugged in.
 - **Media and focus:** When both are active, cover art and the countdown share the same area. Starting, pausing, resuming, or ending focus controls the same timer on both surfaces.
-- **Notifications:** Shows only the sender app name by default. Enable message previews or disable notifications in *Panel settings → Dynamic Island*. Only new notifications arriving after Ada starts are processed. The last 8 stay in memory only; open the bell icon to view, dismiss or clear them from Ada without affecting Windows notifications. During focus, normal notifications are counted and summarized at the end; Windows notification settings are not changed.
+- **Notifications:** Shows only the sender app name by default. Enable message previews or disable notifications in *Panel settings → Island settings*. Only new notifications arriving after Ada starts are processed. The last 8 stay in memory only; open the bell icon to view, dismiss or clear them from Ada without affecting Windows notifications. During focus, normal notifications are counted and summarized at the end; Windows notification settings are not changed.
 - **Status and fullscreen:** Airplane mode, network, USB, Bluetooth, charging, and low-battery alerts follow what Windows reports. Ada hides in fullscreen apps by default.
 
 ## Calculator
@@ -115,20 +126,22 @@ Pick a preset or enter minutes and seconds (`00:01` to `23:59:59`). The duration
 
 ## Notes
 
-Quick notes save automatically as plain text to `%LOCALAPPDATA%\Isoletta\not.txt`. Use the copy button to copy the whole note.
+Quick notes save automatically as plain text to `%LOCALAPPDATA%\Isoletta\not.txt`. If a note cannot be saved, Isoletta does not quit until you save it or choose to discard it. Use the copy button to copy the whole note.
 
 ## AI limits
 
 Shown in the bottom tool row only if **Claude Code**, **Codex**, or **Antigravity** is installed. Displays remaining 5-hour and weekly quotas with reset times; click a card for model groups or approximate local usage details. Data refreshes on open (cached for 5 minutes) or via the refresh button.
 
-Isoletta queries the installed CLI tools directly from a neutral temp folder. It never opens credential files and never sends a prompt to a model. Unsupported Claude Code versions that would spend quota are blocked after detection. Enable **AI limit alerts** in Settings to check every 15 minutes and warn when a primary quota reaches 15% or lower.
+Isoletta queries the installed CLI tools directly from a neutral temp folder. It never opens credential files. Claude Code answers its own `/usage` command without a model. In case a version does not know that command, the call names a model that does not exist, so Anthropic refuses it and no quota is spent; that version is not asked again. Enable **AI limit alerts** in Settings to check every 15 minutes and warn when a primary quota reaches 15% or lower.
 
 ## Files Isoletta writes
 
 - `%LOCALAPPDATA%\Isoletta\not.txt` — Quick note (plain text).
+- `%LOCALAPPDATA%\Isoletta\not-<date>.txt`: Written only when another Windows session changed the note at the same time, so neither text is lost.
+- `%LOCALAPPDATA%\Isoletta\microphones.txt`: The microphones that Isoletta muted, so it can open the same ones after a restart. Deleted when you unmute.
 - `%LOCALAPPDATA%\Isoletta\preferences.txt` — Panel and Ada settings.
 - `%LOCALAPPDATA%\Isoletta\errors.log`: Technical details of an unexpected error, written only when one happens (at most two files of 64 KB). It is never sent anywhere.
-- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: The installed Claude Code version that cannot report limits without spending quota, so it is not asked again.
+- `%LOCALAPPDATA%\Isoletta\claude-usage-blocked.txt`: The installed Claude Code version that does not know `/usage`, so it is not asked again.
 - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`Isoletta`) — Written only when *Start with Windows* is on; deleted when turned off.
 - `%TEMP%\Isoletta` — Empty working folder used when running AI CLI checks so they do not load project instructions or hooks.
 
@@ -145,6 +158,8 @@ Build instructions and contribution rules live in [CONTRIBUTING.md](../CONTRIBUT
 .\dist\Isoletta\Isoletta.exe --check --usage     # include live AI CLI limit reads
 ```
 
+`--profile <full folder path>` starts a separate copy with its own files next to the installed app. [scripts/measure.ps1](../scripts/measure.ps1) uses it to compare idle processor use, memory and startup of two builds under the same conditions.
+
 Optional probes (run with `--check`, defined in [package.ps1](package.ps1) and `Checks/`):
 
 | Flag | What it tests |
@@ -154,5 +169,6 @@ Optional probes (run with `--check`, defined in [package.ps1](package.ps1) and `
 | `--test-local` | Creates a silent Windows player and tests transport commands (`local-check.log`). |
 | `--test-player` | Sends commands only to the test track playing in Chrome from [Checks/player.html](Checks/player.html) (`player-check.log`). |
 | `--same-brightness` | Writes the current built-in display brightness back and verifies the readback. |
+| `--test-microphones` | Mutes all microphones for a moment, reads each one back and restores them. Stops if one is in use. |
 | `--same-output` | Selects the current default audio output again and verifies it. |
 | `--probe-listener` | Checks whether Windows toast notification enumeration succeeds. |

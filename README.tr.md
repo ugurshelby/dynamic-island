@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/icon.svg" width="88" height="88" alt=""></p>
 <h1 align="center">Isoletta</h1>
 <p align="center">
-  Ekranının kenarında bir kontrol paneli, üstünde bir dinamik ada.<br>
+  Ekranının kenarında bir kontrol paneli, üstünde o an süreni gösteren küçük bir ada.<br>
   Windows ve macOS için. Ücretsiz, açık kaynak, hesap gerektirmez.
 </p>
 <p align="center">
@@ -29,7 +29,7 @@ Panel, ekranın kenarında ince bir tutamak olarak bekler. İmleci yaklaştırı
 
 ![Claude, Codex ve Antigravity için kalan 5 saatlik ve haftalık limitler](docs/images/readme/tr/limits.webp)
 
-**Ada dosyalarını bekletir.** Windows'ta dosyaları Ada'nın üzerine bırak, gideceği klasörü veya mesajı aç, sonra oradan sürükle. Mikrofonu tüm uygulamalarda kapatmak ve ekranı açık tutmak da aynı yerde.
+**Ada dosyalarını bekletir.** Windows'ta dosyaları Ada'nın üzerine bırak, gideceği klasörü veya mesajı aç, sonra oradan sürükle. Windows'taki bütün etkin mikrofonları kapatmak ve ekranı açık tutmak da aynı yerde.
 
 Hızlı notlar, odak sayacı, uygulama başına ses, ses çıkışı seçimi, Wi-Fi ve Bluetooth listeleri ile ekran alıntısı da aynı panelde.
 
@@ -52,7 +52,7 @@ Kullanabileceğin özellikler donanıma ve izinlere göre değişebilir. Bütün
 
 ## Kurulum
 
-**Windows 10 2004 ve üzeri, x64.** ZIP'in tamamını çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. .NET pakete dahildir. Kaldırmak için ayarlardan *Windows ile başlat* seçeneğini kapat, uygulamadan çık ve klasörü sil.
+**Windows 10 2004 ve üzeri, x64.** ZIP'in tamamını yerinde kalacak bir klasöre, örneğin `%LOCALAPPDATA%\Programs` içine çıkar ve `Isoletta\Isoletta.exe` dosyasını aç. .NET pakete dahildir. [Güncelleme, doğrulama ve kaldırma](windows/README.tr.md#kurulum-güncelleme-ve-kaldırma)
 
 **macOS 13 ve üzeri, Apple Silicon ve Intel.** DMG'yi aç, Isoletta'yı Uygulamalar klasörüne sürükle ve oradan başlat.
 

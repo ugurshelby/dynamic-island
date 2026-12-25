@@ -21,13 +21,20 @@ internal sealed partial class Sidebar
         int silentCount,alertIndex;
         readonly List<Notice> history=[];
         bool previousFocus;
+        // When focus was on. A notification that arrived in fullscreen is read later and belongs to its own time.
+        DateTimeOffset focusFrom;
+        readonly List<(DateTimeOffset From,DateTimeOffset To)> focusTimes=[];
         readonly List<(DeviceWatcher Watcher, TypedEventHandler<DeviceWatcher,DeviceInformation> Added,
             TypedEventHandler<DeviceWatcher,DeviceInformationUpdate> Removed,
             TypedEventHandler<DeviceWatcher,DeviceInformationUpdate> Updated)> watches=[];
         ManagementEventWatcher? monitor;
+        int watchRound;
+        internal bool BrightnessWatched=>monitor!=null;
         bool listening;
         DateTimeOffset listenAfter=DateTimeOffset.Now;
-        bool noticesBusy, networkBusy;
+        bool noticesBusy, networkBusy, networkMoved;
+        long noticesAt;
+        internal void NetworkMoved()=>networkMoved=true;
         int pulses;
         readonly HashSet<uint> seen=[];
         long startup=Environment.TickCount64;
@@ -88,7 +95,16 @@ internal sealed partial class Sidebar
             else if (!D.HasMedia && hadMedia && playing)
                 Notify(new("media",Tr("Oynatma sona erdi","Playback ended"),track.Split('\n')[0],"\uE8D6","#FFC5D7",Page.Home));
             track=current;playing=D.Playing;hadMedia=D.HasMedia;
-            if(previousFocus && !host.Focusing && silentCount>0)
+            if(host.Focusing!=previousFocus)
+            {
+                if(host.Focusing)focusFrom=DateTimeOffset.Now;
+                else
+                {
+                    focusTimes.Add((focusFrom,DateTimeOffset.Now));
+                    if(focusTimes.Count>8)focusTimes.RemoveAt(0);
+                }
+            }
+            if(!host.Focusing && silentCount>0 && !hidden)
             {
                 var total=silentCount;
                 silentCount=0;
@@ -116,8 +132,9 @@ internal sealed partial class Sidebar
             if (hidden) return;
             if(++pulses%2==1)
             {
-                _=ReadNotices();
-                _=NetworkStatus();
+                long now=Environment.TickCount64;
+                if(now>=noticesAt)_=ReadNotices();
+                if((networkMoved || pulses%60==1) && !networkBusy){networkMoved=false;_=NetworkStatus();}
                 var current=FlightMode();
                 if(current!=null && flight!=null && current!=flight)
                     Notify(new("plane",Tr("Uçak modu","Airplane mode"),current==true?Tr("Açık","On"):Tr("Kapalı","Off"),"airplane",Amber,Page.Home,Priority:3));
@@ -183,7 +200,7 @@ internal sealed partial class Sidebar
 
         public void ResetNotices()
         {
-            listenAfter=DateTimeOffset.Now;seen.Clear();silentCount=0;
+            listenAfter=DateTimeOffset.Now;noticesAt=0;seen.Clear();silentCount=0;
             history.Clear();alertIndex=0;
             if(notice?.Kind=="notice") Minimize();
             if(pending?.Kind=="notice")pending=null;
@@ -196,10 +213,17 @@ internal sealed partial class Sidebar
             try
             {
                 var listener=UserNotificationListener.Current;
-                if(listener.GetAccessStatus()!=UserNotificationListenerAccessStatus.Allowed) return;
+                if(listener.GetAccessStatus()!=UserNotificationListenerAccessStatus.Allowed)
+                {
+                    noticesAt=Environment.TickCount64+15_000;
+                    return;
+                }
+                // The largest idle cost of Ada. Windows shows its own toast at once and offers no change event to an unpackaged app.
+                noticesAt=Environment.TickCount64+3500;
                 var notices=await listener.GetNotificationsAsync(NotificationKinds.Toast);
                 if(disposed || !host.notifications)return;
                 seen.IntersectWith(notices.Select(n=>n.Id));
+                Notice? latest=null;
                 foreach(var n in notices.Where(n=>n.CreationTime>=listenAfter).OrderBy(n=>n.CreationTime))
                 {
                     if (!seen.Add(n.Id))continue;
@@ -211,19 +235,46 @@ internal sealed partial class Sidebar
                         var lines=n.Notification.Visual.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements();
                         if(lines!=null) caption=string.Join(" · ",lines.Take(2).Select(x=>x.Text.Replace('\n',' ')));
                     }
-                    ReceiveAlert(new("notice",app,caption.Length>360?caption[..360]:caption,"bell",White,Page.IslandSettings,Priority:2));
+                    var alert=new Notice("notice",app,caption.Length>360?caption[..360]:caption,"bell",White,Page.IslandSettings,Priority:2);
+                    if(Keep(alert,n.CreationTime))latest=alert;
                 }
+                // After fullscreen many can wait. Show the newest one, the list has the others.
+                if(latest!=null && !hidden)Notify(latest,4700);
+                Draw();
             }
             catch(Exception){ /* A cleared notification or a revoked grant must not stop other events. */ }
             finally {noticesBusy=false;}
         }
 
-        void ReceiveAlert(Notice alert)
+        void Remember(Notice item)
         {
-            history.Insert(0,alert);
+            history.Insert(0,item);
             if (history.Count>8) history.RemoveAt(8);
-            if (host.Focusing) { silentCount++;Draw();return; }
-            if (!hidden) Notify(alert,4700);
+        }
+
+        bool DuringFocus(DateTimeOffset at)=>host.Focusing && (!previousFocus || at>=focusFrom) || focusTimes.Any(t=>at>=t.From && at<=t.To);
+
+        // Returns true when the notification may be shown now.
+        bool Keep(Notice alert,DateTimeOffset at)
+        {
+            Remember(alert);
+            if(!DuringFocus(at))return true;
+            silentCount++;
+            return false;
+        }
+
+        void ReceiveAlert(Notice alert,DateTimeOffset? at=null)
+        {
+            if(Keep(alert,at??DateTimeOffset.Now) && !hidden)Notify(alert,4700);
+            Draw();
+        }
+
+        // A dismissed message must not come back from the queue.
+        void Forget(Notice? item)
+        {
+            if(item==null){history.Clear();alertIndex=0;silentCount=0;}
+            else {history.Remove(item);if(history.Count==0)silentCount=0;}
+            if(pending!=null && (item==null?pending.Kind is "notice" or "summary" or "usage" or "timer":ReferenceEquals(pending,item) || pending.Kind=="summary" && history.Count==0))pending=null;
             Draw();
         }
 
@@ -246,13 +297,33 @@ internal sealed partial class Sidebar
             string bt="(System.Devices.Aep.ProtocolId:=\"{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}\" OR System.Devices.Aep.ProtocolId:=\"{bb7bb05e-5972-42b5-94fc-76eaa7084d49}\")";
             ListenForDevices("bt",bt+" AND System.Devices.Aep.IsConnected:=System.StructuredQueryType.Boolean#True",
                 DeviceInformationKind.AssociationEndpoint);
-            try
-            {
-                monitor=new ManagementEventWatcher(@"root\WMI","SELECT * FROM WmiMonitorBrightnessEvent");
-                monitor.EventArrived+=BrightnessChanged;
-                monitor.Start();
-            }
-            catch(Exception){monitor?.Dispose();monitor=null;}
+            _=WatchBrightness();
+        }
+
+        // The display driver can answer late, so connecting to it never holds up the interface.
+        async Task WatchBrightness()
+        {
+            int round=++watchRound;
+            var watcher=await Task.Run(()=>{
+                ManagementEventWatcher? made=null;
+                try
+                {
+                    made=new ManagementEventWatcher(@"root\WMI","SELECT * FROM WmiMonitorBrightnessEvent");
+                    made.EventArrived+=BrightnessChanged;
+                    made.Start();
+                    return made;
+                }
+                catch(Exception){made?.Dispose();return null;}
+            });
+            if(round==watchRound && listening && !disposed)monitor=watcher;
+            else StopBrightness(watcher);
+        }
+
+        void StopBrightness(ManagementEventWatcher? watcher)
+        {
+            if(watcher==null)return;
+            watcher.EventArrived-=BrightnessChanged;
+            Task.Run(()=>{try{watcher.Stop();}catch(Exception){}watcher.Dispose();});
         }
 
         void BrightnessChanged(object sender,EventArrivedEventArgs args)
@@ -260,6 +331,7 @@ internal sealed partial class Sidebar
             try
             {
                 int value=Convert.ToInt32(args.NewEvent["Brightness"]);
+                Hardware.BrightnessSeen(value);
                 Dispatcher.BeginInvoke(new Action(()=>{
                     if(disposed || value is <0 or >100)return;
                     if(host.LightMoving){host.lightMissed=true;return;}
@@ -298,13 +370,9 @@ internal sealed partial class Sidebar
 
         void StopWatching()
         {
-            if(monitor!=null)
-            {
-                monitor.EventArrived-=BrightnessChanged;
-                try {monitor.Stop();}catch(Exception){}
-                monitor.Dispose();
-                monitor=null;
-            }
+            watchRound++;
+            StopBrightness(monitor);
+            monitor=null;
             foreach(var (w,added,removed,updated) in watches)
             {
                 w.Added-=added;
@@ -339,11 +407,11 @@ internal sealed partial class Sidebar
             var name=new System.Text.StringBuilder(128);
             GetClassName(h,name,128);
             if(name.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")return false;
+            // The panel and Ada stand on the primary screen. Fullscreen on another one covers neither.
+            var info=new MonitorInfo{Size=Marshal.SizeOf<MonitorInfo>()};
+            if(!GetMonitorInfo(MonitorFromWindow(h,2),ref info) || (info.Flags & 1)==0)return false;
             if(SHQueryUserNotificationState(out int state)==0 && state is 2 or 3 or 4)return true;
             if(!GetWindowRect(h,out var area))return false;
-            var mon=MonitorFromWindow(h,2);
-            var info=new MonitorInfo{Size=Marshal.SizeOf<MonitorInfo>()};
-            if(!GetMonitorInfo(mon,ref info))return false;
             int style=GetWindowLong(h,-16);
             bool borderless=(style & 0x00C00000)!=0x00C00000 || (style & 0x00040000)==0;
             return borderless && area.X<=info.Monitor.X && area.Y<=info.Monitor.Y &&

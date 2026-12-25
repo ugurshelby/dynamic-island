@@ -85,6 +85,33 @@ internal sealed partial class Sidebar
             Expect("countdown");host.ToggleFocus();Observe();Expect("message");
             Expand("alerts");Expect("alerts");ResetNotices();
             if (history.Count!=0)throw new Exception("History clear");
+            // Private text that was cleared must not return from the queue.
+            Expand("alerts");ReceiveAlert(new("notice","Test","gizli","bell",Kit.White,Page.Home,Priority:2));
+            if (pending==null)throw new Exception("Alert not queued");
+            Forget(history[0]);
+            if (pending!=null || history.Count!=0)throw new Exception("Dismissed alert queued");
+            ReceiveAlert(new("notice","Test","gizli","bell",Kit.White,Page.Home,Priority:2));Forget(null);
+            if (pending!=null || history.Count!=0)throw new Exception("Cleared alert queued");
+            pending=new("timer","Test","","done",Kit.White,Page.Focus,Priority:4);Forget(null);
+            if (pending!=null)throw new Exception("Cleared timer queued");
+            ReceiveAlert(new("notice","Test","gizli","bell",Kit.White,Page.Home,Priority:2));pending=new("summary","Test","","bell",Kit.White,Page.Home);Forget(history[0]);
+            if (pending!=null)throw new Exception("Summary of a dismissed alert queued");
+            Minimize();due=0;Expire();Expect("rest");
+            // Read after focus and fullscreen, but it arrived during focus.
+            var before=DateTimeOffset.Now;
+            host.ToggleFocus();Observe();var inside=DateTimeOffset.Now;host.ToggleFocus();hidden=true;Observe();
+            ReceiveAlert(new("notice","Test","1","bell",Kit.White,Page.Home),inside);
+            if (silentCount!=1)throw new Exception("Late focus alert shown");
+            if (!Keep(new("notice","Test","2","bell",Kit.White,Page.Home),before.AddMinutes(-1)))throw new Exception("Earlier alert hidden");
+            Notify(new("usage","Claude","%10","gauge",Coral,Page.Usage,Priority:2),5000);
+            if (pending?.Kind!="usage" || history[0].Kind!="usage" || silentCount!=1)throw new Exception("Limit warning lost in fullscreen");
+            hidden=false;Expire();Expect("message");due=0;Expire();Observe();Expect("message");due=0;Expire();
+            if (silentCount!=0)throw new Exception("Quiet summary");
+            // The muted microphone stays visible while alerts wait.
+            D.MicrophoneMuted=true;Observe();due=0;Expire();Expect("rest");
+            if (history.Count==0 || !body!.Children.OfType<System.Windows.Controls.Button>().Any(b=>Equals(b.ToolTip,Tr("Mikrofonu aç","Unmute microphone"))))throw new Exception("Muted microphone hidden by alerts");
+            D.MicrophoneMuted=lastMicrophone=null;ResetNotices();Observe();Expect("rest");
+            log.Add("Island · cleared alerts, late focus alerts, limit warnings and muted microphone OK");
             log.Add("Island · quiet focus, bounded notification history and clearing OK");
             Expand("shelf");Expect("shelf");
             string folder=System.IO.Directory.CreateTempSubdirectory("Isoletta-check").FullName;

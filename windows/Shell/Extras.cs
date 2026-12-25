@@ -46,12 +46,13 @@ internal sealed partial class Sidebar
         writingMicrophone = true;
         try
         {
-            bool? now = await Task.Run(() => Hardware.Microphone());
-            bool? applied = now is bool muted ? await Task.Run(() => Hardware.Microphone(!muted)) : null;
-            device.MicrophoneMuted = applied;
-            if (applied == null) Message(Tr("Mikrofon bulunamadı", "No microphone found"));
+            var now = await Task.Run(Microphones.Read);
+            var applied = now.Muted is bool muted ? await Task.Run(() => Microphones.Set(!muted)) : now;
+            device.MicrophoneMuted = applied.Muted;
+            if (applied.Muted == null) Message(Tr("Mikrofon bulunamadı", "No microphone found"));
+            else if (applied.Left > 0) Message(now.Muted == true ? Tr("Bazı mikrofonlar açılamadı", "Some microphones are still off") : Tr("Bazı mikrofonlar hâlâ açık", "Some microphones are still on"));
             // Without a visible island the result still has to reach the user.
-            else if (island == null || island.IsHidden) (applied.Value ? System.Media.SystemSounds.Hand : System.Media.SystemSounds.Asterisk).Play();
+            else if (island == null || island.IsHidden) (applied.Muted.Value ? System.Media.SystemSounds.Hand : System.Media.SystemSounds.Asterisk).Play();
         }
         finally { writingMicrophone = false; }
         UpdateLabels();

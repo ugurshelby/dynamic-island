@@ -37,7 +37,7 @@ internal sealed partial class Sidebar
     {
         if (!sound)
         {
-            Hardware.ResetBrightness();
+            await Task.Run(Hardware.ResetBrightness);
             lastBrightnessPoll = 0;
         }
         await Poll(true);

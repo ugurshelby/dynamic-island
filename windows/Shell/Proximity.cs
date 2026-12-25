@@ -30,6 +30,9 @@ internal sealed partial class Sidebar
     [DllImport("user32.dll")] static extern bool GetCursorPos(out ScreenPoint position);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     readonly DispatcherTimer pointerTimer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(55)};
+    // A resting pointer needs no close watch. The first movement brings the short interval back long before the edge is reached.
+    static readonly TimeSpan Watching=TimeSpan.FromMilliseconds(55),Resting=TimeSpan.FromMilliseconds(165);
+    long movedAt;
     readonly Dwell handleDwell=new();
     bool hoverEnabled=true;
     Page? temporaryPage;
@@ -48,9 +51,14 @@ internal sealed partial class Sidebar
     void CheckProximity()
     {
         if (!hoverEnabled || !GetCursorPos(out var cursor)) return;
+        long now=Environment.TickCount64;
+        bool moved=!hasCursor || cursor.X!=lastCursorX || cursor.Y!=lastCursorY;
+        if(moved)movedAt=now;
+        var pace=now-movedAt<2000 || handleDwell.Pending || leftPanel!=null || temporaryPage!=null || island is {HoverPending:true}?Watching:Resting;
+        if(pointerTimer.Interval!=pace)pointerTimer.Interval=pace;
         bool free = (GetAsyncKeyState(0x01) & 0x8000) == 0 && (GetAsyncKeyState(0x02) & 0x8000) == 0 &&
             (GetAsyncKeyState(0x04) & 0x8000) == 0 && Mouse.Captured == null;
-        if (hasCursor && cursor.X == lastCursorX && cursor.Y == lastCursorY && free == lastCursorFree &&
+        if (!moved && free == lastCursorFree &&
             !handleDwell.Pending && leftPanel == null && (island == null || !island.HoverPending))
             return;
         lastCursorX = cursor.X;
@@ -58,7 +66,6 @@ internal sealed partial class Sidebar
         lastCursorFree = free;
         hasCursor = true;
         var point=new Point(cursor.X,cursor.Y);
-        long now=Environment.TickCount64;
         island?.Approach(point,free,now);
         if (!IsVisible || temporaryPage==null && page is not (Page.Rail or Page.Handle))return;
         if (PresentationSource.FromVisual(stage) == null) return;

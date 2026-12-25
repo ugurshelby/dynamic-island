@@ -294,6 +294,8 @@ internal sealed partial class Sidebar
             token=(token=="("?"":token)+"("+selection+")";
             if(len==0)offset=1;
         }
+        // "2.5e+1" typed on a keyboard is a power of ten. The key is Euler's number, so it multiplies.
+        else if(token=="e" && pos>0 && (char.IsAsciiDigit(text[pos-1]) || text[pos-1] is '.' or ','))token="×e";
         else if(token==")" && len==0 && pos<text.Length && text[pos] is ')' or ';')
         {box.Focus();box.CaretIndex=pos+1;return;}
         var next=text.Remove(pos,len).Insert(pos,token);

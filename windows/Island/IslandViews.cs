@@ -316,8 +316,8 @@ internal sealed partial class Sidebar
         void Rest()
         {
             var c=Frame(116,30,"rest");
-            if (history.Count>0) c.At(Round(Tr("Bildirimler","Notifications"),"bell",()=>Expand("alerts"),27,"Transparent",Azure,15),7,1.5);
-            else if (D.MicrophoneMuted==true) c.At(Round(Tr("Mikrofonu aç","Unmute microphone"),"micoff",host.ToggleMicrophone,27,"Transparent",Coral,15),7,1.5);
+            if (D.MicrophoneMuted==true) c.At(Round(Tr("Mikrofonu aç","Unmute microphone"),"micoff",host.ToggleMicrophone,27,"Transparent",Coral,15),7,1.5);
+            else if (history.Count>0) c.At(Round(Tr("Bildirimler","Notifications"),"bell",()=>Expand("alerts"),27,"Transparent",Azure,15),7,1.5);
             else if (host.shelf.Count>0) c.At(Round(Tr("Raf","Shelf"),"tray",()=>Expand("shelf"),27,"Transparent",Azure,15),7,1.5);
             else if (host.awake) c.At(Icon("cup",15,Amber),13,7.5);
             else c.At(Icon(D.Wireless?Wifi:"offline",15,D.Wireless?White:Muted),13,7.5);
@@ -495,10 +495,10 @@ internal sealed partial class Sidebar
                 c.At(Round(Tr("Daha yeni","Newer"),Back,()=>{alertIndex--;Draw();},33,Tile,White,13),20,117).IsEnabled=alertIndex>0;
                 c.At(Round(Tr("Daha eski","Older"),Forward,()=>{alertIndex++;Draw();},33,Tile,White,13),61,117).IsEnabled=alertIndex<history.Count-1;
                 c.At(Round(Tr("Bu bildirimi kaldır","Dismiss this alert"),"close",()=>{
-                    history.Remove(current);if(history.Count==0)silentCount=0;Draw();
+                    Forget(current);
                 },33,Tile,White,13),102,117);
                 c.At(ActionButton(Tr("Yalnızca adadan temizle","Clear from Island only"),Label(Tr("Hepsini temizle","Clear all"),13),148,33,()=>{
-                    history.Clear();alertIndex=0;silentCount=0;Draw();
+                    Forget(null);
                 },Tile),196,117);
             }
             Tabs(c,167,"alerts");

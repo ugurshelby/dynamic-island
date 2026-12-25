@@ -127,6 +127,58 @@ public partial class App
         }
     }
 
+    // Uses the real inputs, so it does nothing while one of them is recording and puts each back at the end.
+    static async Task CheckMicrophones(List<string> log)
+    {
+        static Dictionary<string, bool> Now()
+        {
+            using var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+            return Microphones.Inputs(devices).ToDictionary(i => i.Id, i => i.Muted);
+        }
+        static void Write(string id, bool mute)
+        {
+            using var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+            using var device = devices.GetDevice(id);
+            device.AudioEndpointVolume.Mute = mute;
+        }
+        await Task.Run(() => {
+            using (var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator())
+                foreach (var device in devices.EnumerateAudioEndPoints(NAudio.CoreAudioApi.DataFlow.Capture, NAudio.CoreAudioApi.DeviceState.Active))
+                    using (device)
+                        for (int i = 0; i < device.AudioSessionManager.Sessions.Count; i++)
+                            if (device.AudioSessionManager.Sessions[i].State == NAudio.CoreAudioApi.Interfaces.AudioSessionState.AudioSessionStateActive)
+                            { log.Add("Microphone test skipped: one is recording"); return; }
+            var before = Now();
+            try
+            {
+                if (before.Count == 0) { log.Add("Microphone test skipped: none found"); return; }
+                foreach (var id in before.Keys) Write(id, false);
+                var state = Microphones.Set(true);
+                if (state is not { Muted: true, Left: 0 } || Now().Values.Any(m => !m)) throw new Exception("Not every microphone was muted");
+                state = Microphones.Set(false);
+                if (state is not { Muted: false, Left: 0 } || Now().Values.Any(m => m)) throw new Exception("Not every microphone was opened");
+                // One that the user had muted before stays muted.
+                if (before.Count > 1)
+                {
+                    string own = before.Keys.First();
+                    Write(own, true);
+                    Microphones.Set(true);
+                    Microphones.Set(false);
+                    var after = Now();
+                    Microphones.Set(true);
+                    Write(before.Keys.Last(), false);
+                    Microphones.Read();
+                    if (Microphones.Holding) throw new Exception("Still holding after a microphone was opened in Windows");
+                    Microphones.Set(true);
+                    Microphones.Set(false);
+                    if (!after[own] || after.Where(p => p.Key != own).Any(p => p.Value)) throw new Exception("A microphone muted by the user was opened");
+                }
+                log.Add($"Microphones muted, read back and restored: {before.Count}");
+            }
+            finally { foreach (var (id, muted) in before) try { Write(id, muted); } catch (Exception) { } }
+        });
+    }
+
     async void RunChecks()
     {
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -171,6 +223,7 @@ public partial class App
             }
             catch (Exception failure) { log.Add("Notification listener error "+failure.HResult.ToString("X8")); }
             UsageChecks.Run(log);
+            ReliabilityChecks.Run(log);
             if (Environment.GetCommandLineArgs().Contains("--usage"))
                 foreach (var report in await Task.WhenAll(AiUsage.Tools.Select(t=>AiUsage.Read(t))))
                     log.Add($"{report.Tool}: {report.State} {report.Note} "+string.Join(" ",report.Groups.SelectMany(g=>g.Windows).Select(w=>$"{(w.Weekly?"week":"5h")}={w.Left}% reset={w.Reset:u}"))+$" details={report.Details.Length}");
@@ -194,9 +247,10 @@ public partial class App
                 log.Add($"Brightness write of unchanged value verified: {sent == light && again == light} {failure} read={light} sent={sent} readback={again} {Hardware.DisplayError}");
             }
             var outputs=Hardware.Outputs();
-            log.Add($"Audio outputs={outputs.Count}, microphone available={Hardware.Microphone()!=null}");
+            log.Add($"Audio outputs={outputs.Count}, microphone available={Microphones.Read().Muted!=null}");
             if (Environment.GetCommandLineArgs().Contains("--same-output") && outputs.FirstOrDefault(o=>o.Current).Id is string chosen)
                 log.Add($"Audio output selection of the unchanged device verified: {Hardware.UseOutput(chosen,false)}");
+            if (Environment.GetCommandLineArgs().Contains("--test-microphones")) await CheckMicrophones(log);
             var plans=Hardware.Plans();
             log.Add($"Power · Balanced={plans.Any(p=>p.Id==Hardware.Balanced)}, performance={plans.Any(p=>p.Id==Hardware.Performance)}, active performance={plans.Any(p=>p.Current && p.Id==Hardware.Performance)}");
             log.Add($"Mixer available: {Hardware.Mixer().Count>0}");
@@ -234,8 +288,9 @@ internal sealed partial class Sidebar
         foreach (var side in new[]{false,true})
         {
             right = side;
-            foreach (var state in Enum.GetValues<Page>())
+            foreach (var (state, step) in Enum.GetValues<Page>().SelectMany(p => Enumerable.Range(0, p == Page.Welcome ? WelcomeSteps : 1).Select(n => (p, n))))
             {
+                welcomeStep = step;
                 ShowPage(state,false);
                 stage.Measure(new Size(W,H));
                 stage.Arrange(new Rect(0,0,W,H));
@@ -337,12 +392,12 @@ internal sealed partial class Sidebar
             Require(Locale.Choice == "en" && !Locale.Turkish, "Switch to English");
             Require(panel.Children.OfType<TextBlock>().Any(t => t.Text == "Panel settings") &&
                 AllButtons(panel).Any(b => Equals(b.ToolTip, "Hide to edge")) &&
-                langIsland.Title == "Isoletta · Dynamic Island", "English rebuild");
+                langIsland.Title == "Isoletta · Island", "English rebuild");
             Hit("Türkçe");
             Require(Locale.Choice == "tr" && Locale.Turkish, "Switch to Turkish");
             Require(panel.Children.OfType<TextBlock>().Any(t => t.Text == "Panel ayarları") &&
                 AllButtons(panel).Any(b => Equals(b.ToolTip, "Kenara gizle")) &&
-                langIsland.Title == "Isoletta · Dinamik Ada", "Turkish rebuild");
+                langIsland.Title == "Isoletta · Ada", "Turkish rebuild");
         }
         finally
         {
@@ -350,7 +405,14 @@ internal sealed partial class Sidebar
             langIsland.Close();
             Locale.Choice = "tr";
         }
-        log.Add("Navigation, focus, preference tokens and language switch checks OK");
+        ShowPage(Page.Welcome, false);
+        Hit("İleri"); Hit("İleri"); Hit("Başla");
+        Require(page == Page.Home && welcomeStep == 0, "First start steps");
+        ShowPage(Page.Welcome, false);
+        Hit("Atla");
+        Require(page == Page.Home, "First start skip");
+        ShowPage(Page.Settings, false);
+        log.Add("Navigation, focus, preference tokens, first start and language switch checks OK");
         Require(Updates.Parse("v1.10.0") > Updates.Parse("v1.9.4") && Updates.Parse("v1.1.0") == new Version(1,1,0), "Version order");
         foreach (var bad in new[]{ null, "", "latest", "v1" })
         {
