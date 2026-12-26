@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 root = Path(__file__).resolve().parent.parent
-site = "https://ugurshelby.github.io/dynamic-island/"
+site = "https://ugurshelby.github.io/isoletta/"
 heaviest = 700_000
 problems = []
 

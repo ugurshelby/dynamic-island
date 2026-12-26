@@ -5,14 +5,14 @@
   For Windows and macOS. Free, open source, no account.
 </p>
 <p align="center">
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-Windows-x64.zip"><b>Download for Windows</b></a> ·
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-macOS.dmg"><b>Download for macOS</b></a> ·
-  <a href="https://ugurshelby.github.io/dynamic-island/">Website</a> ·
+  <a href="https://github.com/ugurshelby/isoletta/releases/latest/download/Isoletta-Windows-x64.zip"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/ugurshelby/isoletta/releases/latest/download/Isoletta-macOS.dmg"><b>Download for macOS</b></a> ·
+  <a href="https://ugurshelby.github.io/isoletta/">Website</a> ·
   <a href="README.tr.md">Türkçe</a>
 </p>
 <p align="center">
-  <a href="https://github.com/ugurshelby/dynamic-island/actions/workflows/build.yml"><img src="https://github.com/ugurshelby/dynamic-island/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest"><img src="https://img.shields.io/github/v/release/ugurshelby/dynamic-island?label=release" alt="Latest release"></a>
+  <a href="https://github.com/ugurshelby/isoletta/actions/workflows/build.yml"><img src="https://github.com/ugurshelby/isoletta/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/ugurshelby/isoletta/releases/latest"><img src="https://img.shields.io/github/v/release/ugurshelby/isoletta?label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
@@ -66,7 +66,7 @@ The packages have no paid publisher certificate, so the first launch may show a 
 - **SmartScreen:** choose *More info*, then *Run anyway*.
 - **Gatekeeper:** try to open Isoletta once, then go to *System Settings → Privacy & Security* and choose *Open Anyway*. [Apple's guide](https://support.apple.com/102445)
 
-Each [release](https://github.com/ugurshelby/dynamic-island/releases/latest) includes `SHA256SUMS.txt`, so you can check your download. You can also [build it yourself](CONTRIBUTING.md#build-and-check).
+Each [release](https://github.com/ugurshelby/isoletta/releases/latest) includes `SHA256SUMS.txt`, so you can check your download. You can also [build it yourself](CONTRIBUTING.md#build-and-check).
 
 ## Privacy
 

@@ -5,9 +5,9 @@
   Windows ve macOS için. Ücretsiz, açık kaynak, hesap gerektirmez.
 </p>
 <p align="center">
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-Windows-x64.zip"><b>Windows için indir</b></a> ·
-  <a href="https://github.com/ugurshelby/dynamic-island/releases/latest/download/Isoletta-macOS.dmg"><b>macOS için indir</b></a> ·
-  <a href="https://ugurshelby.github.io/dynamic-island/tr/">Web sitesi</a> ·
+  <a href="https://github.com/ugurshelby/isoletta/releases/latest/download/Isoletta-Windows-x64.zip"><b>Windows için indir</b></a> ·
+  <a href="https://github.com/ugurshelby/isoletta/releases/latest/download/Isoletta-macOS.dmg"><b>macOS için indir</b></a> ·
+  <a href="https://ugurshelby.github.io/isoletta/tr/">Web sitesi</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -61,7 +61,7 @@ Paketlerin ücretli yayıncı sertifikası yok. Bu yüzden ilk açılışta uyar
 - **SmartScreen:** *Ek bilgi*, ardından *Yine de çalıştır*.
 - **Gatekeeper:** Isoletta'yı bir kez açmayı dene. Sonra *Sistem Ayarları → Gizlilik ve Güvenlik* bölümünde *Yine de Aç* düğmesine bas. [Apple'ın kılavuzu](https://support.apple.com/tr-tr/102445)
 
-İndirdiğin dosyayı her [sürümdeki](https://github.com/ugurshelby/dynamic-island/releases/latest) `SHA256SUMS.txt` ile karşılaştırabilir veya uygulamayı [kendin derleyebilirsin](CONTRIBUTING.md#build-and-check).
+İndirdiğin dosyayı her [sürümdeki](https://github.com/ugurshelby/isoletta/releases/latest) `SHA256SUMS.txt` ile karşılaştırabilir veya uygulamayı [kendin derleyebilirsin](CONTRIBUTING.md#build-and-check).
 
 ## Gizlilik
 

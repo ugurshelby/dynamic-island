@@ -6,7 +6,7 @@ A control panel on the left or right edge of your desktop and a small live islan
 
 ## Install, update and remove
 
-1. **Check the download (optional).** Compare the code below with the line for `Isoletta-Windows-x64.zip` in `SHA256SUMS.txt` on the [release page](https://github.com/ugurshelby/dynamic-island/releases/latest). The letters can be upper or lower case.
+1. **Check the download (optional).** Compare the code below with the line for `Isoletta-Windows-x64.zip` in `SHA256SUMS.txt` on the [release page](https://github.com/ugurshelby/isoletta/releases/latest). The letters can be upper or lower case.
 
    ```powershell
    Get-FileHash "$HOME\Downloads\Isoletta-Windows-x64.zip"

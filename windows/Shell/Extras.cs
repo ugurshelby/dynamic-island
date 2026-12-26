@@ -82,8 +82,8 @@ internal sealed partial class Sidebar
 // Runs only when the user asks. Nothing about the user or the computer is sent.
 internal static class Updates
 {
-    public const string Page = "https://github.com/ugurshelby/dynamic-island/releases/latest";
-    const string Source = "https://api.github.com/repos/ugurshelby/dynamic-island/releases/latest";
+    public const string Page = "https://github.com/ugurshelby/isoletta/releases/latest";
+    const string Source = "https://api.github.com/repos/ugurshelby/isoletta/releases/latest";
 
     public static Version Current
     {

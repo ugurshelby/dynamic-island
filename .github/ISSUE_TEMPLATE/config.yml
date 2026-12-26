@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security report / Güvenlik bildirimi
-    url: https://github.com/ugurshelby/dynamic-island/security/advisories/new
+    url: https://github.com/ugurshelby/isoletta/security/advisories/new
     about: Please report vulnerabilities privately. Güvenlik açıklarını özel olarak bildir.

@@ -6,7 +6,7 @@ Windows masaüstünde sol veya sağ kenara yaslanan kontrol paneli ve üst ortad
 
 ## Kurulum, güncelleme ve kaldırma
 
-1. **İndirdiğin dosyayı doğrula (isteğe bağlı).** Aşağıdaki komutun verdiği kodu [sürüm sayfasındaki](https://github.com/ugurshelby/dynamic-island/releases/latest) `SHA256SUMS.txt` dosyasında `Isoletta-Windows-x64.zip` satırıyla karşılaştır. Harflerin büyük veya küçük olması fark etmez.
+1. **İndirdiğin dosyayı doğrula (isteğe bağlı).** Aşağıdaki komutun verdiği kodu [sürüm sayfasındaki](https://github.com/ugurshelby/isoletta/releases/latest) `SHA256SUMS.txt` dosyasında `Isoletta-Windows-x64.zip` satırıyla karşılaştır. Harflerin büyük veya küçük olması fark etmez.
 
    ```powershell
    Get-FileHash "$HOME\Downloads\Isoletta-Windows-x64.zip"

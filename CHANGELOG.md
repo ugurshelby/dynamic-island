@@ -64,4 +64,4 @@ First public release for Windows and macOS.
 - **Windows 10 2004 or later, x64**: extract `Isoletta-Windows-x64.zip` and open `Isoletta\Isoletta.exe`. .NET is included.
 - **macOS 13 or later, Apple silicon and Intel**: open `Isoletta-macOS.dmg` and drag Isoletta to Applications.
 
-The packages have no publisher certificate, so SmartScreen or Gatekeeper may warn on first launch. The [website](https://ugurshelby.github.io/dynamic-island/#download) shows how to open them. Compare your download with `SHA256SUMS.txt`.
+The packages have no publisher certificate, so SmartScreen or Gatekeeper may warn on first launch. The [website](https://ugurshelby.github.io/isoletta/#download) shows how to open them. Compare your download with `SHA256SUMS.txt`.

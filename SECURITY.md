@@ -1,6 +1,6 @@
 # Security
 
-Please report a vulnerability through [GitHub's private form](https://github.com/ugurshelby/dynamic-island/security/advisories/new), not in a public issue. Include the Isoletta version, your system and the steps to reproduce it.
+Please report a vulnerability through [GitHub's private form](https://github.com/ugurshelby/isoletta/security/advisories/new), not in a public issue. Include the Isoletta version, your system and the steps to reproduce it.
 
 Only the latest release receives fixes.
 
