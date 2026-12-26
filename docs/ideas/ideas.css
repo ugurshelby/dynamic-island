@@ -1,0 +1,34 @@
+/* Uses the colours and type of docs/style.css. */
+main.test { max-width: 760px; margin: 0 auto; padding: 108px 20px 72px; }
+main.test h1 { font-size: clamp(32px, 5vw, 48px); }
+main.test h2 { font-size: clamp(26px, 3.6vw, 34px); }
+main.test p { margin-top: 14px; color: var(--soft); }
+main.test p.strong { color: var(--ink); }
+.step[hidden] { display: none; }
+.step:focus { outline: none; }
+.count { margin: 0 0 10px !important; font-size: 15px; }
+.shot { margin-top: 24px; border-radius: 28px; overflow: hidden; }
+.shot img { width: 100%; }
+.shot.plainly img { aspect-ratio: 1200 / 780; object-fit: cover; object-position: top; }
+.about { margin: 22px 0 0; padding: 0; list-style: none; }
+.about li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--soft); }
+.about b { color: var(--ink); }
+fieldset { margin: 30px 0 0; padding: 0; border: 0; min-width: 0; }
+legend, .field > span { display: block; padding: 0; font-weight: 650; }
+.field { display: block; margin-top: 30px; }
+.field > .hint { display: block; margin-top: 4px; color: var(--soft); font-size: 15px; font-weight: 400; }
+textarea, input[type=email] { width: 100%; margin-top: 10px; padding: 14px 16px; border: 1px solid #7d8492; border-radius: 16px; background: var(--raised); color: var(--ink); font: inherit; }
+textarea { min-height: 120px; resize: vertical; }
+.choices { display: grid; gap: 8px; margin-top: 12px; }
+.choices.wide { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.choices label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); cursor: pointer; }
+.choices label:has(:checked) { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+.choices input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: var(--link); }
+.move { display: flex; align-items: center; gap: 12px; margin-top: 34px; }
+.move button { min-height: 52px; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+.move .back { padding: 0 18px; border-radius: 20px; background: none; color: var(--link); }
+.problem { margin-top: 18px !important; color: #b3261e !important; font-weight: 650; }
+.trap { position: absolute; left: -9999px; }
+main.test .draft { margin-bottom: 36px; padding: 14px 18px; border-radius: 16px; background: #ffe9a8; color: #3a2c00 !important; }
+pre { padding: 18px; border-radius: 16px; background: var(--raised); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+@media (prefers-color-scheme: dark) { main.test .button { background: var(--shell-ink); color: var(--shell); } .problem { color: #ffb4ab !important; } }
